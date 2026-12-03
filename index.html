@@ -10027,6 +10027,12 @@
           '<div class="gdex-sub">讨厌篇 · 已摸清 ' + ht.known + "/" + ht.total + " 样（把 TA 讨厌的礼物送出去、踩到雷，就会记下来）</div>" +
           hateRows;
       }
+      /* the seasonal layer rewrites villager loves lists after this
+         module's first render (base 37 → 43 with the season's gifts),
+         which used to leave the dex label/grid showing the stale
+         pre-season totals until the player next answered a gift —
+         expose the render so refreshSeasonal can resync it */
+      window.__renderGiftDex = renderGiftDex;
       (function () {
         var tgl = document.getElementById("giftDexToggle");
         var grid = document.getElementById("giftDexGrid");
@@ -16426,7 +16432,14 @@ detRenderHud();
          behind by a reset while its siblings are wiped */
       window.__SAVE_KEYS = window.__SAVE_KEYS || [];
       window.__registerSaveKey = function (k) { if (typeof k === "string" && k && window.__SAVE_KEYS.indexOf(k) === -1) window.__SAVE_KEYS.push(k); };
-      ["erico-farm-save-v2", "erico-farm-quests-v1", "erico-farm-events-v1", "erico-farm-contracts-v1", "erico-farm-chronicle-v1"].forEach(window.__registerSaveKey);
+      ["erico-farm-save-v2", "erico-farm-quests-v1", "erico-farm-events-v1", "erico-farm-contracts-v1", "erico-farm-chronicle-v1", "erico-farm-giftdex-v1"].forEach(window.__registerSaveKey);
+      /* giftdex is registered here, at registry birth, because its own
+         module runs EARLIER in this same script — its guarded
+         __registerSaveKey call at load always finds the registry not
+         yet defined and is skipped, so without this line the dex key
+         only joined the registry after the first gdexSave() of a
+         session: an export (or a 重新开始 wipe) done before that
+         silently left the whole gift dex behind */
       var storageOK = false;
       try { localStorage.setItem("__erico_probe__", "1"); localStorage.removeItem("__erico_probe__"); storageOK = true; } catch (e) { storageOK = false; }
       function saveGame() {
@@ -16585,6 +16598,15 @@ detRenderHud();
           try {
             var wipeKeys = (window.__SAVE_KEYS || []).slice();
             if (wipeKeys.indexOf(SAVE_KEY) === -1) wipeKeys.push(SAVE_KEY);
+            /* sweep any erico-farm-* key present in storage but missing
+               from the registry, so a reset can never leave an
+               unregistered module's progress behind */
+            try {
+              for (var wi = 0; wi < localStorage.length; wi++) {
+                var wk = localStorage.key(wi);
+                if (wk && wk.indexOf("erico-farm-") === 0 && wipeKeys.indexOf(wk) === -1) wipeKeys.push(wk);
+              }
+            } catch (e) { __diagErr(e); }
             wipeKeys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { __diagErr(e); } });
           } catch (e) { try { localStorage.removeItem(SAVE_KEY); } catch (e2) { __diagErr(e2); } }
           location.reload();
@@ -17207,6 +17229,7 @@ detRenderHud();
         if (sig === lastSig) return;
         lastSig = sig;
         applySeasonalGifts();
+        if (typeof window.__renderGiftDex === "function") window.__renderGiftDex();
         ensureQuests();
         renderQuests();
         renderFestStrip();
@@ -22497,6 +22520,16 @@ __diagLayer("手记层", true, "已加载");
   foot.appendChild(btn);
   function keys() {
     var ks = (window.__SAVE_KEYS || []).slice();
+    /* union in every erico-farm-* key actually present in storage:
+       a module that wrote its key before it could register (or never
+       registered) still rides along — the import side already
+       whitelists this same prefix, so export now matches it */
+    try {
+      for (var li = 0; li < localStorage.length; li++) {
+        var lk = localStorage.key(li);
+        if (lk && lk.indexOf("erico-farm-") === 0 && ks.indexOf(lk) === -1) ks.push(lk);
+      }
+    } catch (e) {}
     return ks.filter(function (k, i) { return typeof k === "string" && k && ks.indexOf(k) === i; });
   }
   function encode(obj) {
