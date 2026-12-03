@@ -3909,6 +3909,19 @@
         .pty-ob-runner { transition: none; }
       }
     </style>
+    <script>
+      /* boot snapshot for the update-notice module: read BEFORE any
+         game script runs — the main save is written during start-up,
+         so a first-ever visit is only recognisable right here */
+      window.__bootSnap = (function () {
+        var seen = null, hasSave = false;
+        try {
+          seen = localStorage.getItem("erico-farm-seenver-v1");
+          hasSave = !!(localStorage.getItem("erico-farm-save-v2") || localStorage.getItem("erico-farm-quests-v1") || localStorage.getItem("erico-farm-contracts-v1") || localStorage.getItem("erico-farm-chronicle-v1") || localStorage.getItem("erico-farm-bundle-v1"));
+        } catch (e) { hasSave = true; }
+        return { seen: seen, hasSave: hasSave };
+      })();
+    </script>
   </head>
   <body data-season="spring" data-weather="sunny" data-dayphase="day">
     <!-- shared sprite defs: the daisy used six times in the Reze strip is drawn once, here -->
@@ -9904,7 +9917,7 @@
       /* ---- gift dex: every favourite you uncover is remembered ---- */
       var GDEX_KEY = "erico-farm-giftdex-v1";
       if (typeof window.__registerSaveKey === "function") window.__registerSaveKey(GDEX_KEY);
-      var gdex = { known: {}, done: {}, allDone: false, bestScore: -1, bestCombo: 0 };
+      var gdex = { known: {}, done: {}, allDone: false, bestScore: -1, bestCombo: 0, hatesKnown: {}, hatesDone: {}, hatesAllDone: false };
       try {
         var gdxRaw = JSON.parse(localStorage.getItem(GDEX_KEY) || "{}");
         if (gdxRaw && typeof gdxRaw === "object") {
@@ -9913,11 +9926,17 @@
           gdex.allDone = !!gdxRaw.allDone;
           if (typeof gdxRaw.bestScore === "number") gdex.bestScore = gdxRaw.bestScore;
           if (typeof gdxRaw.bestCombo === "number") gdex.bestCombo = gdxRaw.bestCombo;
+          if (gdxRaw.hatesKnown && typeof gdxRaw.hatesKnown === "object") gdex.hatesKnown = gdxRaw.hatesKnown;
+          if (gdxRaw.hatesDone && typeof gdxRaw.hatesDone === "object") gdex.hatesDone = gdxRaw.hatesDone;
+          gdex.hatesAllDone = !!gdxRaw.hatesAllDone;
         }
       } catch (e) {}
       VILLAGERS.forEach(function (v) {
         var arr = Array.isArray(gdex.known[v.id]) ? gdex.known[v.id].filter(function (g) { return v.loves.indexOf(g) !== -1; }) : [];
         gdex.known[v.id] = arr;
+        var hs = Array.isArray(v.hates) ? v.hates : [];
+        var harr = Array.isArray(gdex.hatesKnown[v.id]) ? gdex.hatesKnown[v.id].filter(function (g) { return hs.indexOf(g) !== -1; }) : [];
+        gdex.hatesKnown[v.id] = harr;
       });
       function gdexSave() {
         if (typeof window.__registerSaveKey === "function") window.__registerSaveKey(GDEX_KEY);
@@ -9950,20 +9969,57 @@
         }
         return "";
       }
+      /* ---- gift dex · 讨厌篇： hated gifts are remembered the same way,
+         recorded when a pick actually lands on a villager's hate list ---- */
+      function gdexHateTotals() {
+        var known = 0, total = 0;
+        VILLAGERS.forEach(function (v) { var hs = v.hates || []; total += hs.length; known += (gdex.hatesKnown[v.id] || []).length; });
+        return { known: known, total: total };
+      }
+      /* returns "" or a note when this learn completes a villager / the whole hate dex */
+      function gdexLearnHate(v, giftName) {
+        if (!v || !v.hates || v.hates.indexOf(giftName) === -1) return "";
+        var arr = gdex.hatesKnown[v.id];
+        if (!arr) { arr = []; gdex.hatesKnown[v.id] = arr; }
+        if (arr.indexOf(giftName) !== -1) return "";
+        arr.push(giftName); gdexSave();
+        if (!gdex.hatesDone[v.id] && v.hates.every(function (g) { return arr.indexOf(g) !== -1; })) {
+          gdex.hatesDone[v.id] = true; gdexSave();
+          if (!gdex.hatesAllDone && VILLAGERS.every(function (x) { return gdex.hatesDone[x.id]; })) {
+            gdex.hatesAllDone = true; gdexSave();
+            try { if (typeof window.__appendDailyNote === "function") window.__appendDailyNote("giftdex-hate-all", "📖 讨厌图鉴全集齐——12 位队员的雷区全摸清了，+150 G。"); } catch (e) {}
+            return " 📖💥 讨厌篇全集齐！12 位队员的雷区都摸清了，图鉴奖励 +150 G。";
+          }
+          try { if (typeof window.__appendDailyNote === "function") window.__appendDailyNote("giftdex-hate-" + v.id, "📖 图鉴讨厌篇摸清了 " + v.name + " 的全部雷区，+20 G。"); } catch (e) {}
+          return " 📖 图鉴讨厌篇：" + v.name + " 的雷区全摸清了！+20 G。";
+        }
+        return "";
+      }
       function renderGiftDex() {
         var tgl = document.getElementById("giftDexToggle");
         var grid = document.getElementById("giftDexGrid");
         if (!tgl || !grid) return;
         var tt = gdexTotals();
+        var ht = gdexHateTotals();
         var bestTxt = gdex.bestScore >= 0 ? " · 最佳 送对 " + gdex.bestScore + "/8 · 连对 " + gdex.bestCombo : "";
-        tgl.textContent = "喜好图鉴 · 已摸清 " + tt.known + "/" + tt.total + " 样" + bestTxt + (grid.hidden ? " ▸" : " ▾");
-        grid.innerHTML = VILLAGERS.map(function (v) {
+        tgl.textContent = "喜好图鉴 · 已摸清 " + tt.known + "/" + tt.total + " 样 · 讨厌篇 " + ht.known + "/" + ht.total + bestTxt + (grid.hidden ? " ▸" : " ▾");
+        var loveRows = VILLAGERS.map(function (v) {
           var arr = gdex.known[v.id] || [];
           var chips = v.loves.map(function (g) {
             return arr.indexOf(g) !== -1 ? '<span class="gdex-chip on">' + g + "</span>" : '<span class="gdex-chip">？？</span>';
           }).join("");
           return '<div class="gdex-row"><span class="gdex-name">' + v.name + (gdex.done[v.id] ? " ♥" : "") + "</span>" + chips + "</div>";
         }).join("");
+        var hateRows = VILLAGERS.map(function (v) {
+          var arr = gdex.hatesKnown[v.id] || [];
+          var chips = (v.hates || []).map(function (g) {
+            return arr.indexOf(g) !== -1 ? '<span class="gdex-chip hate on">' + g + "</span>" : '<span class="gdex-chip hate">？？</span>';
+          }).join("");
+          return '<div class="gdex-row"><span class="gdex-name">' + v.name + (gdex.hatesDone[v.id] ? " 💥" : "") + "</span>" + chips + "</div>";
+        }).join("");
+        grid.innerHTML = loveRows +
+          '<div class="gdex-sub">讨厌篇 · 已摸清 ' + ht.known + "/" + ht.total + " 样（把 TA 讨厌的礼物送出去、踩到雷，就会记下来）</div>" +
+          hateRows;
       }
       (function () {
         var tgl = document.getElementById("giftDexToggle");
@@ -9976,6 +10032,9 @@
             ".gdex-name{font-weight:800;color:#5a3405;min-width:4.2em}" +
             ".gdex-chip{border:1.5px solid #d8c491;border-radius:999px;padding:1px 9px;background:#fffdf4;color:#a08c5a}" +
             ".gdex-chip.on{border-color:#b98a2f;background:#fdf3d0;color:#7a4a21;font-weight:700}" +
+            ".gdex-chip.hate{border-color:#dcb7a6;color:#bb937e}" +
+            ".gdex-chip.hate.on{border-color:#b04a2f;background:#fbe3d8;color:#8a2f14;font-weight:700}" +
+            ".gdex-sub{margin-top:9px;border-top:1.5px dashed #d8c491;padding-top:8px;font-size:.78rem;font-weight:800;color:#8a4a2f}" +
             ".gs-grade{display:inline-block;margin-left:10px;padding:2px 13px;border:3px solid currentColor;border-radius:8px;font-size:1.5rem;font-weight:900;transform:rotate(-7deg);animation:gradePop .45s cubic-bezier(.2,1.6,.4,1)}" +
             ".gs-grade.gS{color:#d4a017;background:#fff7d6}.gs-grade.gA{color:#3d8b4f;background:#e9f7ec}.gs-grade.gB{color:#3366aa;background:#e9f1fb}.gs-grade.gC{color:#8a6a3f;background:#f7efdd}.gs-grade.gD{color:#999;background:#f2f2f2}" +
             "@keyframes gradePop{0%{transform:rotate(-7deg) scale(2.1);opacity:0}100%{transform:rotate(-7deg) scale(1);opacity:1}}" +
@@ -10333,6 +10392,15 @@
           var dexGold = dexNote.indexOf("全集齐") !== -1 ? 200 : 30;
           addGold(dexGold); game.goldEarned += dexGold;
         }
+        /* dex · 讨厌篇： a pick that lands on the hate list is remembered too */
+        var hateNote = "";
+        if (g && v.hates && v.hates.indexOf(g) !== -1) {
+          hateNote = gdexLearnHate(v, g);
+          if (hateNote) {
+            var hateGold = hateNote.indexOf("全集齐") !== -1 ? 150 : 20;
+            addGold(hateGold); game.goldEarned += hateGold;
+          }
+        }
         /* stage show: the member unwraps the gift on stage and reacts by
            preference tier — 大爱 (the favourite) / 心愿特写 (wish hit) /
            喜欢 (a second love) / 一般 (any other miss) / 踩雷 (a hated
@@ -10434,6 +10502,7 @@
           }
         }
         if (dexNote) gameMsg.textContent += dexNote;
+        if (hateNote) gameMsg.textContent += hateNote;
         gameStatus.textContent = giftStatusText();
         renderGiftTools();
         renderGiftBag();
@@ -22402,7 +22471,7 @@ __diagLayer("手记层", true, "已加载");
    mirror from the restored module keys. */
 (function () {
   "use strict";
-  try { if (typeof window.__diagLayer === "function") window.__diagLayer("存档备份", true, "已加载"); } catch (e) {}
+  try { if (typeof window.__diagLayer === "function") window.__diagLayer("存档转移", true, "已加载"); } catch (e) {}
   var foot = document.querySelector("footer");
   if (!foot) return;
   var css = document.createElement("style");
@@ -22417,7 +22486,7 @@ __diagLayer("手记层", true, "已加载");
   document.head.appendChild(css);
   var btn = document.createElement("button");
   btn.type = "button"; btn.className = "diag-btn"; btn.id = "saveIoBtn";
-  btn.textContent = "存档备份";
+  btn.textContent = "存档转移";
   btn.style.marginLeft = "8px";
   foot.appendChild(btn);
   function keys() {
@@ -22435,15 +22504,15 @@ __diagLayer("手记层", true, "已加载");
   function openPanel() {
     var ov = document.createElement("div"); ov.className = "sv-ov";
     var card = document.createElement("div"); card.className = "sv-card";
-    var h = document.createElement("h3"); h.textContent = "存档备份"; card.appendChild(h);
+    var h = document.createElement("h3"); h.textContent = "存档转移"; card.appendChild(h);
     var flavor = document.createElement("p"); flavor.className = "sv-note";
     flavor.textContent = "玛奇玛：「存档，我替你保管一份。丢了，可别哭着来找我。」";
     card.appendChild(flavor);
     var desc = document.createElement("p");
-    desc.textContent = "导出会把全部进度（主存档、委托、事件、契约、年鉴、档案、成就与称号）打包成一段文字，存到任何地方都行。换设备或清缓存前，先导出一份；要恢复时，把那段文字粘贴到下面，点「导入并刷新」。";
+    desc.textContent = "导出会把全部进度（主存档、委托、事件、契约、年鉴、档案、成就与称号）打包成一串存档码，存到任何地方都行。换手机或清缓存前，先导出一份；到新设备上把存档码粘贴到下面，点「导入并刷新」，就能接着玩。";
     card.appendChild(desc);
     var ta = document.createElement("textarea"); ta.id = "svText"; ta.spellcheck = false;
-    ta.placeholder = "导出的存档会出现在这里；导入时把存档粘贴到这里";
+    ta.placeholder = "导出的存档码会出现在这里；导入时把存档码粘贴到这里";
     card.appendChild(ta);
     var row = document.createElement("div"); row.className = "sv-row";
     function mkBtn(label, cls, fn) {
@@ -22467,8 +22536,8 @@ __diagLayer("手记层", true, "已加载");
     var importBtn = mkBtn("导入并刷新", "", function () {
       if (!ta.value.trim()) { status("先把要导入的存档粘贴到框里。"); return; }
       var obj;
-      try { obj = decode(ta.value); } catch (e) { status("这段文字不是有效的存档（解析失败）。"); return; }
-      if (!obj || obj.app !== "erico-farm" || !obj.parts || typeof obj.parts !== "object") { status("这段文字不是有效的存档（格式不对）。"); return; }
+      try { obj = decode(ta.value); } catch (e) { status("这不是有效的存档码，导入已取消——你现在的进度没有被动过。"); return; }
+      if (!obj || obj.app !== "erico-farm" || !obj.parts || typeof obj.parts !== "object") { status("这不是有效的存档码，导入已取消——你现在的进度没有被动过。"); return; }
       var allow = keys(), write = [];
       for (var k in obj.parts) if (Object.prototype.hasOwnProperty.call(obj.parts, k)) {
         if (allow.indexOf(k) !== -1 || k.indexOf("erico-farm-") === 0) write.push(k);
@@ -26597,6 +26666,221 @@ __diagLayer("手记层", true, "已加载");
       clearInterval(timer);
     }
   }, 400);
+})();
+</script>
+
+<script>
+/* ================= offline cache （离线缓存） =================
+   Registers sw.js (same folder as the page, relative path — works
+   at a domain root and under a sub-path like GitHub Pages
+   /farm-game/). A HEAD probe runs first: hosts that don't serve
+   sw.js, and in-app browsers without serviceWorker support, skip
+   registration silently — the game opens exactly as before. */
+(function () {
+  "use strict";
+  if (!("serviceWorker" in navigator)) return;
+  function reg() {
+    try {
+      var p = navigator.serviceWorker.register("sw.js");
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } catch (e) {}
+  }
+  function probe() {
+    try {
+      fetch("sw.js", { method: "HEAD" }).then(function (r) { if (r && r.ok) reg(); }, function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === "complete") probe();
+  else window.addEventListener("load", probe);
+})();
+</script>
+
+<script>
+/* ================= update notice （更新公告条） =================
+   The page carries its own version; each player remembers the last
+   version they saw. When the two differ, a slim paper-style bar
+   floats in once after entering the game and never again for that
+   version. Brand-new players (nothing stored yet) simply record
+   the current version — no bar on a first visit. */
+(function () {
+  "use strict";
+  var APP_VER = "v49";
+  var VER_TEXT = "更新了：离线也能玩、存档可以导出导入、村民会来小镇散步了，送礼图鉴还多了「讨厌篇」。";
+  var KEY = "erico-farm-seenver-v1";
+  if (typeof window.__registerSaveKey === "function") window.__registerSaveKey(KEY);
+  try { if (typeof window.__diagLayer === "function") window.__diagLayer("更新公告", true, "当前版本 " + APP_VER); } catch (e) {}
+  /* new-vs-returning is judged from the head-time boot snapshot:
+     by the time this module runs, start-up has already written a
+     fresh main save, so reading localStorage here would mistake a
+     first-ever visit for a returning player */
+  var snap = window.__bootSnap || null;
+  var seen = snap ? snap.seen : null;
+  if (!snap) { try { seen = localStorage.getItem(KEY); } catch (e) {} }
+  function mark() {
+    try {
+      if (typeof window.__storeWrite === "function") window.__storeWrite(KEY, APP_VER);
+      else localStorage.setItem(KEY, APP_VER);
+    } catch (e) {}
+  }
+  if (seen === APP_VER) return;
+  if (seen === null || seen === undefined) {
+    /* no recorded version: a player who already had a save at boot
+       is a returning player seeing the notice system for the first
+       time (show the bar once); a player with no save at boot is
+       brand new (record silently, no bar) */
+    var hasSave = snap ? snap.hasSave : true;
+    if (!hasSave) { mark(); return; }
+  }
+  var css = document.createElement("style");
+  css.textContent = ".ver-bar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9000;width:min(560px,calc(100vw - 24px));box-sizing:border-box;background:#fdf6e0;border:2px solid #7a4a21;border-radius:12px;box-shadow:0 8px 24px rgba(30,20,8,.35);color:#4a2f14;padding:10px 42px 10px 14px;font-size:.88rem;line-height:1.55;animation:verIn .35s ease-out}" +
+    ".ver-bar b{color:#7a2d20}" +
+    ".ver-bar .ver-close{position:absolute;top:5px;right:7px;width:30px;height:30px;min-height:30px;border:none;border-radius:999px;background:rgba(122,74,33,.12);color:#5a3a17;font-size:1rem;line-height:1;cursor:pointer}" +
+    "@keyframes verIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}" +
+    "@media (prefers-reduced-motion: reduce){.ver-bar{animation:none}}";
+  document.head.appendChild(css);
+  setTimeout(function () {
+    if (document.getElementById("verBar")) return;
+    var bar = document.createElement("div");
+    bar.className = "ver-bar"; bar.id = "verBar"; bar.setAttribute("role", "status");
+    var txt = document.createElement("span");
+    var b = document.createElement("b"); b.textContent = "小镇广播 · ";
+    txt.appendChild(b);
+    txt.appendChild(document.createTextNode(VER_TEXT));
+    bar.appendChild(txt);
+    var x = document.createElement("button");
+    x.type = "button"; x.className = "ver-close"; x.setAttribute("aria-label", "关闭公告"); x.textContent = "×";
+    x.addEventListener("click", function () { mark(); bar.remove(); });
+    bar.appendChild(x);
+    document.body.appendChild(bar);
+  }, 1500);
+})();
+</script>
+
+<script>
+/* ================= scene villagers （村民来小镇散步） =================
+   Two or three villagers (plus the occasional Pochita) stand in the
+   farm scene, picked per day-phase from body[data-dayphase] — the
+   unified day clock's own attribute — and re-picked whenever the
+   phase flips. They render with the same 定版 pixel sprites as
+   everywhere else (the global pxa driver animates their idle
+   frames and signature actions), stand on the open grass clear of
+   the house / tree hotspots and coco's stroll band, and answer a
+   tap with one in-character line in a small bubble. No save state:
+   old saves are untouched, nothing new is required. */
+(function () {
+  "use strict";
+  var wrap = document.querySelector(".scene-wrap");
+  if (!wrap || typeof renderSprite !== "function") return;
+  try { if (typeof window.__diagLayer === "function") window.__diagLayer("场景村民", true, "已加载"); } catch (e) {}
+  var NAMES = { denji: "电次", power: "帕瓦", aki: "早川秋", himeno: "姬野", kobeni: "东山小红", angel: "天使恶魔", beam: "比姆", violence: "暴力魔人", rezeV: "蕾塞", kishibe: "岸边", pochita: "波奇塔" };
+  var GREET = {
+    denji: ["哟，散步啊？波奇塔非要往这边跑，我就跟过来了！", "嘿嘿，今天的云像刚烤好的吐司，你看像不像？"],
+    power: ["哼哼，本大爷正在巡视领地！", "喵子跑哪去了……本大爷才不是在找它！"],
+    aki: ["……出来透口气。你也是？", "别走太远，傍晚这一带不太平。"],
+    himeno: ["哟，散步？陪姐姐走一段呗。", "今天风不错，正适合摸鱼。"],
+    kobeni: ["啊、你好！我、我就是出来走走……", "今天车停得特别稳！没有撞到任何东西！"],
+    angel: ["好累……走两步就想坐下了。", "要是有冰淇淋，我还能再走一会儿。"],
+    beam: ["电次大人！比姆正在巡逻！", "今天的水里，也是和平的味道！"],
+    violence: ["失礼了，我在散步。祝您今天和平。", "鸽子刚飞过去——景色不错。"],
+    rezeV: ["出来走走？散完步，来店里喝杯咖啡吧。", "风里都是咖啡香——是我的店飘过来的。"],
+    kishibe: ["……散步。老猎人也得活动筋骨。", "别学我喝酒，学我散步就行。"],
+    pochita: ["汪！", "汪汪！（尾巴摇得飞起）"]
+  };
+  var POOLS = {
+    day: ["denji", "power", "himeno", "kobeni", "beam", "rezeV"],
+    dusk: ["aki", "himeno", "angel", "violence", "kishibe", "rezeV"],
+    night: ["aki", "angel", "kishibe", "violence"]
+  };
+  /* slots keep clear of the scene's own fixed figures (the farmer
+     standing in the field at ~11%, the figure by the house door at
+     ~84%), of the tree / house hotspots, and of each other at phone
+     width; the layer sits at z-index 4 — above the hotspots it
+     shares that level with (later in the DOM), below coco (z 5),
+     whose stroll may cross a villager: wherever coco's body is,
+     the tap lands on coco, as the scene has always ruled */
+  var SLOTS = ["21%", "40%", "57%", "71%"];
+  var css = document.createElement("style");
+  css.textContent = "#sceneVillagers{position:absolute;inset:0;z-index:4;pointer-events:none}" +
+    ".sv-npc{position:absolute;bottom:4.5%;width:clamp(38px,11%,58px);padding:0;background:none;border:none;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}" +
+    ".sv-npc .sv-in{display:block;pointer-events:none;animation:svBob 2.6s ease-in-out infinite alternate}" +
+    ".sv-npc svg{width:100%;height:auto;display:block;pointer-events:none}" +
+    ".sv-npc:active{transform:scale(1.08)}" +
+    ".sv-npc.sv-pochi{width:clamp(26px,8%,40px);bottom:3%}" +
+    /* phone width: the scene is short, and coco's stroll band
+       (bottom 24px + 46px tall) would swallow a ground-level
+       villager's tap point whenever she pads past — so on narrow
+       screens the villagers stand up on the hillside instead,
+       tap points clear above her band and below the HUD */
+    "@media (max-width:560px){.sv-npc{bottom:32%;width:clamp(34px,10%,58px)}.sv-npc.sv-pochi{bottom:33%;width:clamp(26px,8%,40px)}}" +
+    "@keyframes svBob{from{transform:translateY(0)}to{transform:translateY(-3px)}}" +
+    ".sv-bubble{position:absolute;z-index:6;transform:translateX(-50%);background:#fff8e3;color:#4a2c14;border:2px solid #54330f;border-radius:8px;padding:6px 11px;font-size:.83rem;font-weight:700;line-height:1.45;max-width:min(230px,74%);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 3px 0 rgba(0,0,0,.25)}" +
+    ".sv-bubble.show{opacity:1}" +
+    ".sv-bubble .sv-name{color:#7a2d20}" +
+    "@media (prefers-reduced-motion: reduce){.sv-npc .sv-in{animation:none}}";
+  document.head.appendChild(css);
+  var layer = document.createElement("div");
+  layer.id = "sceneVillagers";
+  var bubble = document.createElement("div");
+  bubble.className = "sv-bubble"; bubble.setAttribute("aria-hidden", "true");
+  layer.appendChild(bubble);
+  wrap.appendChild(layer);
+  var bubbleTimer = null;
+  function hideBubble() { bubble.classList.remove("show"); if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = null; } }
+  function say(id, btn) {
+    var lines = GREET[id] || ["……"];
+    bubble.innerHTML = "";
+    var nameEl = document.createElement("span"); nameEl.className = "sv-name"; nameEl.textContent = (NAMES[id] || id) + "：";
+    bubble.appendChild(nameEl);
+    bubble.appendChild(document.createTextNode(lines[Math.floor(Math.random() * lines.length)]));
+    var cx = btn.offsetLeft + btn.offsetWidth / 2;
+    var half = Math.min(120, layer.clientWidth * 0.37);
+    cx = Math.max(half, Math.min(layer.clientWidth - half, cx));
+    bubble.style.left = cx + "px";
+    bubble.style.bottom = (layer.clientHeight - btn.offsetTop + 8) + "px";
+    bubble.classList.add("show");
+    if (bubbleTimer) clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(hideBubble, 2800);
+  }
+  function pickRoster(phase) {
+    var pool = (POOLS[phase] || POOLS.day).slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    var picked = pool.slice(0, phase === "night" ? 2 : 3);
+    if (Math.random() < 0.35) picked.push("pochita");
+    return picked;
+  }
+  function render() {
+    var old = layer.querySelectorAll(".sv-npc");
+    for (var i = 0; i < old.length; i++) old[i].remove();
+    hideBubble();
+    var roster = pickRoster(phaseNow);
+    roster.forEach(function (id, ix) {
+      if (!SLOTS[ix]) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sv-npc" + (id === "pochita" ? " sv-pochi" : "");
+      b.style.left = SLOTS[ix];
+      b.setAttribute("aria-label", "跟在小镇里散步的" + (NAMES[id] || id) + "打个招呼");
+      var inner = document.createElement("span");
+      inner.className = "sv-in";
+      inner.style.animationDelay = (-0.7 * ix) + "s";
+      inner.innerHTML = renderSprite(id);
+      b.appendChild(inner);
+      b.addEventListener("click", function () { say(id, b); });
+      layer.appendChild(b);
+    });
+  }
+  function phase() { return document.body.getAttribute("data-dayphase") || "day"; }
+  var phaseNow = phase();
+  render();
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      var p = phase();
+      if (p !== phaseNow) { phaseNow = p; render(); }
+    }).observe(document.body, { attributes: true, attributeFilter: ["data-dayphase"] });
+  }
 })();
 </script>
 </body>
