@@ -3890,6 +3890,20 @@
       .adv-count .ac-track { flex: 1; height: 12px; border: 2px solid #5f1d12; border-radius: 999px; background: rgba(143,15,34,.15); overflow: hidden; }
       .adv-count .ac-track i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #e0483e, #a31f34); }
       .adv-count .ac-txt { font-size: .85rem; font-weight: 800; color: #8f0f22; white-space: nowrap; }
+      /* phone: stack the adv stage vertically — the portrait becomes a
+         short banner strip on top and the dialogue bubble takes the full
+         row width below it, so long lines wrap at a readable measure
+         instead of being crushed into a two-char-wide column beside a
+         mostly empty stage. Desktop keeps the side-by-side stage. */
+      @media (max-width: 560px) {
+        .adv-stage { flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; padding: 10px 12px 12px; }
+        .adv-char { width: 64px; height: 90px; align-self: flex-start; }
+        .adv-char.closeup { width: 84px; height: 118px; }
+        .adv-bubble { align-self: stretch; padding: 12px 14px; }
+        .adv-bubble::before { left: 30px; top: -13px; bottom: auto; border-top: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 8px solid var(--wood-dark); }
+        .adv-bubble .what { font-size: 1rem; line-height: 1.7; }
+        .adv-choice { padding: 12px 14px; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .gs-box.open .bx-lid, .gs-box.open .bx-body, .game-stage.rx-love .gs-img, .game-stage.rx-like .gs-img, .game-stage.rx-ok .gs-img, .game-stage.rx-bomb .gs-img, .game-stage.rx-bomb, .gs-heart, .adv-scene.m-rain .sc-fx, .pty-ob-runner.stumble { animation: none !important; }
         .pty-ob-runner { transition: none; }
