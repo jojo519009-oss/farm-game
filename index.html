@@ -74,7 +74,7 @@
       }
 
       * { box-sizing: border-box; }
-      html { width: 100%; max-width: 100%; -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; }
+      html { width: 100%; max-width: 100%; -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; touch-action: manipulation; }
       body {
         margin: 0;
         width: 100%; max-width: 100%;
@@ -2902,9 +2902,12 @@
         --fab-gap: 14px;
         --backtop-size: 48px;
         --fab-avoid: 0px;
+        /* extra lift while the install hint bar is on screen, set by
+           that module (its height + gap); 0 whenever the bar is away */
+        --ih-avoid: 0px;
       }
       #timeFab {
-        position: fixed; right: var(--fab-right); bottom: calc(var(--fab-bottom) + var(--fab-avoid) + env(safe-area-inset-bottom, 0px)); z-index: 120;
+        position: fixed; right: var(--fab-right); bottom: calc(var(--fab-bottom) + var(--fab-avoid) + var(--ih-avoid, 0px) + env(safe-area-inset-bottom, 0px)); z-index: 120;
         width: var(--fab-h); height: var(--fab-h); box-sizing: border-box;
         display: flex; align-items: center; justify-content: center;
         font-family: inherit; color: #ffeec2;
@@ -2920,7 +2923,7 @@
          Lowest of the three right-bottom layers, right-aligned with the
          time fab so the column reads as one tidy stack. */
       #backTop {
-        position: fixed; right: var(--fab-right); bottom: calc(var(--fab-bottom) + var(--fab-h) + var(--fab-gap) + var(--fab-avoid) + env(safe-area-inset-bottom, 0px)); z-index: 110;
+        position: fixed; right: var(--fab-right); bottom: calc(var(--fab-bottom) + var(--fab-h) + var(--fab-gap) + var(--fab-avoid) + var(--ih-avoid, 0px) + env(safe-area-inset-bottom, 0px)); z-index: 110;
         width: var(--backtop-size); height: var(--backtop-size); padding: 0; border-radius: 50%; cursor: pointer;
         display: flex; align-items: center; justify-content: center;
         background: linear-gradient(180deg, #b57c36, #7a4a21);
@@ -2943,7 +2946,7 @@
       .tp-seg-row .tp-seg-track { flex: 1; height: 8px; background: rgba(122,74,33,.16); border: 2px solid var(--wood-dark); border-radius: 999px; overflow: hidden; }
       .tp-seg-track > i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #7cc653 0 10px, #58a83c 10px 20px); transition: width .3s linear; }
       #timePop {
-        position: fixed; right: var(--fab-right); bottom: calc(var(--fab-bottom) + var(--fab-h) + 8px + var(--fab-avoid) + env(safe-area-inset-bottom, 0px)); z-index: 121;
+        position: fixed; right: var(--fab-right); bottom: calc(var(--fab-bottom) + var(--fab-h) + 8px + var(--fab-avoid) + var(--ih-avoid, 0px) + env(safe-area-inset-bottom, 0px)); z-index: 121;
         width: min(330px, calc(100vw - 32px));
         max-height: calc(100dvh - 150px); overflow-y: auto; overscroll-behavior: contain;
         background: linear-gradient(180deg, #fdf3d0, var(--parchment-2));
@@ -5442,7 +5445,10 @@
           for (var s = 0; s < 2; s++) {
             var shoot = document.createElement("span");
             shoot.className = "shooting-star";
-            shoot.style.left = (58 + Math.random() * 34) + "%";
+            /* capped so the 86px streak (plus its rotated bbox) can
+               never poke past the starfield's right edge on a phone:
+               72% of 360px + ~86px still lands inside the field */
+            shoot.style.left = (44 + Math.random() * 28) + "%";
             shoot.style.top = (4 + Math.random() * 16 + s * 9) + "%";
             shoot.style.animationDelay = (s * 5.5 + Math.random() * 3) + "s";
             shoot.style.animationDuration = (11 + s * 4) + "s";
@@ -25763,7 +25769,7 @@ __diagLayer("手记层", true, "已加载");
     ".mo-ava{width:34px;height:44px;flex:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.mo-ava svg{height:100%;image-rendering:pixelated}" +
     ".mo-name{font-weight:800;color:#7a2d20}.mo-time{font-size:.72rem;color:#a07c46;margin-left:6px}" +
     ".mo-text{margin:6px 0;line-height:1.7;font-size:.92rem}" +
-    ".mo-photo{display:flex;gap:6px;align-items:flex-end;background:linear-gradient(180deg,#f7e8c8,#fdf6e0);border:1.5px solid #e3d3ac;border-radius:10px;padding:10px;margin:6px 0}.mo-photo .pf{height:74px;display:flex;align-items:flex-end}.mo-photo svg{height:100%;image-rendering:pixelated}.mo-cap{font-size:.74rem;color:#8a6a3f;margin-top:2px}" +
+    ".mo-photo{display:flex;gap:10px;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,#8ecdf0 0,#cdeffb 55%,#a5d69b 55.5%,#7fb873 100%);border:1.5px solid #c9b083;border-radius:10px;padding:12px 10px 9px;margin:6px 0;min-height:74px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}.mo-photo .pf{height:74px;display:flex;align-items:flex-end;flex:none}.mo-photo svg{height:100%;width:auto;display:block;image-rendering:pixelated}.mo-cap{font-size:.74rem;color:#8a6a3f;margin-top:2px}" +
     ".mo-bar{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}" +
     ".mo-like{background:transparent;border:1.5px solid #c9a86a;color:#7a4a21;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;cursor:pointer}" +
     ".mo-like.on{background:#f7e8c8;border-color:#7a2d20;color:#7a2d20}" +
@@ -26581,7 +26587,13 @@ __diagLayer("手记层", true, "已加载");
    welcome screen is up, the bar waits until it has been dismissed
    so the two never stack. On Android Chrome, when the browser
    offers a real install prompt, the bar grows an 安装 button that
-   triggers it; otherwise it shows the manual menu steps. */
+   triggers it; otherwise it shows the manual menu steps. While
+   the bar is on screen it must not paint over the page: it is
+   pinned inside the viewport (left/right 10px, border-box, hard
+   max-width), and the module reserves its height + a gap as extra
+   body bottom padding (and lifts the fab column by the same
+   amount via --ih-avoid) so the last lines of any panel can
+   scroll clear of it; closing the bar gives the space back. */
 (function () {
   "use strict";
   var HKEY = "erico-farm-install-hint-v1";
@@ -26603,7 +26615,7 @@ __diagLayer("手记层", true, "已加载");
   try { if (typeof window.__diagLayer === "function") window.__diagLayer("安装引导", true, "已加载"); } catch (e) {}
   var css = document.createElement("style");
   css.textContent =
-    ".ih-bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:150;background:#fdf6e0;color:#4a2f14;border:2px solid #c9a86a;border-radius:12px;box-shadow:0 8px 24px rgba(30,18,8,.35);display:flex;align-items:center;gap:10px;padding:9px 10px;font-size:.86rem;line-height:1.45}" +
+    ".ih-bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:150;box-sizing:border-box;max-width:calc(100vw - 20px);background:#fdf6e0;color:#4a2f14;border:2px solid #c9a86a;border-radius:12px;box-shadow:0 8px 24px rgba(30,18,8,.35);display:flex;align-items:center;gap:10px;padding:9px 10px;font-size:.86rem;line-height:1.45}" +
     ".ih-bar img{width:34px;height:34px;border-radius:8px;flex:none;image-rendering:pixelated}" +
     ".ih-bar .ih-txt{flex:1}" +
     ".ih-go{flex:none;background:#7a4a21;color:#fdf6e0;border:none;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.85rem;cursor:pointer;min-height:36px}" +
@@ -26617,7 +26629,43 @@ __diagLayer("手记层", true, "已加载");
     dismissed = true;
     try { localStorage.setItem(HKEY, "1"); } catch (e) {}
   }
-  function hide() { if (bar) { bar.remove(); bar = null; } }
+  /* space reservation: while the bar is up, the page grows by the
+     bar's height + a 14px gap at the bottom (body padding), and the
+     bottom-right fab column lifts by the same amount, so neither
+     panel text nor the round buttons ever sit underneath the bar.
+     padBase is the body's own CSS padding-bottom, captured before
+     the inline override; hiding removes the inline value entirely,
+     which hands the space back to the stylesheet untouched. */
+  var padBase = null, padAdded = 0;
+  function reserveSpace() {
+    if (!bar) return;
+    var h = bar.offsetHeight || 0;
+    if (!h) return;
+    if (padBase === null) {
+      var cs0 = null;
+      try { cs0 = getComputedStyle(document.body); } catch (e) {}
+      padBase = cs0 ? (parseFloat(cs0.paddingBottom) || 0) : 0;
+    }
+    padAdded = h + 14;
+    document.body.style.paddingBottom = (padBase + padAdded) + "px";
+    try { document.documentElement.style.setProperty("--ih-avoid", padAdded + "px"); } catch (e) {}
+  }
+  function releaseSpace() {
+    if (padBase !== null) document.body.style.paddingBottom = "";
+    padBase = null; padAdded = 0;
+    try { document.documentElement.style.removeProperty("--ih-avoid"); } catch (e) {}
+  }
+  window.addEventListener("resize", function () {
+    if (!bar || !padAdded) return;
+    /* rotation / fold: the stylesheet's own bottom padding may have
+       changed under the inline override — re-derive the base from
+       the computed value minus what we added, then re-reserve */
+    var cs1 = null;
+    try { cs1 = getComputedStyle(document.body); } catch (e) {}
+    if (cs1) padBase = Math.max(0, (parseFloat(cs1.paddingBottom) || 0) - padAdded);
+    reserveSpace();
+  });
+  function hide() { if (bar) { bar.remove(); bar = null; } releaseSpace(); }
   window.addEventListener("beforeinstallprompt", function (ev) {
     ev.preventDefault();
     deferredPrompt = ev;
@@ -26676,6 +26724,7 @@ __diagLayer("手记层", true, "已加载");
     x.addEventListener("click", function () { markDismissed(); hide(); });
     bar.appendChild(x);
     document.body.appendChild(bar);
+    reserveSpace();
   }
   /* Welcome screen first: poll until it is gone (or never came),
      then show the bar shortly after the player is in the game.
