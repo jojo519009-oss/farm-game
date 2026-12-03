@@ -26786,14 +26786,26 @@ __diagLayer("手记层", true, "已加载");
     kishibe: ["……散步。老猎人也得活动筋骨。", "别学我喝酒，学我散步就行。"],
     pochita: ["汪！", "汪汪！（尾巴摇得飞起）"]
   };
+  /* Denji and Power are NOT in any pool: the scene's own fixed
+     cast (#sceneCast) already keeps the two of them standing in
+     the farm scene at all times — Denji in the field at 13%,
+     Power by the farmhouse door at 87%, weather props and all.
+     If the rotation also picked them, the same face would stand
+     in the scene twice (the 2026-12-03 screenshot bug: a second
+     Denji behind the fence, Power doubled by the house). The
+     RESIDENT filter in pickRoster enforces the exclusion even
+     if a future pool edit puts them back. Makima stays out too —
+     she has her own page-wide roam. Day still picks 3 from the
+     remaining 4, so every phase keeps its 2–3 walkers. */
+  var RESIDENT = { denji: true, power: true };
   var POOLS = {
-    day: ["denji", "power", "himeno", "kobeni", "beam", "rezeV"],
+    day: ["himeno", "kobeni", "beam", "rezeV"],
     dusk: ["aki", "himeno", "angel", "violence", "kishibe", "rezeV"],
     night: ["aki", "angel", "kishibe", "violence"]
   };
-  /* slots keep clear of the scene's own fixed figures (the farmer
-     standing in the field at ~11%, the figure by the house door at
-     ~84%), of the tree / house hotspots, and of each other at phone
+  /* slots keep clear of the scene's own fixed figures (Denji
+     standing in the field at ~13%, Power by the house door at
+     ~87%), of the tree / house hotspots, and of each other at phone
      width; the layer sits at z-index 4 — above the hotspots it
      shares that level with (later in the DOM), below coco (z 5),
      whose stroll may cross a villager: wherever coco's body is,
@@ -26842,7 +26854,7 @@ __diagLayer("手记层", true, "已加载");
     bubbleTimer = setTimeout(hideBubble, 2800);
   }
   function pickRoster(phase) {
-    var pool = (POOLS[phase] || POOLS.day).slice();
+    var pool = (POOLS[phase] || POOLS.day).filter(function (id) { return !RESIDENT[id]; });
     for (var i = pool.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
