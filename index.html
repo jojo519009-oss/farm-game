@@ -24549,6 +24549,53 @@ __diagLayer("手记层", true, "已加载");
 </script>
 
 <script>
+/* ================= arcade external link: 炸弹别停 （游戏厅外链封面） =================
+   「炸弹别停·烫手山芋」is its own published page; the cabinet just
+   carries a cover card that links out to it. Appended to the grid,
+   guarded so it never inserts twice, and silent if the cabinet
+   isn't there. */
+(function () {
+  "use strict";
+  var grid = document.querySelector(".arcade-grid");
+  if (!grid) return;
+  if (grid.querySelector(".arcade-ext-bomb")) return;
+  var a = document.createElement("a");
+  a.className = "arcade-cover arcade-ext-bomb";
+  a.href = "bomb/";
+  a.style.textDecoration = "none";
+  a.style.display = "block";
+  if (!a.dataset.extBound) {
+    a.dataset.extBound = "1";
+    a.addEventListener("click", function (e) {
+      /* external cover: navigate THIS window straight to the game —
+         never let the cabinet's cover-select / stage-switch handling
+         treat this tap as picking a built-in machine, and never open
+         twice: a single handler, default + bubbling stopped, and a
+         1.5s lock so a double-tap or duplicate event can't re-fire.
+         (The old code did window.open(href,"_blank","noopener") and
+         fell back to location.assign when it returned null — but
+         "noopener" makes window.open return null even when the new
+         page DID open, so both paths fired and the game opened
+         twice, stacked. One navigation path only, from now on.) */
+      e.preventDefault();
+      e.stopPropagation();
+      if (a.dataset.navLock === "1") return;
+      a.dataset.navLock = "1";
+      setTimeout(function () { a.dataset.navLock = "0"; }, 1500);
+      try { window.location.assign(a.href); } catch (err) {}
+    });
+  }
+  var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = "炸弹别停";
+  var tg = document.createElement("span"); tg.className = "tg"; tg.textContent = "派对";
+  a.appendChild(nm); a.appendChild(tg);
+  grid.appendChild(a);
+  /* a later script appends the 「共度一天」 cover; re-append on load so
+     this card stays the grid's last cell */
+  window.addEventListener("load", function () { grid.appendChild(a); });
+})();
+</script>
+
+<script>
 /* ================= top nav + panel folding （导航与折叠） =================
    The page outgrew a single scroll: a sticky chip nav under
    the scene jumps straight to each major panel (unfolding it
