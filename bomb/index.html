@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>炸弹别停 · 烫手山芋</title>
     <style>
-      button, [role="button"] { min-height: 2rem; }
+      button, [role="button"] { min-height: 2rem; touch-action: manipulation; }
       * { box-sizing: border-box; }
       :root {
         color-scheme: light dark;
@@ -34,7 +34,7 @@
           --btn: #efe0c2;
         }
       }
-      html, body { margin: 0; padding: 0; }
+      html, body { margin: 0; padding: 0; touch-action: manipulation; }
       body {
         background: var(--bg);
         color: var(--ink);
@@ -101,7 +101,7 @@
         background: #241a20;
         touch-action: manipulation;
       }
-      canvas#cv { display: block; width: 100%; }
+      canvas#cv { display: block; width: 100%; touch-action: manipulation; }
       #banner {
         position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
         pointer-events: none; opacity: 0; z-index: 3;
@@ -7683,6 +7683,27 @@ function closeDex() { $("dexOv").classList.remove("open"); }
 /* ---------------- 事件 ---------------- */
 btnL.addEventListener("click", function () { playerPass(-1); });
 btnR.addEventListener("click", function () { playerPass(1); });
+/* 防双击缩放兜底：touch-action: manipulation 已挡住绝大多数浏览器，这里再拦一道——
+   舞台与传球按钮上 300ms 内的第二次 touchend 阻止默认行为，堵个别浏览器仍触发双击放大的路径；
+   被拦的那次点按手动补发 click，传球判定一次不漏，捏住玩火（不点）与正常单点不受影响。 */
+(function () {
+  function armGuard(el) {
+    if (!el) return;
+    var lastEnd = 0;
+    el.addEventListener("touchend", function (e) {
+      var now = e.timeStamp || Date.now();
+      var rapid = now - lastEnd < 300;
+      lastEnd = now;
+      if (!rapid) return;
+      e.preventDefault();
+      var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (btn) btn.click();
+    }, { passive: false });
+  }
+  armGuard($("stagewrap"));
+  armGuard(btnL);
+  armGuard(btnR);
+})();
 document.addEventListener("keydown", function (e) {
   if (e.key === "ArrowLeft") playerPass(-1);
   if (e.key === "ArrowRight") playerPass(1);
