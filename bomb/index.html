@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>炸弹别停 · 烫手山芋</title>
@@ -7683,26 +7683,35 @@ function closeDex() { $("dexOv").classList.remove("open"); }
 /* ---------------- 事件 ---------------- */
 btnL.addEventListener("click", function () { playerPass(-1); });
 btnR.addEventListener("click", function () { playerPass(1); });
-/* 防双击缩放兜底：touch-action: manipulation 已挡住绝大多数浏览器，这里再拦一道——
-   舞台与传球按钮上 300ms 内的第二次 touchend 阻止默认行为，堵个别浏览器仍触发双击放大的路径；
-   被拦的那次点按手动补发 click，传球判定一次不漏，捏住玩火（不点）与正常单点不受影响。 */
+/* 防连点缩放（全局委托版）：上一版守卫挂在舞台/按钮元素上，iOS Safari 对 touch-action
+   支持不全、且传球按钮会随局内文案重建，挂在元素上的监听不可靠。这版改为 document 级
+   事件委托，不依赖任何具体节点：游戏主界面（#app 内、.overlay 面板之外）里 350ms 内的
+   再次 touchend 一律 preventDefault 堵住双击缩放，并向真实目标手动补发一次 click——
+   点多少下判定多少下，一下不吃；正常单点、捏住玩火（不抬手）不受影响。
+   图鉴/结算/菜单等 .overlay 面板区域不拦截，面板滚动与面板按钮照常工作。 */
 (function () {
-  function armGuard(el) {
-    if (!el) return;
-    var lastEnd = 0;
-    el.addEventListener("touchend", function (e) {
-      var now = e.timeStamp || Date.now();
-      var rapid = now - lastEnd < 300;
-      lastEnd = now;
-      if (!rapid) return;
-      e.preventDefault();
-      var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-      if (btn) btn.click();
-    }, { passive: false });
+  var lastEnd = 0;
+  function inGameUI(t) {
+    return !!(t && t.closest && t.closest("#app") && !t.closest(".overlay"));
   }
-  armGuard($("stagewrap"));
-  armGuard(btnL);
-  armGuard(btnR);
+  document.addEventListener("touchend", function (e) {
+    if (e.touches && e.touches.length > 0) return; /* 仍有手指未抬起（捏合等），不参与连点判定 */
+    var now = e.timeStamp || Date.now();
+    var rapid = now - lastEnd < 350;
+    lastEnd = now;
+    if (!rapid || !inGameUI(e.target)) return;
+    e.preventDefault();
+    var t = e.target;
+    var btn = t.closest ? t.closest("button, [role='button']") : null;
+    if (btn) { btn.click(); return; }
+    var ev;
+    try { ev = new MouseEvent("click", { bubbles: true, cancelable: true }); }
+    catch (err) { ev = document.createEvent("MouseEvents"); ev.initEvent("click", true, true); }
+    t.dispatchEvent(ev);
+  }, { passive: false });
+  /* iOS Safari 专有手势事件：堵住 gesturestart 手势缩放路径 */
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  document.addEventListener("gesturechange", function (e) { e.preventDefault(); });
 })();
 document.addEventListener("keydown", function (e) {
   if (e.key === "ArrowLeft") playerPass(-1);
