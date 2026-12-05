@@ -24640,6 +24640,46 @@ __diagLayer("手记层", true, "已加载");
      this card stays the grid's last cell */
   window.addEventListener("load", function () { grid.appendChild(a); });
 })();
+
+/* ================= arcade external link: 谁是恶魔 （游戏厅外链封面） =================
+   「谁是恶魔」is its own published page; the cabinet just
+   carries a cover card that links out to it. Appended to the grid,
+   guarded so it never inserts twice, and silent if the cabinet
+   isn't there. */
+(function () {
+  "use strict";
+  var grid = document.querySelector(".arcade-grid");
+  if (!grid) return;
+  if (grid.querySelector(".arcade-ext-detective")) return;
+  var a = document.createElement("a");
+  a.className = "arcade-cover arcade-ext-detective";
+  a.href = "detective/";
+  a.style.textDecoration = "none";
+  a.style.display = "block";
+  if (!a.dataset.extBound) {
+    a.dataset.extBound = "1";
+    a.addEventListener("click", function (e) {
+      /* external cover: navigate THIS window straight to the game —
+         never let the cabinet's cover-select / stage-switch handling
+         treat this tap as picking a built-in machine, and never open
+         twice: a single handler, default + bubbling stopped, and a
+         1.5s lock so a double-tap or duplicate event can't re-fire. */
+      e.preventDefault();
+      e.stopPropagation();
+      if (a.dataset.navLock === "1") return;
+      a.dataset.navLock = "1";
+      setTimeout(function () { a.dataset.navLock = "0"; }, 1500);
+      try { window.location.assign(a.href); } catch (err) {}
+    });
+  }
+  var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = "谁是恶魔";
+  var tg = document.createElement("span"); tg.className = "tg"; tg.textContent = "推理";
+  a.appendChild(nm); a.appendChild(tg);
+  grid.appendChild(a);
+  /* a later script appends the 「共度一天」 cover; re-append on load so
+     this card stays the grid's last cell */
+  window.addEventListener("load", function () { grid.appendChild(a); });
+})();
 </script>
 
 <script>
