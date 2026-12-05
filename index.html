@@ -4134,7 +4134,7 @@
         <span class="db-text" id="bannerText">欢迎来到 Erico 的农场！今天宜听令、宜摸猫、宜送礼。</span>
         <nav class="qnav" aria-label="快捷传送">
           <a href="#questTitle">委托</a>
-          <a href="#cmdTitle">听令</a>
+          <a href="#arcadeCab">游戏厅</a>
           <a href="#catTitle">逗猫角</a>
           <a href="#giftTitle">送礼</a>
           <a href="#villagerTitle">特异课</a>
@@ -4199,42 +4199,6 @@
             </div>
           </div>
 
-        </section>
-
-        <!-- ======== cmd: Makima's orders, reaction game ======== -->
-        <section class="panel wide game-zone" aria-labelledby="cmdTitle">
-          <h2 id="cmdTitle">游戏厅 · 玛奇玛的命令</h2>
-          <p class="play-tip">只听<b>玛奇玛</b>的；别人的点「无视」。命令有五种：点击、长按蓄满、按方向滑动、连点、还有「不许动」——撑到时间走完别动。撑满 20 轮。</p>
-          <div class="arc-hud">
-            <span class="arc-chip stable">轮次 <span class="pxnum" id="cmdRound">0</span></span>
-            <span class="arc-chip stable">连击 <span class="pxnum" id="cmdCombo">0</span></span>
-            <span class="arc-chip stable">命 <span class="pxnum" id="cmdLives">♥♥♥</span></span>
-            <span class="arc-chip stable">得分 <span class="pxnum" id="cmdScore">0</span></span>
-            <span class="arc-chip stable">最佳轮次 <span class="pxnum" id="cmdBest">0</span></span>
-            <span class="arc-chip stable">最高连击 <span class="pxnum" id="cmdBestCombo">0</span></span>
-          </div>
-          <div class="cmd-stage">
-            <div class="cmd-char" id="cmdChar" aria-hidden="true"></div>
-            <div class="cmd-bubble" id="cmdBubble">
-              <span class="who" id="cmdWho">玛奇玛</span>
-              <span class="what" id="cmdWhat">「……看着我。」</span>
-            </div>
-          </div>
-          <div class="cmd-timer" id="cmdTimer" hidden aria-hidden="true"><i id="cmdTimerFill"></i></div>
-          <p class="cmd-say" id="cmdSay">点「开始听令」。</p>
-          <div class="cmd-swipe" id="cmdSwipe" hidden aria-label="滑动区：在这里按提示方向滑动">在框里按箭头方向滑</div>
-          <div class="cmd-btns" id="cmdBtns" role="group" aria-label="动作按钮">
-            <button class="cmd-btn" type="button" data-cmd-act="left" disabled>举左手</button>
-            <button class="cmd-btn" type="button" data-cmd-act="right" disabled>举右手</button>
-            <button class="cmd-btn" type="button" data-cmd-act="sit" disabled>坐下</button>
-            <button class="cmd-btn" type="button" data-cmd-act="stand" disabled>起立</button>
-            <button class="cmd-btn" type="button" data-cmd-act="spin" disabled>转圈</button>
-            <button class="cmd-btn" type="button" data-cmd-act="clap" disabled>鼓掌</button>
-            <button class="cmd-btn ignore" type="button" data-cmd-act="ignore" disabled>无 视（不是玛奇玛说的，一律不听）</button>
-          </div>
-          <div class="cmd-foot">
-            <button class="gbtn" type="button" id="cmdStartBtn">开始听令</button>
-          </div>
         </section>
 
         <!-- ======== adv: branching story, you are Section 4's newest recruit ======== -->
@@ -4448,12 +4412,6 @@
             <button class="gbtn" type="button" id="bluffStartBtn">开始鉴定</button>
           </div>
         </section>
-        <section class="panel" aria-labelledby="pwTitle">
-          <h2 id="pwTitle">游戏厅 · 找真帕瓦</h2>
-          <p class="play-tip">帕瓦钻进杯子就不肯好好待着。盯住她那只——杯子停下后点开。猜错三次，游戏结束。</p>
-          <div id="pwRoot"></div>
-        </section>
-        
 
         <!-- ======== playground: cat corner ======== -->
         <section class="panel wide game-zone" aria-labelledby="play2Title">
@@ -7034,430 +6992,26 @@
         showToast(HOUSE_LINES[Math.floor(Math.random() * HOUSE_LINES.length)]);
       });
 
-      /* ================= cmd: Makima's orders (reaction game) =================
-         Makima gives an order in a speech bubble; tap the matching action
-         button before the timer bar empties. From round 3, other characters
-         butt in with FAKE orders — those must be answered with 「无视」.
-         A wrong tap, obeying a fake order, ignoring a real one, or a
-         timeout ends the run on the spot. Clearing 20 rounds unlocks an
-         achievement. cmdBest / cmdBestCombo are plain vars so the save
-         block at the end can persist them. */
-      var cmdCharEl = document.getElementById("cmdChar");
-      var cmdBubble = document.getElementById("cmdBubble");
-      var cmdWhoEl = document.getElementById("cmdWho");
-      var cmdWhatEl = document.getElementById("cmdWhat");
-      var cmdTimerEl = document.getElementById("cmdTimer");
-      var cmdTimerFill = document.getElementById("cmdTimerFill");
-      var cmdSayEl = document.getElementById("cmdSay");
-      var cmdStartBtn = document.getElementById("cmdStartBtn");
-      var cmdRoundEl = document.getElementById("cmdRound");
-      var cmdComboEl = document.getElementById("cmdCombo");
-      var cmdScoreEl = document.getElementById("cmdScore");
-      var cmdBestEl = document.getElementById("cmdBest");
-      var cmdBestComboEl = document.getElementById("cmdBestCombo");
-      var cmdBtns = Array.prototype.slice.call(document.querySelectorAll("[data-cmd-act]"));
-      var cmdSwipeEl = document.getElementById("cmdSwipe");
-      var cmdStageEl = cmdCharEl.parentNode;
-      var cmdBtnsWrap = document.getElementById("cmdBtns");
-      var CMD_ACTIONS = {
-        left: "举左手", right: "举右手", sit: "坐下",
-        stand: "起立", spin: "转圈", clap: "鼓掌"
-      };
-      var CMD_ACTION_IDS = Object.keys(CMD_ACTIONS);
-      /* v2 order types: beyond taps she can demand a hold （按住蓄满）,
-         a swipe （按方向滑）, a multi-tap （连点）, or stillness
-         （不许动 — survive the whole timer without any input). Fakes
-         wear the exact same types, so the type never betrays the
-         speaker; only the portrait does, as always. */
-      var CMD_SWIPES = { left: "向左滑", right: "向右滑", up: "向上滑", down: "向下滑" };
-      var CMD_SWIPE_ARROWS = { left: "⬅", right: "➡", up: "⬆", down: "⬇" };
-      var CMD_FAKES = [
-        { id: "power", name: "帕瓦", lines: ["听本大爷的——{a}！", "本大爷命令你，{a}！", "{a}！本大爷说的准没错！"] },
-        { id: "denji", name: "电次", lines: ["快快快，{a}！", "听我的，{a}！玛奇玛小姐不会怪你的！", "{a}！求你了，就这一次！"] },
-        { id: "kobeni", name: "小红", lines: ["对、对不起……那个，{a}……", "呜……{a}，拜托了……", "{a}……不、不行的话也没关系……"] },
-        { id: "beam", name: "比姆", lines: ["{a}——！！电次大人万岁！", "电次大人说了，{a}！", "{a}！比姆也一起！"] },
-        { id: "pochita", name: "波奇塔", lines: ["汪！（好像在喊你{a}）", "汪汪！（指了指「{a}」的按钮）"] }
-      ];
-      var CMD_PRAISE = ["很好。", "乖。", "就这样，听话。", "你做得很对。", "嗯，我在看着你。", "不错，继续。"];
-      /* as a streak builds her tone escalates with it: pleased, then
-         openly possessive — the portrait's aura follows the same tiers */
-      var CMD_PRAISE2 = ["反应很快。我很满意。", "就是这样，一步都不许错。", "你的耳朵，只为我一个人留着呢。", "做得好。奖励你多看我一会儿。"];
-      var CMD_PRAISE3 = ["完美。你果然是我养的孩子。", "谁的话都不许听——你的世界里，只需要我的声音。", "这份忠诚，我收下了。不许给别人。", "呵呵……你已经离不开我的命令了吧。"];
+      /* ================= 玛奇玛的命令 · 已移至单开页 =================
+         The built-in panel and its game logic were removed: the game
+         now lives on its own published page, and the arcade cabinet
+         links out to it (the 「玛奇玛的命令 / 听令」 cover). What stays
+         below is only the shared plumbing other systems still read —
+         cmdBest / cmdBestCombo are the career bests the save file
+         round-trips (so old saves keep loading untouched), cmd stays
+         declared (always null now) for the contract / event layers
+         that peek at it under typeof guards, and cmdRenderHud /
+         cmdNextRound / cmdEnd remain as no-op shims: the contract
+         layer and the new-events layer wrap the last two, and the
+         layer self-check verifies they exist. Achievement, quest,
+         weekly goal, focus and contract entries that mention the
+         game are data and stay untouched — they simply can no longer
+         be newly earned from this page. */
       var cmdBest = 0, cmdBestCombo = 0;
       var cmd = null;
-      function cmdRenderHud() {
-        cmdRoundEl.textContent = String(cmd ? cmd.round : 0);
-        cmdComboEl.textContent = String(cmd ? cmd.combo : 0);
-        cmdScoreEl.textContent = String(cmd ? cmd.score : 0);
-        cmdBestEl.textContent = String(cmdBest);
-        cmdBestComboEl.textContent = String(cmdBestCombo);
-        var clEl = document.getElementById("cmdLives"); if (clEl) clEl.textContent = (cmd && typeof cmd.lives === "number") ? "♥".repeat(Math.max(0, cmd.lives)) : "♥♥♥";
-      }
-      function cmdSetButtons(on) {
-        cmdBtns.forEach(function (b) { b.disabled = !on; });
-      }
-      function cmdShowSpeaker(id, name, text, fake) {
-        cmdCharEl.innerHTML = renderSprite(id);
-        cmdCharEl.classList.remove("pop");
-        void cmdCharEl.offsetWidth;
-        cmdCharEl.classList.add("pop");
-        cmdWhoEl.textContent = name;
-        cmdWhatEl.textContent = "「" + text + "」";
-        cmdBubble.classList.toggle("fake", !!fake);
-        /* Makima's portrait warms with the live streak: bare at first,
-           a gold aura from 5, amber from 10, a red domination glow from
-           15 — pure presentation, it never marks whose order is real */
-        var mood = 0;
-        if (id === "makimaV" && cmd && cmd.playing) mood = cmd.combo >= 15 ? 3 : cmd.combo >= 10 ? 2 : cmd.combo >= 5 ? 1 : 0;
-        cmdCharEl.classList.toggle("mood1", mood === 1);
-        cmdCharEl.classList.toggle("mood2", mood === 2);
-        cmdCharEl.classList.toggle("mood3", mood === 3);
-        cmdBubble.classList.toggle("mood2", mood === 2);
-        cmdBubble.classList.toggle("mood3", mood === 3);
-        /* stage pressure follows the same streak tiers: from 10 the
-           room itself feels red — her glasses are off by then */
-        var phase = (id === "makimaV" && cmd && cmd.playing) ? (cmd.combo >= 10 ? 3 : cmd.combo >= 5 ? 2 : 1) : 0;
-        cmdStageEl.classList.toggle("phase3", phase === 3);
-      }
-      function cmdBtnEl(act) { return document.querySelector('[data-cmd-act="' + act + '"]'); }
-      function cmdRoundUI() {
-        cmdSwipeEl.hidden = !(cmd && cmd.playing && cmd.type === "swipe");
-        if (cmd && cmd.type === "swipe") cmdSwipeEl.textContent = CMD_SWIPE_ARROWS[cmd.swipeDir] + "　在框里" + CMD_SWIPES[cmd.swipeDir] + "　" + CMD_SWIPE_ARROWS[cmd.swipeDir];
-        cmdBtnsWrap.classList.toggle("frozen", !!(cmd && cmd.type === "still"));
-        cmdBtns.forEach(function (b) {
-          var act = b.getAttribute("data-cmd-act");
-          var isT = cmd && (cmd.type === "hold" || cmd.type === "multi") && act === cmd.targetAct;
-          b.classList.toggle("target", !!isT);
-          var f = b.querySelector(".cmd-holdfill");
-          if (f) f.style.width = "0%";
-          var bd = b.querySelector(".cmd-tapbadge");
-          if (bd) { bd.hidden = !(cmd && cmd.type === "multi" && act === cmd.targetAct); if (!bd.hidden) bd.textContent = "0/" + cmd.tapNeed; }
-        });
-      }
-      function cmdNextRound() {
-        cmd.round++;
-        /* fake rate climbs with the rounds: 32% early, 38% mid, 45%
-           late — her stage-3 pressure is mostly other voices */
-        var fakeP = cmd.round >= 16 ? 0.45 : cmd.round >= 8 ? 0.38 : cmd.round >= 3 ? 0.32 : 0;
-        var fake = Math.random() < fakeP;
-        cmd.fake = fake;
-        var roll = Math.random();
-        var type = "tap";
-        if (cmd.round >= 3) {
-          if (roll < 0.16) type = "hold";
-          else if (roll < 0.31) type = "swipe";
-          else if (roll < 0.41) type = "still";
-          else if (roll < 0.53) type = "multi";
-        }
-        cmd.type = type;
-        cmd.holding = false; cmd.holdProg = 0; cmd.tapCount = 0;
-        var actId = CMD_ACTION_IDS[Math.floor(Math.random() * CMD_ACTION_IDS.length)];
-        cmd.targetAct = actId;
-        var swipeIds = Object.keys(CMD_SWIPES);
-        cmd.swipeDir = swipeIds[Math.floor(Math.random() * swipeIds.length)];
-        cmd.answer = fake ? "ignore" : actId;
-        /* pace: the whole curve sits faster again at the player's
-           request — rounds open at 2.0 s and the floor drops to 0.5 s.
-           Every round still opens with a 0.35 s grace where the bar
-           stays full while you read. Contract bonuses (clock demon
-           +0.2 s, personal focus +0.4 s, strike penalties) are layered
-           on top of this baseline by the contract module's cmdNextRound
-           wrapper, untouched. Hold and multi rounds only ever EXTEND
-           the baseline so the demanded action physically fits: a hold
-           needs its蓄满 time plus a reaction margin, a multi needs
-           room for its taps; tap / swipe / still rounds ride the
-           locked curve exactly as before. */
-        cmd.limit = Math.max(0.5, 2.0 - (cmd.round - 1) * 0.075);
-        if (type === "hold") {
-          cmd.holdNeed = Math.min(0.9, Math.max(0.32, cmd.limit * 0.5));
-          cmd.limit = Math.max(cmd.limit, cmd.holdNeed + 0.7);
-        } else if (type === "multi") {
-          cmd.tapNeed = Math.max(3, Math.min(7, Math.round(2 + cmd.limit * 1.6)));
-          cmd.limit = Math.max(cmd.limit, cmd.tapNeed * 0.34 + 0.5);
-        }
-        cmd.left = cmd.limit;
-        cmd.grace = 0.35;
-        cmd.tickAt = 0.35;
-        cmdTimerFill.style.width = "100%";
-        cmdTimerEl.classList.remove("urgent", "warn");
-        var label = type === "tap" ? CMD_ACTIONS[actId]
-          : type === "hold" ? "按住「" + CMD_ACTIONS[actId] + "」蓄满"
-          : type === "multi" ? "连点「" + CMD_ACTIONS[actId] + "」" + cmd.tapNeed + " 次"
-          : type === "swipe" ? CMD_SWIPES[cmd.swipeDir]
-          : "不许动";
-        if (fake) {
-          var f = CMD_FAKES[Math.floor(Math.random() * CMD_FAKES.length)];
-          var line = f.lines[Math.floor(Math.random() * f.lines.length)];
-          cmdShowSpeaker(f.id, f.name, line.replace("{a}", label), true);
-          cmdSayEl.innerHTML = "<b>" + f.name + "</b> 的命令：「" + label + "」——快！";
-        } else {
-          cmdShowSpeaker("makimaV", "玛奇玛", label + "。", false);
-          cmdSayEl.textContent = "玛奇玛的命令：「" + label + "」——快！";
-        }
-        cmdRoundUI();
-        cmdRenderHud();
-      }
-      function cmdStart() {
-        if (typeof sfxUnlock === "function") sfxUnlock();
-        var oldRaf = cmd ? cmd.raf : 0;
-        cmd = { playing: true, lives: 3, round: 0, cleared: 0, combo: 0, comboBest: 0, score: 0, answer: null, limit: 2.0, left: 2.0, grace: 0, tickAt: 0.35, raf: 0, lastT: 0, type: "tap", fake: false, targetAct: null, swipeDir: null, holding: false, holdProg: 0, holdNeed: 0.5, tapCount: 0, tapNeed: 3, swallowClickUntil: 0 };
-        if (oldRaf) cancelAnimationFrame(oldRaf);
-        cmdSetButtons(true);
-        cmdTimerEl.hidden = false;
-        cmdStartBtn.textContent = "重新开始";
-        cmdNextRound();
-        cmd.lastT = performance.now();
-        cmd.raf = requestAnimationFrame(cmdLoop);
-      }
-      function cmdLoop(ts) {
-        if (!cmd || !cmd.playing) return;
-        var dt = Math.min(0.05, (ts - cmd.lastT) / 1000 || 0.016);
-        cmd.lastT = ts;
-        if (window.__ev2Frozen && window.__ev2Frozen("cmd")) { cmd.raf = requestAnimationFrame(cmdLoop); return; }
-        if (cmd.grace > 0) {
-          /* reading grace: the new speaker pops in and the bar holds full
-             for a beat before the countdown starts draining */
-          cmd.grace -= dt;
-          cmdTimerFill.style.width = "100%";
-          cmd.raf = requestAnimationFrame(cmdLoop);
-          return;
-        }
-        cmd.left -= dt;
-        var frac = Math.max(0, cmd.left / cmd.limit);
-        cmdTimerFill.style.width = frac * 100 + "%";
-        cmdTimerEl.classList.toggle("warn", frac >= 0.35 && frac < 0.6);
-        cmdTimerEl.classList.toggle("urgent", frac < 0.35);
-        if (frac < cmd.tickAt && frac > 0) {
-          cmd.tickAt -= 0.12;
-          if (typeof sfxBlip === "function") sfxBlip(1250, 0.035, 0.045, "square");
-        }
-        if (cmd.type === "hold" && !cmd.fake) {
-          var hb = cmdBtnEl(cmd.targetAct);
-          var hf = hb ? hb.querySelector(".cmd-holdfill") : null;
-          if (cmd.holding) {
-            cmd.holdProg += dt;
-            if (hf) hf.style.width = Math.min(100, cmd.holdProg / cmd.holdNeed * 100) + "%";
-            if (cmd.holdProg >= cmd.holdNeed) {
-              /* the round advances while the finger is still down; the
-                 click that the eventual pointer-up fires on this same
-                 button would otherwise land in the NEXT round as a tap
-                 answer. Stamp a swallow window — cmdAnswer's tap/multi
-                 branches ignore clicks inside it */
-              cmd.swallowClickUntil = performance.now() + 300;
-              cmdSuccess(); cmd.raf = requestAnimationFrame(cmdLoop); return;
-            }
-          } else if (cmd.holdProg > 0) {
-            cmd.holdProg = Math.max(0, cmd.holdProg - dt * 1.4);
-            if (hf) hf.style.width = (cmd.holdProg / cmd.holdNeed * 100) + "%";
-          }
-        }
-        if (cmd.left <= 0) {
-          /* a stillness order from Makima is WON by reaching zero with
-             no input at all; the same silence under a fake order means
-             you obeyed a stranger */
-          if (cmd.type === "still") { if (cmd.fake) { cmdEnd("obeyedFake"); return; } cmdSuccess(); cmd.raf = requestAnimationFrame(cmdLoop); return; }
-          cmdEnd("timeout"); return;
-        }
-        cmd.raf = requestAnimationFrame(cmdLoop);
-      }
-      function cmdSuccess() {
-        if (!cmd || !cmd.playing) return;
-        cmd.cleared++;
-        cmd.combo++;
-        if (cmd.combo > cmd.comboBest) cmd.comboBest = cmd.combo;
-        cmd.score += 100 + cmd.combo * 10;
-        if (typeof sfxGood === "function") sfxGood();
-        if (cmd.cleared >= 20 && typeof achAdd === "function") achAdd("makima");
-        if (cmd.combo % 10 === 0) {
-          cmdSayEl.innerHTML = "<b>" + cmd.combo + " 连对。</b>玛奇玛：「很好。你是我最听话的部下。」";
-          /* combo milestones get the ceremonial bells, a layer above the
-             per-answer sfxGood tick, so 10/20/30 streaks feel earned */
-          if (typeof sfxBells === "function") sfxBells();
-        } else if (Math.random() < 0.4) {
-          var pool = cmd.combo >= 10 ? CMD_PRAISE3 : cmd.combo >= 5 ? CMD_PRAISE2 : CMD_PRAISE;
-          cmdSayEl.textContent = "玛奇玛：「" + pool[Math.floor(Math.random() * pool.length)] + "」";
-        }
-        cmdNextRound();
-        cmd.lastT = performance.now();
-      }
-      function cmdFlashBtn(actId) {
-        var hitBtn = cmdBtnEl(actId);
-        if (hitBtn) { hitBtn.classList.remove("hit"); void hitBtn.offsetWidth; hitBtn.classList.add("hit"); }
-      }
-      function cmdAnswer(actId) {
-        if (!cmd || !cmd.playing) return;
-        if (cmd.type === "still") {
-          if (actId === "ignore" && cmd.fake) { cmdFlashBtn("ignore"); cmdSuccess(); return; }
-          /* the grace window shields stray taps carried over from the
-             previous round; after it, ANY input is movement */
-          if (cmd.grace > 0) return;
-          cmdEnd(cmd.fake ? "obeyedFake" : "moved");
-          return;
-        }
-        if (cmd.type === "hold") {
-          /* holds resolve through the pointer handlers below; the only
-             click that means anything mid-hold is 无视 */
-          if (actId === "ignore") { if (cmd.fake) { cmdFlashBtn("ignore"); cmdSuccess(); } else cmdEnd("ignored"); }
-          return;
-        }
-        if (cmd.type === "swipe") {
-          if (actId === "ignore") { if (cmd.fake) { cmdFlashBtn("ignore"); cmdSuccess(); } else cmdEnd("ignored"); }
-          return;
-        }
-        if (cmd.type === "multi") {
-          /* a click inside the post-hold swallow window is the leftover
-             of the previous round's release, not an answer */
-          if (performance.now() < (cmd.swallowClickUntil || 0)) return;
-          if (actId === "ignore") { if (cmd.fake) { cmdFlashBtn("ignore"); cmdSuccess(); } else cmdEnd("ignored"); return; }
-          if (cmd.fake) { cmdEnd("obeyedFake"); return; }
-          if (actId !== cmd.targetAct) { cmdEnd("wrong"); return; }
-          cmd.tapCount++;
-          if (typeof sfxBlip === "function") sfxBlip(880 + cmd.tapCount * 70, 0.04, 0.05, "square");
-          cmdFlashBtn(actId);
-          var mb = cmdBtnEl(actId);
-          var bd = mb ? mb.querySelector(".cmd-tapbadge") : null;
-          if (bd) bd.textContent = cmd.tapCount + "/" + cmd.tapNeed;
-          if (cmd.tapCount >= cmd.tapNeed) cmdSuccess();
-          return;
-        }
-        /* tap orders: same post-hold swallow window as multi above */
-        if (performance.now() < (cmd.swallowClickUntil || 0)) return;
-        if (actId === cmd.answer) {
-          /* crisp confirmation: the very button you pressed flashes and
-             pops once, so a correct tap feels answered instantly */
-          cmdFlashBtn(actId);
-          cmdSuccess();
-        } else {
-          cmdEnd(actId === "ignore" ? "ignored" : (cmd.answer === "ignore" ? "obeyedFake" : "wrong"));
-        }
-      }
-      function cmdSwipeInput(dir) {
-        if (!cmd || !cmd.playing || cmd.type !== "swipe") return;
-        if (cmd.fake) { cmdEnd("obeyedFake"); return; }
-        if (dir === cmd.swipeDir) cmdSuccess();
-        else cmdEnd("wrong");
-      }
-      function cmdEnd(reason) {
-        if (cmd && cmd.playing && cmd.inter) return;
-        if (cmd && cmd.playing && (cmd.lives || 0) > 1) {
-          cmd.inter = true;
-          cmd.lives--;
-          cmd.combo = 0;
-          cmd.left = 999;
-          cancelAnimationFrame(cmd.raf);
-          cmdSetButtons(false);
-          cmdSwipeEl.hidden = true;
-          cmdBtnsWrap.classList.remove("frozen");
-          cmdBtns.forEach(function (b) { b.classList.remove("target"); var f2 = b.querySelector(".cmd-holdfill"); if (f2) f2.style.width = "0%"; var bd2 = b.querySelector(".cmd-tapbadge"); if (bd2) bd2.hidden = true; });
-          cmdTimerEl.hidden = true;
-          cmdTimerEl.classList.remove("urgent", "warn");
-          cmdTimerFill.style.width = "0%";
-          if (typeof sfxBad === "function") sfxBad();
-          cmdShowSpeaker("makimaV", "玛奇玛", "失误了。……还剩 " + cmd.lives + " 次机会，别再让我失望。", false);
-          cmdSayEl.innerHTML = "<b>失误。</b>连击清零，还剩 " + cmd.lives + " 条命——下一轮马上开始。";
-          cmdRenderHud();
-          var mine = cmd;
-          setTimeout(function () {
-            if (cmd !== mine || !cmd.playing) return;
-            cmd.inter = false;
-            cmdSetButtons(true);
-            cmdTimerEl.hidden = false;
-            cmdNextRound();
-            if (performance.now() - cmd.lastT > 300) { cmd.lastT = performance.now(); cmd.raf = requestAnimationFrame(cmdLoop); }
-          }, 1100);
-          return;
-        }
-        cmdEndFinal(reason);
-      }
-      function cmdEndFinal(reason) {
-        if (!cmd || !cmd.playing) return;
-        cmd.playing = false;
-        cmd.lives = 0;
-        cancelAnimationFrame(cmd.raf);
-        cmdSetButtons(false);
-        cmdSwipeEl.hidden = true;
-        cmdBtnsWrap.classList.remove("frozen");
-        cmdBtns.forEach(function (b) { b.classList.remove("target"); var f2 = b.querySelector(".cmd-holdfill"); if (f2) f2.style.width = "0%"; var bd2 = b.querySelector(".cmd-tapbadge"); if (bd2) bd2.hidden = true; });
-        cmdTimerEl.hidden = true;
-        cmdTimerEl.classList.remove("urgent", "warn");
-        cmdTimerFill.style.width = "0%";
-        if (cmd.cleared > cmdBest) cmdBest = cmd.cleared;
-        if (cmd.comboBest > cmdBestCombo) cmdBestCombo = cmd.comboBest;
-        if (typeof questProgress === "function") questProgress("cmd", cmd.comboBest);
-        cmd.goldEarned = cmd.cleared * 2 + (cmd.cleared >= 20 ? 30 : 0);
-        if (cmd.goldEarned > 0 && typeof addGold === "function") addGold(cmd.goldEarned);
-        var line = reason === "timeout" ? "太慢了。跟不上我的人，就没有留下的价值。"
-          : reason === "moved" ? "动了。我说过——不许动。连这点自制力都没有吗。"
-          : reason === "obeyedFake" ? "别人的话你也听？记住——你的主人只有一个。"
-          : reason === "ignored" ? "无视我？……胆子不小。这笔账，我先记下。"
-          : "错了。我的命令，不容商量。";
-        cmdShowSpeaker("makimaV", "玛奇玛", line, false);
-        /* the domination sting: two low descending tones under the line */
-        if (typeof sfxTone === "function") {
-          sfxTone(196, 0.055, 0.5, "sawtooth", 0, 98);
-          sfxTone(147, 0.05, 0.65, "triangle", 0.14, 73);
-        } else if (typeof sfxBad === "function") sfxBad();
-        cmdSayEl.innerHTML = "<b>游戏结束。</b>撑过 " + cmd.cleared + " 轮 · 最高连击 " + cmd.comboBest + " · 得分 " + cmd.score + (cmd.goldEarned ? " · 赏金 +" + cmd.goldEarned + " G" : "") +
-          "（最佳纪录：" + cmdBest + " 轮 / " + cmdBestCombo + " 连击" + (cmd.cleared >= 20 ? "，「支配的证明」成就已解锁！" : "，撑满 20 轮有成就") + "）";
-        cmdStartBtn.textContent = "再来一次";
-        cmdRenderHud();
-        if (typeof saveGameSoon === "function") saveGameSoon();
-      }
-      cmdBtns.forEach(function (b) {
-        b.addEventListener("click", function () { cmdAnswer(b.getAttribute("data-cmd-act")); });
-      });
-      cmdStartBtn.addEventListener("click", cmdStart);
-      /* every action button carries a hold-progress fill and a multi-tap
-         counter badge; both stay invisible outside their order types */
-      cmdBtns.forEach(function (b) {
-        var f3 = document.createElement("span"); f3.className = "cmd-holdfill"; b.appendChild(f3);
-        var bd3 = document.createElement("span"); bd3.className = "cmd-tapbadge"; bd3.hidden = true; b.appendChild(bd3);
-      });
-      /* hold orders are pointer-driven: press the named button and keep
-         it down; the fill in cmdLoop does the judging. A press on the
-         wrong button — or any press under a fake order — is obedience
-         to the wrong master and ends the run, exactly like a wrong tap */
-      cmdBtns.forEach(function (b) {
-        b.addEventListener("pointerdown", function (e) {
-          if (!cmd || !cmd.playing || cmd.type !== "hold") return;
-          var act = b.getAttribute("data-cmd-act");
-          if (act === "ignore") return;
-          if (cmd.fake) { cmdEnd("obeyedFake"); return; }
-          if (act !== cmd.targetAct) { cmdEnd("wrong"); return; }
-          cmd.holding = true;
-          try { b.setPointerCapture(e.pointerId); } catch (err) { __diagErr(err); }
-        });
-        function cmdRelease() { if (cmd && cmd.playing && cmd.type === "hold") cmd.holding = false; }
-        b.addEventListener("pointerup", cmdRelease);
-        b.addEventListener("pointercancel", cmdRelease);
-        b.addEventListener("lostpointercapture", cmdRelease);
-      });
-      /* swipe orders: drag inside the pad (or use the arrow keys) */
-      (function () {
-        var sx = 0, sy = 0, tracking = false;
-        cmdSwipeEl.addEventListener("pointerdown", function (e) {
-          if (!cmd || !cmd.playing || cmd.type !== "swipe") return;
-          tracking = true; sx = e.clientX; sy = e.clientY;
-          try { cmdSwipeEl.setPointerCapture(e.pointerId); } catch (err) { __diagErr(err); }
-        });
-        cmdSwipeEl.addEventListener("pointerup", function (e) {
-          if (!tracking) return;
-          tracking = false;
-          if (!cmd || !cmd.playing || cmd.type !== "swipe") return;
-          var dx = e.clientX - sx, dy = e.clientY - sy;
-          if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
-          cmdSwipeInput(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
-        });
-        cmdSwipeEl.addEventListener("pointercancel", function () { tracking = false; });
-        document.addEventListener("keydown", function (e) {
-          if (!cmd || !cmd.playing || cmd.type !== "swipe") return;
-          var tg = e.target; if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.isContentEditable)) return;
-          var map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
-          if (map[e.key]) { e.preventDefault(); cmdSwipeInput(map[e.key]); }
-        });
-      })();
-      cmdShowSpeaker("makimaV", "玛奇玛", "……看着我。听好我的每一句话。", false);
-      cmdRenderHud();
+      function cmdRenderHud() {}
+      function cmdNextRound() {}
+      function cmdEnd() {}
 
       /* ================= 冰淇淋护送 · 已移至单开页 =================
          The built-in panel and its game logic were removed: the game
@@ -20648,7 +20202,7 @@ __diagLayer("手记层", true, "已加载");
   var cab = document.createElement("section");
   cab.className = "panel arcade-cab"; cab.id = "arcadeCab";
   var h = document.createElement("h2"); h.textContent = "游戏厅"; cab.appendChild(h);
-  var sub = document.createElement("p"); sub.className = "arcade-sub"; sub.textContent = "六台机器，点封面换一台玩——一次只开一台，省电又省滚动。"; cab.appendChild(sub);
+  var sub = document.createElement("p"); sub.className = "arcade-sub"; sub.textContent = "四台机器，点封面换一台玩——一次只开一台，省电又省滚动。"; cab.appendChild(sub);
   var grid = document.createElement("div"); grid.className = "arcade-grid"; cab.appendChild(grid);
   var stage = document.createElement("div"); stage.className = "arcade-stage"; cab.appendChild(stage);
   panels[0].parentNode.insertBefore(cab, panels[0]);
@@ -21027,6 +20581,90 @@ __diagLayer("手记层", true, "已加载");
   }
   var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = "团建大乱斗";
   var tg = document.createElement("span"); tg.className = "tg"; tg.textContent = "联赛";
+  a.appendChild(nm); a.appendChild(tg);
+  grid.appendChild(a);
+  /* a later script appends the 「共度一天」 cover; re-append on load so
+     this card stays the grid's last cell */
+  window.addEventListener("load", function () { grid.appendChild(a); });
+})();
+</script>
+
+<script>
+/* ================= arcade external link: 找真帕瓦 （游戏厅外链封面） =================
+   「找真帕瓦」is its own published page; the cabinet just
+   carries a cover card that links out to it. Appended to the grid,
+   guarded so it never inserts twice, and silent if the cabinet
+   isn't there. */
+(function () {
+  "use strict";
+  var grid = document.querySelector(".arcade-grid");
+  if (!grid) return;
+  if (grid.querySelector(".arcade-ext-power")) return;
+  var a = document.createElement("a");
+  a.className = "arcade-cover arcade-ext-power";
+  a.href = "power/";
+  a.style.textDecoration = "none";
+  a.style.display = "block";
+  if (!a.dataset.extBound) {
+    a.dataset.extBound = "1";
+    a.addEventListener("click", function (e) {
+      /* external cover: navigate THIS window straight to the game —
+         never let the cabinet's cover-select / stage-switch handling
+         treat this tap as picking a built-in machine, and never open
+         twice: a single handler, default + bubbling stopped, and a
+         1.5s lock so a double-tap or duplicate event can't re-fire. */
+      e.preventDefault();
+      e.stopPropagation();
+      if (a.dataset.navLock === "1") return;
+      a.dataset.navLock = "1";
+      setTimeout(function () { a.dataset.navLock = "0"; }, 1500);
+      try { window.location.assign(a.href); } catch (err) {}
+    });
+  }
+  var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = "找真帕瓦";
+  var tg = document.createElement("span"); tg.className = "tg"; tg.textContent = "眼力";
+  a.appendChild(nm); a.appendChild(tg);
+  grid.appendChild(a);
+  /* a later script appends the 「共度一天」 cover; re-append on load so
+     this card stays the grid's last cell */
+  window.addEventListener("load", function () { grid.appendChild(a); });
+})();
+</script>
+
+<script>
+/* ================= arcade external link: 玛奇玛的命令 （游戏厅外链封面） =================
+   「玛奇玛的命令」is its own published page; the cabinet just
+   carries a cover card that links out to it. Appended to the grid,
+   guarded so it never inserts twice, and silent if the cabinet
+   isn't there. */
+(function () {
+  "use strict";
+  var grid = document.querySelector(".arcade-grid");
+  if (!grid) return;
+  if (grid.querySelector(".arcade-ext-cmd")) return;
+  var a = document.createElement("a");
+  a.className = "arcade-cover arcade-ext-cmd";
+  a.href = "makima/";
+  a.style.textDecoration = "none";
+  a.style.display = "block";
+  if (!a.dataset.extBound) {
+    a.dataset.extBound = "1";
+    a.addEventListener("click", function (e) {
+      /* external cover: navigate THIS window straight to the game —
+         never let the cabinet's cover-select / stage-switch handling
+         treat this tap as picking a built-in machine, and never open
+         twice: a single handler, default + bubbling stopped, and a
+         1.5s lock so a double-tap or duplicate event can't re-fire. */
+      e.preventDefault();
+      e.stopPropagation();
+      if (a.dataset.navLock === "1") return;
+      a.dataset.navLock = "1";
+      setTimeout(function () { a.dataset.navLock = "0"; }, 1500);
+      try { window.location.assign(a.href); } catch (err) {}
+    });
+  }
+  var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = "玛奇玛的命令";
+  var tg = document.createElement("span"); tg.className = "tg"; tg.textContent = "听令";
   a.appendChild(nm); a.appendChild(tg);
   grid.appendChild(a);
   /* a later script appends the 「共度一天」 cover; re-append on load so
@@ -21737,222 +21375,6 @@ __diagLayer("手记层", true, "已加载");
 
 
 
-<script>
-/* ================= find the real Power （找真帕瓦） =================
-   A shell game with escalating malice. Power hides under one
-   cup; the cups swap with CSS transitions, faster and more
-   numerous as rounds climb (3 cups to round 7, 4 to 11, 5
-   after), with fake lifts and a lying voice from an empty cup
-   at higher rounds. Three misses end the run. Every miss draws
-   one of twenty taunts — unseen ones first — and collecting
-   ten distinct taunts earns a chronicle page and a bonus.
-   Three correct in a row buys one slower "focus" shuffle. */
-(function () {
-  "use strict";
-  var PKEY = "erico-farm-power-v1";
-  if (typeof window.__registerSaveKey === "function") window.__registerSaveKey(PKEY);
-  try { if (typeof window.__diagLayer === "function") window.__diagLayer("找真帕瓦", true, "已加载"); } catch (e) {}
-  var root = document.getElementById("pwRoot");
-  if (!root) return;
-  var ps = { best: 0, plays: 0, taunts: {}, bonusDay: -1, quoted: false };
-  try { var raw = localStorage.getItem(PKEY); if (raw) { var d = JSON.parse(raw); if (d && typeof d === "object") { ps.best = d.best | 0; ps.plays = d.plays | 0; ps.taunts = d.taunts || {}; ps.bonusDay = typeof d.bonusDay === "number" ? d.bonusDay : -1; ps.quoted = !!d.quoted; } } } catch (e) {}
-  function pSave() {
-    var payload = JSON.stringify(ps);
-    if (typeof window.__storeWrite === "function") window.__storeWrite(PKEY, payload);
-    else try { localStorage.setItem(PKEY, payload); } catch (e) {}
-  }
-  var TAUNTS = ["哈哈！连本大人都找不到，你还想抓恶魔？", "错啦错啦！你的眼睛是装饰品吗？", "本大人在这边！你往哪儿看呢！", "就这？就这？公安的钱真好赚。", "你的眼神，比电次的成绩单还惨。", "哈哈哈哈！再猜错本大人要收费了！", "杯子都比你聪明，它至少知道本大人在哪。", "哎呀，又空了。你的运气和电次的钱包一样薄。", "本大人可是血之恶魔！岂是你能看穿的！", "盯紧一点啊！刚才本大人还对你眨眼了呢。", "错！那个杯子只有本大人的袜子！", "你猜杯子的样子，像极了你猜人心的样子。", "再错下去，本大人要给你颁个奖了。", "哈哈！本大人移动的时候你是不是睡着了？", "你的眼睛刚才是不是去放假了？", "就这水平，还想和本大人共度一天？", "错啦！本大人的头发都没露出来，你慌什么。", "本大人宣布：你的眼力，不如喵子。", "又猜错！今晚的布丁归本大人了！", "服不服？本大人就是这么难抓！"];
-  var GAGS = ["一只臭袜子", "电次的假牙", "一只青蛙", "半块布丁", "喵子的毛球"];
-  var DENJI_TAUNTS = ["哈哈！你居然把我当成帕瓦了？", "抓到我也没有奖哦——帕瓦在那边啦！", "呜哇！别掀我！……啊，是你啊。", "我只是躲在这儿吃布丁，关我什么事！", "眼神不错，就是方向反了，哈哈！"];
-  var css = document.createElement("style");
-  css.textContent = ".pw-hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:.84rem;color:#7a5a28}" +
-    ".pw-chip{background:#f7e8c8;border:1.5px solid #c9a86a;border-radius:999px;padding:3px 12px;font-weight:700}" +
-    ".pw-stage{position:relative;height:210px;background:linear-gradient(180deg,#fdf6e0,#f3e3ba);border:2px solid #c9a86a;border-radius:12px;overflow:hidden}" +
-    ".pw-cup{position:absolute;bottom:34px;width:74px;height:88px;transform:translateX(-50%);transition:left .3s ease;cursor:pointer;background:none;border:none;padding:0}" +
-    ".pw-cup .body{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,#b8433a,#8e2f27);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);border-radius:6px}" +
-    ".pw-cup .rim{position:absolute;z-index:2;top:-7px;left:4px;right:4px;height:12px;background:#7a241d;border-radius:6px}" +
-    ".pw-cup .peek{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:44px;height:58px;display:none;z-index:1}.pw-cup .peek svg{height:100%;image-rendering:pixelated}" +
-    ".pw-cup.up .body,.pw-cup.up .rim{transform:translateY(-52px)}" +
-    ".pw-cup .body,.pw-cup .rim{transition:transform .3s ease}" +
-    ".pw-cup.up .peek{display:block}" +
-    ".pw-cup .gag{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);white-space:nowrap;font-size:.78rem;font-weight:800;color:#7a2d20;background:#fffdf4;border:1.5px solid #7a2d20;border-radius:999px;padding:1px 8px;display:none;z-index:3}.pw-cup .gag.show{display:block}" +
-    ".pw-table{position:absolute;left:0;right:0;bottom:26px;height:8px;background:#a4763a;border-radius:4px}" +
-    ".pw-voice{position:absolute;top:10px;transform:translateX(-50%);background:#fffdf4;border:1.5px solid #7a2d20;color:#7a2d20;border-radius:10px;padding:2px 10px;font-size:.8rem;font-weight:800;display:none;white-space:nowrap}" +
-    ".pw-msg{line-height:1.75;margin:10px 0 6px;min-height:3.2em}" +
-    ".pw-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}" +
-    ".pw-btn{background:#7a4a21;color:#fdf6e0;border:none;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer}" +
-    ".pw-btn.ghost{background:transparent;color:#7a4a21;border:1.5px solid #7a4a21}" +
-    ".pw-btn:disabled{opacity:.45;cursor:default}";
-  document.head.appendChild(css);
-  function absDay() {
-    var seasonIdx = { spring: 0, summer: 1, autumn: 2, winter: 3 }[document.body.getAttribute("data-season")] || 0;
-    return ((window.__farmYear || 1) - 1) * 112 + seasonIdx * 28 + (window.__farmDay || 1);
-  }
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  var run = null;
-  function tauntCount() { return Object.keys(ps.taunts).length; }
-  function drawTaunt() {
-    var unseen = [];
-    TAUNTS.forEach(function (t, ix) { if (!ps.taunts[ix]) unseen.push(ix); });
-    var ix = unseen.length ? unseen[Math.floor(Math.random() * unseen.length)] : Math.floor(Math.random() * TAUNTS.length);
-    ps.taunts[ix] = true;
-    if (!ps.quoted && tauntCount() >= 10) {
-      ps.quoted = true;
-      if (typeof window.__appendDailyNote === "function") window.__appendDailyNote("pw-quotes", "📖 你集齐了十句帕瓦的嘲笑，手记里多了一页《帕瓦语录》。她本人表示：『哼，算你有品位。』");
-      if (typeof addGold === "function") addGold(100);
-      if (window.__fame) window.__fame.report("power_quotes", {});
-    }
-    pSave();
-    return TAUNTS[ix];
-  }
-  function render() {
-    root.innerHTML = "";
-    var hud = document.createElement("div"); hud.className = "pw-hud";
-    hud.innerHTML = "<span class=\"pw-chip\">最佳：闯过 " + ps.best + " 关</span><span class=\"pw-chip\">帕瓦语录 " + tauntCount() + " / 20</span>";
-    root.appendChild(hud);
-    var msg = document.createElement("p"); msg.className = "pw-msg";
-    msg.textContent = "「哼哼，本大人就藏在这几个杯子里。有本事，你把本大人找出来啊？」——规则只有一条：盯紧她钻进去的那只杯子。";
-    root.appendChild(msg);
-    var r = document.createElement("div"); r.className = "pw-row";
-    var b = document.createElement("button"); b.type = "button"; b.className = "pw-btn"; b.textContent = "开始找";
-    b.addEventListener("click", startRun);
-    r.appendChild(b);
-    root.appendChild(r);
-  }
-  function startRun() {
-    ps.plays++; pSave();
-    run = { round: 1, lives: 3, score: 0, streak: 0, focus: false, busy: false, over: false };
-    nextRound();
-  }
-  function cupCount() { return run.round <= 7 ? 3 : run.round <= 11 ? 4 : 5; }
-  function slotX(i, n, W) { return W * (i + 0.5) / n; }
-  async function nextRound() {
-    root.innerHTML = "";
-    var n = cupCount();
-    var hud = document.createElement("div"); hud.className = "pw-hud";
-    hud.innerHTML = "<span class=\"pw-chip\">第 " + run.round + " 关</span><span class=\"pw-chip\">机会 " + "❤".repeat(run.lives) + "</span><span class=\"pw-chip\">分数 " + run.score + "</span>" + (run.focus ? "<span class=\"pw-chip\">专注时间：下一轮慢速</span>" : "");
-    root.appendChild(hud);
-    var stage = document.createElement("div"); stage.className = "pw-stage";
-    var table = document.createElement("div"); table.className = "pw-table"; stage.appendChild(table);
-    var voice = document.createElement("div"); voice.className = "pw-voice"; voice.textContent = "在这边啦！"; stage.appendChild(voice);
-    root.appendChild(stage);
-    var msg = document.createElement("p"); msg.className = "pw-msg"; root.appendChild(msg);
-    var W = stage.clientWidth || 340;
-    var powerCup = Math.floor(Math.random() * n);
-    var cups = [];
-    for (var i = 0; i < n; i++) {
-      (function (ix) {
-        var c = document.createElement("button");
-        c.type = "button"; c.className = "pw-cup";
-        c.style.left = slotX(ix, n, W) + "px";
-        var peek = document.createElement("span"); peek.className = "peek";
-        if (ix === powerCup) { try { peek.innerHTML = typeof renderSprite === "function" ? renderSprite("power") : ""; } catch (e) { peek.innerHTML = ""; } }
-        var gag = document.createElement("span"); gag.className = "gag";
-        var body = document.createElement("span"); body.className = "body";
-        var rim = document.createElement("span"); rim.className = "rim";
-        c.appendChild(peek); c.appendChild(gag); c.appendChild(body); c.appendChild(rim);
-        c._slot = ix; c._has = ix === powerCup; c._gag = gag; c._peek = peek;
-        c.addEventListener("click", function () { guess(c, cups, msg, stage); });
-        stage.appendChild(c);
-        cups.push(c);
-      })(i);
-    }
-    run.cups = cups; run.busy = true;
-    msg.textContent = "看好了——帕瓦钻进去了。";
-    cups[powerCup].classList.add("up");
-    await sleep(1100);
-    cups[powerCup].classList.remove("up");
-    await sleep(250);
-    msg.textContent = "盯紧她……";
-    var swaps = Math.min(16, 4 + run.round);
-    var dur = Math.max(210, 560 - run.round * 28);
-    if (run.focus) { dur = Math.round(dur * 1.3); run.focus = false; }
-    cups.forEach(function (c) { c.style.transitionDuration = (dur / 1000) + "s"; });
-    var voiced = false;
-    for (var k = 0; k < swaps; k++) {
-      var a = Math.floor(Math.random() * n), b2 = Math.floor(Math.random() * n);
-      if (a === b2) { k--; continue; }
-      var ca = cups.find(function (c) { return c._slot === a; }), cb = cups.find(function (c) { return c._slot === b2; });
-      var t = ca._slot; ca._slot = cb._slot; cb._slot = t;
-      ca.style.left = slotX(ca._slot, n, W) + "px";
-      cb.style.left = slotX(cb._slot, n, W) + "px";
-      if (typeof sfxKnock === "function" && k % 3 === 0) sfxKnock();
-      await sleep(dur + 60);
-      if (run.round >= 5 && k === Math.floor(swaps / 2)) {
-        var fake = cups[Math.floor(Math.random() * n)];
-        fake.classList.add("up"); await sleep(280); fake.classList.remove("up");
-      }
-      if (run.round >= 6 && !voiced && k === swaps - 2) {
-        voiced = true;
-        var vc = cups[Math.floor(Math.random() * n)];
-        voice.style.left = vc.style.left; voice.style.display = "block";
-        setTimeout(function () { voice.style.display = "none"; }, 800);
-      }
-    }
-    run.busy = false;
-    msg.textContent = "停！帕瓦在哪只杯子下面？点开它。";
-  }
-  async function guess(cup, cups, msg, stage) {
-    if (!run || run.busy || run.over) return;
-    run.busy = true;
-    var real = cups.find(function (c) { return c._has; });
-    if (cup._has) {
-      cup.classList.add("up");
-      run.score += 100 + run.round * 10;
-      run.streak++;
-      var focusMsg = "";
-      if (run.streak > 0 && run.streak % 3 === 0) { run.focus = true; focusMsg = "连对三次——下一轮她会慢一点（专注时间）。"; }
-      msg.textContent = "找到了！帕瓦：「切，被你抓到了。」 " + focusMsg;
-      if (typeof sfxCoin === "function") sfxCoin();
-      await sleep(1300);
-      run.round++;
-      nextRound();
-    } else {
-      run.lives--; run.streak = 0;
-      if (Math.random() < 0.22) {
-        try { cup._peek.innerHTML = typeof renderSprite === "function" ? renderSprite("denji") : ""; } catch (e) { cup._peek.innerHTML = ""; }
-        cup.classList.add("up");
-        real.classList.add("up");
-        var dt = DENJI_TAUNTS[Math.floor(Math.random() * DENJI_TAUNTS.length)];
-        msg.textContent = "猜错了——这只杯子下面蹲着的是电次！电次：「" + dt + "」帕瓦在另一只杯子里笑得直不起腰。";
-        await sleep(2100);
-      } else {
-        cup._gag.textContent = GAGS[Math.floor(Math.random() * GAGS.length)];
-        cup._gag.classList.add("show");
-        cup.classList.add("up");
-        real.classList.add("up");
-        var t = drawTaunt();
-        msg.textContent = "猜错了——这只杯子里是" + cup._gag.textContent + "。帕瓦从另一只杯子里探出头：「" + t + "」（语录 " + tauntCount() + " / 20）";
-        await sleep(2100);
-      }
-      if (run.lives <= 0) endRun();
-      else nextRound();
-    }
-  }
-  function endRun() {
-    run.over = true;
-    if (run.round - 1 > ps.best) ps.best = run.round - 1;
-    var gold = Math.min(200, Math.floor(run.score / 8));
-    var bonus = "";
-    if (ps.bonusDay !== absDay()) { gold *= 2; ps.bonusDay = absDay(); bonus = "（今日首局奖励翻倍）"; }
-    pSave();
-    if (typeof addGold === "function" && gold > 0) addGold(gold);
-    root.innerHTML = "";
-    var msg = document.createElement("p"); msg.className = "pw-msg";
-    msg.innerHTML = "<b>游戏结束</b> · 闯过 " + (run.round - 1) + " 关 · 分数 " + run.score + (gold ? " · 奖励 " + gold + " G" + bonus : "") + "<br>帕瓦：「哼，知道本大人的厉害了吧。……明天再来挑战本大人啊。」";
-    root.appendChild(msg);
-    var r = document.createElement("div"); r.className = "pw-row";
-    var again = document.createElement("button"); again.type = "button"; again.className = "pw-btn"; again.textContent = "再来一局";
-    again.addEventListener("click", startRun);
-    var back = document.createElement("button"); back.type = "button"; back.className = "pw-btn ghost"; back.textContent = "回到游戏厅";
-    back.addEventListener("click", function () { run = null; render(); });
-    r.appendChild(again); r.appendChild(back);
-    root.appendChild(r);
-  }
-  render();
-  window.__power = { state: ps, start: startRun, run: function () { return run; } };
-})();
-</script>
 
 
 

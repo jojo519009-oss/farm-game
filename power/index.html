@@ -1,0 +1,2813 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>找真帕瓦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f3ead9; --bg2:#eadfc6; --ink:#33241a; --ink-soft:#6d5741;
+    --card:#fffaf0; --line:#d8c096; --accent:#b8433a; --accent-deep:#8e2f27;
+    --amber:#e8914f; --amber-soft:#f7e3bd; --gold:#c9922e;
+    --stage-line:#5a4632; --chip:#fdf3da;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171221; --bg2:#1f1830; --ink:#f2e7d5; --ink-soft:#c4ab8d;
+      --card:#251c38; --line:#4a3a63; --accent:#e0685c; --accent-deep:#c0453a;
+      --amber:#f2a860; --amber-soft:#3a2c1e; --gold:#e5b95c;
+      --stage-line:#0d0a16; --chip:#2e2347;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;min-height:44px;cursor:pointer}
+  .wrap{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+  h1,h2{font-family:"Noto Serif SC",serif}
+  /* ---------- menu ---------- */
+  .lead{font-size:1.02rem;line-height:1.8;margin:6px 2px 14px}
+  .lead b{color:var(--accent-deep)}
+  @media (prefers-color-scheme: dark){ .lead b{color:var(--amber)} }
+  .records{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 16px}
+  .rec{background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;font-size:.86rem;font-weight:700}
+  .rec em{font-style:normal;color:var(--accent-deep)}
+  @media (prefers-color-scheme: dark){ .rec em{color:var(--amber)} }
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){ .modes{grid-template-columns:1fr} }
+  .mode-card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 16px 14px;text-align:left;width:100%;color:var(--ink)}
+  .mode-card h2{margin:0 0 6px;font-size:1.25rem}
+  .mode-card p{margin:0 0 12px;font-size:.9rem;line-height:1.7;color:var(--ink-soft)}
+  .mode-card .go{display:inline-block;background:var(--accent);color:#fff8ec;font-weight:900;border-radius:999px;padding:9px 22px;font-size:.95rem}
+  .mode-card.alt .go{background:var(--gold)}
+  .subrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btn{background:var(--accent);color:#fff8ec;border:none;border-radius:999px;padding:10px 22px;font-weight:800;font-size:.95rem}
+  .btn.gold{background:var(--gold)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:default}
+  /* ---------- game ---------- */
+  .hud{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:2px 0 10px;font-size:.88rem}
+  .hud .chip{background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;white-space:nowrap}
+  .hud .chip.hot{border-color:var(--amber);color:var(--accent-deep);background:var(--amber-soft)}
+  @media (prefers-color-scheme: dark){ .hud .chip.hot{color:var(--amber)} }
+  .stage-wrap{position:relative;border:2.5px solid var(--stage-line);border-radius:14px;overflow:hidden;background:#221c30;line-height:0}
+  canvas#stage{display:block;width:100%;height:auto;touch-action:manipulation}
+  .bubble{
+    position:absolute;top:12px;right:12px;max-width:52%;
+    background:#fffdf4;color:#5d2a1e;border:2px solid #7a2d20;border-radius:14px;
+    padding:8px 12px;font-size:.92rem;font-weight:700;line-height:1.55;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);display:none;
+  }
+  .bubble::after{content:"";position:absolute;right:26px;bottom:-9px;width:14px;height:14px;background:#fffdf4;border-right:2px solid #7a2d20;border-bottom:2px solid #7a2d20;transform:rotate(45deg)}
+  .voice{
+    position:absolute;top:15%;transform:translateX(-50%);
+    background:#fffdf4;color:#7a2d20;border:1.5px solid #7a2d20;border-radius:10px;
+    padding:3px 12px;font-size:.85rem;font-weight:900;display:none;white-space:nowrap;line-height:1.5;
+  }
+  .msg{min-height:3.4em;line-height:1.75;margin:12px 2px 4px;font-size:.98rem}
+  .msg b{color:var(--accent-deep)}
+  @media (prefers-color-scheme: dark){ .msg b{color:var(--amber)} }
+  .ctrlrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .hintline{font-size:.84rem;color:var(--ink-soft);line-height:1.7;margin:8px 2px 0}
+  /* ---------- result ---------- */
+  .result{background:var(--card);border:2px solid var(--amber);border-radius:14px;padding:18px;margin-top:14px;display:none}
+  .result h2{margin:0 0 8px;font-size:1.3rem}
+  .result p{line-height:1.8;margin:4px 0}
+  .result .big{font-size:1.6rem;font-weight:900;color:var(--accent-deep)}
+  @media (prefers-color-scheme: dark){ .result .big{color:var(--amber)} }
+  /* ---------- codex ---------- */
+  .codex-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 2px 6px}
+  .codex-head h2{margin:0;font-size:1.35rem}
+  .progress{height:12px;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 2px 14px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--accent));width:0%}
+  .dex{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){ .dex{grid-template-columns:1fr} }
+  .dex-item{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+  .dex-item.locked{opacity:.62}
+  .dex-item .no{font-size:.78rem;font-weight:900;color:var(--gold);letter-spacing:.08em}
+  .dex-item .txt{line-height:1.7;margin:4px 0 6px;font-size:.95rem}
+  .dex-item .meta{font-size:.8rem;color:var(--ink-soft)}
+  .dex-item .replay{margin-top:8px;background:transparent;border:1.5px solid var(--gold);color:var(--ink);border-radius:999px;padding:6px 16px;font-weight:700;min-height:38px}
+  .reward-note{background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:12px;padding:10px 14px;line-height:1.7;margin:0 2px 14px;font-size:.92rem}
+  /* ---------- help ---------- */
+  .help-sec{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .help-sec h3{margin:0 0 6px;font-size:1.05rem}
+  .help-sec p{margin:0;line-height:1.8;font-size:.93rem;color:var(--ink-soft)}
+  .help-sec p b{color:var(--ink)}
+  /* ---------- replay overlay ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(12,8,20,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .overlay .box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;max-width:520px;width:100%}
+  .overlay canvas{width:100%;height:auto;display:block;border-radius:10px;background:#221c30}
+  .overlay .cap{line-height:1.7;margin:10px 2px;font-size:.93rem}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======== 主菜单 ======== -->
+  <section id="view-menu">
+    <p class="lead">帕瓦把<b>迷你真帕瓦</b>藏进杯子里洗牌，杯子越换越快、花招越来越多。你要做的只有一件事：<b>盯紧她钻进去的那只杯，亲手点开它。</b>猜错三次，一局结束。她耍的花招全都有破绽——看穿，才是本事。</p>
+    <div class="records" id="menuRecords"></div>
+    <div class="modes">
+      <button class="mode-card" id="btnTournament" type="button">
+        <h2>锦标赛 · 无尽天梯</h2>
+        <p>一关接一关往上爬，计总分、记最高关。连对攒专注时间，称号从「找帕瓦学徒」一路打到「帕瓦克星」。她的新花招，也全在这一路上等着你。</p>
+        <span class="go">开始爬塔</span>
+      </button>
+      <button class="mode-card alt" id="btnClassic" type="button">
+        <h2>经典模式 · 一局定胜负</h2>
+        <p>原版规则原样保留：杯数 3→4→5、洗牌越来越快、5 关假掀盖、6 关假声源、错 3 次结束。每天第一局经典，得分翻倍。</p>
+        <span class="go">来一局经典</span>
+      </button>
+    </div>
+    <div class="subrow">
+      <button class="btn gold" id="btnCodex" type="button">帕瓦语录图鉴</button>
+      <button class="btn ghost" id="btnHelp" type="button">花招与破绽说明</button>
+    </div>
+  </section>
+
+  <!-- ======== 游戏 ======== -->
+  <section id="view-game" class="hidden">
+    <div class="hud" id="hud"></div>
+    <div class="stage-wrap">
+      <canvas id="stage" width="960" height="540" aria-label="找真帕瓦舞台"></canvas>
+      <div class="bubble" id="bubble"></div>
+      <div class="voice" id="voice">在这边啦！</div>
+    </div>
+    <p class="msg" id="msg"></p>
+    <div class="ctrlrow">
+      <button class="btn ghost" id="btnQuit" type="button">放弃本局</button>
+      <button class="btn ghost" id="btnHelp2" type="button">花招破绽</button>
+    </div>
+    <p class="hintline" id="hintline"></p>
+    <div class="result" id="result"></div>
+  </section>
+
+  <!-- ======== 语录图鉴 ======== -->
+  <section id="view-codex" class="hidden">
+    <div class="codex-head">
+      <h2>帕瓦语录 · 嘲笑图鉴</h2>
+      <span id="codexCount"></span>
+    </div>
+    <div class="progress"><i id="codexBar"></i></div>
+    <div id="codexRewards"></div>
+    <div class="dex" id="dex"></div>
+    <div class="subrow">
+      <button class="btn ghost" id="btnCodexBack" type="button">返回</button>
+    </div>
+  </section>
+
+  <!-- ======== 说明 ======== -->
+  <section id="view-help" class="hidden">
+    <div class="codex-head"><h2>花招与破绽</h2></div>
+    <div class="help-sec"><h3>基本规则</h3><p>帕瓦钻进一只杯子，杯子洗牌，你点开你认为对的那只。猜对 <b>+100＋关卡×10</b> 分，连对还有加成；猜错扣一次机会，<b>错满 3 次结束</b>。杯数随关卡 3→4→5，洗牌越来越快。<b>连对 3 次</b>得一次「专注时间」：下一轮洗牌明显变慢。</p></div>
+    <div class="help-sec"><h3>假掀盖（5 关起）</h3><p>洗牌中途会有杯子自己掀一下——里面什么都没有。<b>破绽：</b>别被它带走目光，盯住帕瓦最初钻进去的那只杯走位就行。</p></div>
+    <div class="help-sec"><h3>假声源（6 关起）</h3><p>洗牌快结束时，某只杯子会冒出「在这边啦！」的喊声，多半是假的。<b>破绽：</b>声音不算数，眼睛盯的才算数。</p></div>
+    <div class="help-sec"><h3>假手影（4 关起）</h3><p>洗牌结束后，一只手影会罩住一只杯子，像在暗示「就是这只」——被罩住的是<b>错杯</b>。<b>破绽：</b>帕瓦本人会忍不住用眼睛瞟向真杯：看她眼神往左还是往右，真杯就在那个方向。</p></div>
+    <div class="help-sec"><h3>双杯同掀（7 关起）</h3><p>两只杯子同时掀起一瞬，下面各有一个帕瓦——一个是真的，一个是分身。<b>破绽：</b>分身慢半拍，掀得也更矮；动作利落、跳得高的那个是真的。记住真杯的位置再猜。</p></div>
+    <div class="help-sec"><h3>帕瓦偷换（9 关起）</h3><p>她有时会趁你不注意自己窜出来挪杯。她头顶冒出 <b>「！」</b> 的那一瞬间，<b>直接点她本人</b>：抓个现行，这一关直接判你过关，还 +150 分。没抓到，她就把两只杯换掉——只能凭本事认了。</p></div>
+    <div class="help-sec"><h3>帕瓦语录</h3><p>每次猜错，她都会甩一句嘲笑，全套 20 句，优先抽你没听过的。集齐 <b>10 句</b>和 <b>20 句</b>各有奖励演出；图鉴里每句都留着「当时场景」，可以回放她是在什么情况下笑的你。</p></div>
+    <div class="subrow">
+      <button class="btn ghost" id="btnHelpBack" type="button">返回</button>
+    </div>
+  </section>
+</div>
+
+<!-- ======== 回放 ======== -->
+<div class="overlay" id="replayOverlay">
+  <div class="box">
+    <canvas id="replayCanvas" width="960" height="540"></canvas>
+    <p class="cap" id="replayCap"></p>
+    <button class="btn" id="btnReplayClose" type="button">关掉</button>
+  </div>
+</div>
+
+<script>
+/* ================= 精灵命名空间：帕瓦 / 波奇塔 / 电次像素小样原码 ================= */
+var PAWA = (function () {
+    "use strict";
+    /* ============ 精灵图：24×32，逐帧手绘，分部件合成 ============ */
+    var PW = 32, PH = 44;
+    var PAL = {
+      R: "#d63a3a", r: "#9e2723",
+      H: "#f4c68d", h: "#dd9857", i: "#fce2b4",
+      S: "#ffd9bd", s: "#f0b48e",
+      Y: "#f6a83c", K: "#26222b",
+      W: "#f7f3ea", w: "#c9ced6",
+      J: "#47648e", j: "#2f4565",
+      P: "#333040", p: "#211e2c",
+      B: "#3a3230", t: "#ffffff",
+      O: "#e8642c",
+      X: "#c4742f", x: "#9e5a24",
+      y: "#ffd34d", e: "#8a2f16",
+      D: "#7a5230",
+      C: "#f1e6cf", c: "#d9c39a"
+    };
+    function normRows(rows, w) {
+      var pad = ""; while (pad.length < w) pad += ".";
+      return rows.map(function (r) { return (r + pad).slice(0, w); });
+    }
+    function mirrorRows(rows) {
+      return rows.map(function (r) { return r.split("").reverse().join(""); });
+    }
+    function segCanvas(rows, w, pal) {
+      var c = document.createElement("canvas");
+      c.width = w; c.height = rows.length;
+      var g = c.getContext("2d");
+      for (var y = 0; y < rows.length; y++) {
+        var row = rows[y];
+        for (var x = 0; x < row.length; x++) {
+          var col = pal[row[x]];
+          if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      return c;
+    }
+    /* 部件注册表：name -> {img, dy}（dy 为部件在 24×32 画布上的起始行） */
+    var SEG = {};
+    function defSeg(name, dy, rows, w) {
+      w = w || PW;
+      SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
+    }
+    function defMirror(name, src) {
+      var s = SEG[src];
+      var c = document.createElement("canvas");
+      c.width = s.img.width; c.height = s.img.height;
+      var g = c.getContext("2d");
+      g.translate(s.img.width, 0); g.scale(-1, 1);
+      g.drawImage(s.img, 0, 0);
+      SEG[name] = { img: c, dy: s.dy };
+    }
+
+    /* ---- 后层长发：浅草莓金长直发，贴身收窄过腰，发尾分 4 束尖角收尾 ---- */
+    defSeg("hairBack", 1, [
+      "......HiiHHHHHHHHHHHHHHHhh......",
+      ".....HiiiHHHHHHHHHHHHHHHHhh.....",
+      "....HiiiiHHHHHHHHHHHHHHHHHhh....",
+      "....HiHHHHHHHHHHHHHHHHHHHHhh....",
+      "...HiHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHxHHHHHHHHHHHHHHHHHhh...",
+      "....HHHHHxHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHxHHHHHHHHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHHHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHxHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHxHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHxHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHxHHHHHhHHHhh....",
+      ".....HHHHxHHHHHHxHHHHHhHHhh.....",
+      ".....HHHHxHHHHHHxHHHHHhHHhh.....",
+      ".....hHHHxHHHHHHxHHHHHhHHhh.....",
+      ".....hHHHxHHHHHHxHHHHHhHHhh.....",
+      ".....hHHHxHHHHHHxHHHHHhHHhh.....",
+      "......hHHxHHHHHHxHHHHHHHhh......",
+      "......hHHxHHHHHHxHHHHHHHhX......",
+      "......hHHxHHHHHHxHHHHHHHhX......",
+      "......hHHxHHHHHHxHHHHhhhhX......",
+      "......hHHxHHHHHHxHHHHhhhhX......",
+      "......hHHxHHHHHHxHHHHhhhXX......",
+      ".......hHxHHHHHHxHHHhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......hHhX.hHhX.hHhX.hhX.......",
+      ".......hhX..hhX..hhX..hX........",
+      "........hX...X...hhX...X........",
+      "........X.........X............."
+    ]);
+
+    /* ---- 头：四种表情（角 / 发型共用，脸不同） ---- */
+    var HEAD_TOP = [
+      ".........R............R.........",
+      "..........RRR......RRR..........",
+      "......iiHHHHHHHHHHHHHHHHHH......",
+      "....iHHHHHHHHHHHHHHHHHHHHHHh....",
+      "...HiHHHHHHHHHHHHHHHHHHHHHHHh...",
+      "...HHHHHHHHHHHHSSHHHHHHHHHHHH...",
+      "...HHHHHHHSSSSSSSSSSSSHHHHHHH..."
+    ];
+    var HEAD_CHIN = [".....HHHHSSSSSSSSSSSSSSHHHH....."];
+    defSeg("headN", 0, HEAD_TOP.concat([
+      "...HHHHSSKKKKKSSSSKKKKKSSHHHH...",
+      "...HHHHSSKOeOtSSSStOeOKSSHHHH...",
+      "...HHHHSSYeeeYSSSSYeeeYSSHHHH...",
+      "...HHHHSSYyeyYSSSSYyeyYSSHHHH...",
+      "....HHHHSSSSSSSssSSSSSSSHHHH...."
+    ], HEAD_CHIN));
+    defSeg("headL", 0, HEAD_TOP.concat([
+      "...HHHHSSSSSSSSSSSSSSSSSSHHHH...",
+      "...HHHHSSSSSKSSSSSSKSSSSSHHHH...",
+      "...HHHHSSSSKSKSSSSKSKSSSSHHHH...",
+      "...HHHHSSSSSSSSSSSSSSSSSSHHHH...",
+      "....HHHHSSSKttttttttKSSSHHHH....",
+      ".....HHHHSSSStSSSStSSSSHHHH....."
+    ]));
+    defSeg("headP", 0, HEAD_TOP.concat([
+      "...HHHHSSKKKKKSSSSKKKKKSSHHHH...",
+      "...HHHHSSKOeOtSSSStOeOKSSHHHH...",
+      "...HHHHSSYeeeYSSSSYeeeYSSHHHH...",
+      "...HHHHSSYyeyYSSSSYyeyYSSHHHH...",
+      "....HHHHSSSSKtttttttSSSSHHHH....",
+      ".....HHHHSSSSStSSSSSSSSHHHH....."
+    ]));
+    defSeg("headS", 0, HEAD_TOP.concat([
+      "...HHHHSSSSSSSSSSSSSSSSSSHHHH...",
+      "...HHHHSSSSSKSSSSSSKSSSSSHHHH...",
+      "...HHHHSSSSKSKSSSSKSKSSSSHHHH...",
+      "...HHHHSSSSSSSSSSSSSSSSSSHHHH...",
+      "....HHHHSSSSSSSKKSSSSSSSHHHH...."
+    ], HEAD_CHIN));
+
+    /* ---- 躯干：蓝外套敞开 + 白衬衫 + 黑领带 ---- */
+    defSeg("torso", 13, [
+      ".....JJJJJJJJWWKKWWJJJJJJJJ.....",
+      ".....JJJJJJJWWWKKWWWJJJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      "....JJJJJJjWWWWKKWWWWjJJJJJJ....",
+      "....JJJJJJWWWWWKKWWWWWJJJJJJ....",
+      "......JJJJ.WWWWWWWWWW.JJJJ......"
+    ]);
+
+    /* ---- 胸前鬓发：脸两侧各一缕，垂到胸前，尖尾收束 ---- */
+    defSeg("locks", 14, [
+      "......Hh................hH......",
+      "......Hi................iH......",
+      "......Hh................hH......",
+      "......Hh................hH......",
+      "......Hh................hH......",
+      "......Hh................hH......",
+      "......Hh................hH......",
+      "......H..................H......",
+      "......H..................H......",
+      "......h..................h......",
+      "......h..................h......"
+    ]);
+
+    /* ---- 手臂（左）+ 镜像（右）：蓝外套长袖 ---- */
+    defSeg("armHipsL", 13, [
+      "..JJJ...........................",
+      "..JJJ...........................",
+      "..JJJ...........................",
+      "..JJj...........................",
+      "..JJj...........................",
+      "..JJj...........................",
+      "..JJJJJJJ.......................",
+      "..JJJJJJJSS....................."
+    ]);
+    defSeg("armDownL", 13, [
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJ...........................",
+      "..JJJ...........................",
+      "..JJJ...........................",
+      "...SS...........................",
+      "...SS...........................",
+      "...S............................"
+    ]);
+    defSeg("armFwdL", 13, [
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "...JJJJ.........................",
+      "...JJJj.........................",
+      "...JJJj.........................",
+      "....JJJj........................",
+      "....JJJ.........................",
+      "....JJJ.........................",
+      ".....SS.........................",
+      ".....SS........................."
+    ]);
+    defSeg("armBackL", 13, [
+      "...JJJJ.........................",
+      "...JJJJ.........................",
+      "...JJJj.........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJ...........................",
+      ".JJJ............................",
+      ".SS.............................",
+      ".SS............................."
+    ]);
+    defSeg("armUpL", 2, [
+      "...SS...........................",
+      "...SS...........................",
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "...JJJ..........................",
+      "...JJJ..........................",
+      "...JJJJ.........................",
+      "...JJJJ........................."
+    ]);
+    defSeg("armReachL", 13, [
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      ".JJJj...........................",
+      ".JJJ............................",
+      ".JJJ............................",
+      ".JJ.............................",
+      "SS..............................",
+      "SS.............................."
+    ]);
+    defSeg("armSwingR2", 10, [
+      "...................JJJJ.......",
+      "...................JJJJ.......",
+      "....................JJJj......",
+      "....................JJJj......",
+      ".....................JJJ......",
+      ".....................SS......."
+    ]);
+    ["armHipsL","armDownL","armFwdL","armBackL","armUpL","armReachL"].forEach(function (n) {
+      defMirror(n.replace(/L$/, "R"), n);
+    });
+
+    /* ---- 血之锤：三种姿态 ---- */
+    defSeg("hammerUp", 0, [
+      ".RRRRRRR........................",
+      ".RRRRRRRr.......................",
+      ".RrRRRRRr.......................",
+      ".RRRRRRR........................",
+      "...RRRR.........................",
+      "....DD..........................",
+      "....DD..........................",
+      "....DD..........................",
+      "....D...........................",
+      "....D..........................."
+    ]);
+    defSeg("hammerSwing", 8, [
+      "........................RRRRRRRR",
+      "........................RRRRRRRr",
+      "........................RrRRRRRr",
+      "........................RRRRRRRR",
+      "........................RRRRRR..",
+      "......................DD........",
+      ".....................DD.........",
+      "....................D..........."
+    ]);
+    defSeg("hammerDown", 16, [
+      ".....................DD.........",
+      ".....................DD.........",
+      "......................DD........",
+      "......................DD........",
+      ".......................DD.......",
+      ".......................DD.......",
+      ".......................D........",
+      ".......................D........",
+      "........................D.......",
+      "........................D.......",
+      "........................D.......",
+      "........................D.......",
+      ".........................D......",
+      ".........................D......",
+      ".........................D......",
+      ".........................D......",
+      "..........................D.....",
+      "..........................D.....",
+      "..........................D.....",
+      "..........................D.....",
+      "........................RRRRRRRR",
+      "........................RRRRRRRr",
+      "........................RrRRRRRr",
+      "........................RRRRRRRR",
+      "........................RRRRRR.."
+    ]);
+
+    /* ---- 腿：黑七分裤 + 卷边 + 脚踝 + 白运动鞋（橙红鞋带） ---- */
+    defSeg("legsStand", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      ".........PPPPPPP.PPPPPPP........",
+      ".........PwwwwwP.PwwwwwP........",
+      "...........SSSS...SSSS..........",
+      "...........SSSS...SSSS..........",
+      "..........WWOWWW..WWOWWW........",
+      "..........WWWOWW..WWWOWW........",
+      ".........WWWWWWw..WWWWWWw.......",
+      ".........WWWWWww..WWWWWww.......",
+      ".........wwwwwww..wwwwwww......."
+    ]);
+    defSeg("legsTap", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      ".........PPPPPPP.PPPPPPP........",
+      ".........PwwwwwP.PwwwwwP........",
+      "...........SSSS...SSSS..........",
+      "...........SSSS..WWOWWWW........",
+      "..........WWOWWW.WWWOWW.........",
+      "..........WWWOWW.WWWWWWWw.......",
+      ".........WWWWWWw...wwww.........",
+      ".........WWWWWww................",
+      ".........wwwwwww................"
+    ]);
+    defSeg("legsWalkA", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      ".........PPPPPPPPPPPP...........",
+      "........PPPPPP..PPPPPP..........",
+      "........PPPPPP..PPPPPP..........",
+      ".......PPPPPP...PPPPPP..........",
+      ".......PPPPPP...PPPPPP..........",
+      ".......PPPPPP...PPPPPP..........",
+      "......PPPPPPP...PPPPPPP.........",
+      "......PwwwwwP...PwwwwwP.........",
+      "........SSSS.....SSSS...........",
+      "........SSSS.....SSSS...........",
+      "......WWOWWWW...WWOWWWW.........",
+      "......WWWOWWW...WWWOWWW.........",
+      "......WWWWW....WWWWWWWw.........",
+      "......wwww.....WWWWWWww.........",
+      "...............wwwwwwww........."
+    ]);
+    defMirror("legsWalkC", "legsWalkA");
+    defSeg("legsWalkB", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      "...........PPPPPPPPPPP..........",
+      "...........PPPPPpPPPPP..........",
+      "...........PPPPPpPPPPP..........",
+      "...........PPPPPPPPPPP..........",
+      "...........PPPPPPPPPPP..........",
+      "...........PPPPPPPPPPP..........",
+      "..........PPPPPPPPPPPPP.........",
+      "..........PwwwwwPPwwwwwP........",
+      "............SSSS..SSSS..........",
+      "............SSSS..SSSS..........",
+      "...........WWOWWW..WWOWWW.......",
+      "...........WWWOWW..WWWOWW.......",
+      "..........WWWWWWw..WWWWWWw......",
+      "..........WWWWWww..WWWWWww......",
+      "..........wwwwwww..wwwwwww......"
+    ]);
+    defSeg("legsRunA", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      ".........PPPPPPPPPPPP...........",
+      ".......PPPPPP....PPPPPP.........",
+      ".......PPPPPP....PPPPPP.........",
+      ".....PPPPPP......PPPPPP.........",
+      ".....PPPPPP......PPPPPP.........",
+      ".....PPPPPP......PPPPPP.........",
+      "....PPPPPPP......PPPPPPP........",
+      "....PwwwwwP......PwwwwwP........",
+      "......SSSS........SSSS..........",
+      ".....WWOWWWW......SSSS..........",
+      ".....WWWOWWW.....WWOWWWW........",
+      ".....WWWWww......WWWOWWW........",
+      "................WWWWWWWw........",
+      "................WWWWWWww........",
+      ""
+    ]);
+    defSeg("legsRunB", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      "..........PPPPPPPPPPPP..........",
+      "..........PPPPPPPPPPPP..........",
+      "..........PPPPPP.PPPPPP.........",
+      ".........PPPPPP..PPPPPP.........",
+      ".........PPPPPP..PPPPPP.........",
+      ".........PPPPPP..PPPPPP.........",
+      "........PPPPPPP..PPPPPPP........",
+      "........PwwwwwP..PwwwwwP........",
+      "..........SSSS....SSSS..........",
+      "..........SSSS....SSSS..........",
+      ".........WWOWWWW.WWOWWWW........",
+      ".........WWWOWWW.WWWOWWW........",
+      "........WWWWWWWw.WWWWWWWw.......",
+      "........WWWWWWww.WWWWWWWw.......",
+      ""
+    ]);
+    defSeg("legsBrace", 27, [
+      "........PPPPPPPPPPPPPPPPP.......",
+      "........PPPPPPPPPPPPPPPPp.......",
+      "........PPPPPP.....PPPPPP.......",
+      ".......PPPPPP.......PPPPPP......",
+      ".......PPPPPP.......PPPPPP......",
+      ".......PPPPPP.......PPPPPP......",
+      ".......PPPPPP.......PPPPPP......",
+      ".......PPPPPP.......PPPPPP......",
+      "......PPPPPPP.......PPPPPPP.....",
+      "......PwwwwwP.......PwwwwwP.....",
+      "........SSSS.........SSSS.......",
+      "........SSSS.........SSSS.......",
+      ".......WWOWWWW......WWOWWWW.....",
+      ".......WWWOWWW......WWWOWWW.....",
+      "......WWWWWWWw......WWWWWWWw....",
+      "......WWWWWWww......WWWWWWww....",
+      "......wwwwwwww......wwwwwwww...."
+    ]);
+    defSeg("legsSit", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      ".......PPPPPPPP...PPPPPPPP......",
+      "......PPPPPPPP.....PPPPPPPP.....",
+      "......PPPPPPPP.....PPPPPPPP.....",
+      "......PPPPPP.........PPPPPP.....",
+      "......PPPPPP.........PPPPPP.....",
+      "......PPPPPP.........PPPPPP.....",
+      ".....PPPPPPP.........PPPPPPP....",
+      ".....PwwwwwP.........PwwwwwP....",
+      ".......SSSS...........SSSS......",
+      ".......SSSS...........SSSS......",
+      "......WWOWWWW.......WWOWWWW.....",
+      "......WWWOWWW.......WWWOWWW.....",
+      ".....WWWWWWWw........WWWWWWWw...",
+      ".....WWWWWWww........WWWWWWww...",
+      ".....wwwwwwww........wwwwwwww..."
+    ]);
+
+    /* ---- 喵子（猫）：14×10 ---- */
+    var CATW = 14;
+    defSeg("catBody", 0, [
+      ".CC........CC.",
+      ".CCC......CCC.",
+      "..CCCCCCCCCC..",
+      "..CCCCCCCCCC..",
+      "..CKCCCCCCKC..",
+      "..CCCRRccCCC..",
+      "...CCCCCCCC...",
+      "..CCCCCCCCCC..",
+      ".CCCCCCCCCCCC.",
+      ".CCCCCCCCCCCC."
+    ], CATW);
+    defSeg("catTailA", 0, [
+      "", "", "",
+      "C.............",
+      "CC............",
+      "C.............",
+      "C.............",
+      "CC............",
+      "", ""
+    ], CATW);
+    defSeg("catTailB", 0, [
+      "", "", "", "", "", "",
+      "C.............",
+      "CC............",
+      "CCC...........",
+      "CCCC.........."
+    ], CATW);
+    defSeg("catLegsA", 0, [
+      "", "", "", "", "", "", "", "", "",
+      ".c..c....c..c."
+    ], CATW);
+    defSeg("catLegsB", 0, [
+      "", "", "", "", "", "", "", "", "",
+      "..c..c..c..c.."
+    ], CATW);
+
+"use strict";
+/* ============ 姿势合成：一帧 = 若干部件按层叠放 ============ */
+function L(name, dx, dy) { return { n: name, x: dx || 0, y: dy || 0 }; }
+function pose(o) {
+  var b = o.bodyDy || 0, ls = [];
+  ls.push(L("hairBack", o.hairDx || 0, b));
+  if (o.legs) ls.push(L(o.legs, 0, 0));
+  ls.push(L("torso", 0, b));
+  if (o.locks !== false) ls.push(L("locks", o.locksDx || 0, b));
+  if (o.armL) ls.push(L(o.armL, 0, b + (o.armLDy || 0)));
+  if (o.armR) ls.push(L(o.armR, 0, b + (o.armRDy || 0)));
+  ls.push(L("head" + (o.head || "N"), o.headDx || 0, b + (o.headDy || 0)));
+  if (o.hammer) ls.push(L(o.hammer, 0, b));
+  return ls;
+}
+var composeCache = {};
+function compose(layers) {
+  var key = layers.map(function (l) { return l.n + ":" + l.x + "," + l.y; }).join("|");
+  if (composeCache[key]) return composeCache[key];
+  var c = document.createElement("canvas");
+  c.width = PW; c.height = PH;
+  var g = c.getContext("2d");
+  layers.forEach(function (l) {
+    var s = SEG[l.n];
+    if (s) g.drawImage(s.img, l.x, s.dy + l.y);
+  });
+  composeCache[key] = c;
+  return c;
+}
+function composeCat(tail, legs, dy) {
+  var c = document.createElement("canvas");
+  c.width = CATW; c.height = 10;
+  var g = c.getContext("2d");
+  g.drawImage(SEG[tail].img, 0, dy || 0);
+  g.drawImage(SEG.catBody.img, 0, dy || 0);
+  if (legs) g.drawImage(SEG[legs].img, 0, dy || 0);
+  return c;
+}
+var CAT_FRAMES = {
+  sitA: composeCat("catTailA", null, 0),
+  sitB: composeCat("catTailB", null, 0),
+  walkA: composeCat("catTailA", "catLegsA", 0),
+  walkB: composeCat("catTailB", "catLegsB", -1)
+};
+
+/* ============ 六组动作（帧表） ============ */
+var ANIMS = {
+  idle: { label: "待机", loop: true, line: "本大爷就是帕瓦！", frames: [
+    { layers: pose({ head: "N", armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 900 },
+    { layers: pose({ head: "N", armL: "armHipsL", armR: "armHipsR", legs: "legsStand", bodyDy: 1 }), dur: 450 },
+    { layers: pose({ head: "P", armL: "armHipsL", armR: "armHipsR", legs: "legsTap" }), dur: 550 },
+    { layers: pose({ head: "N", armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 500 }
+  ]},
+  walk: { label: "行走", loop: true, line: "喵子，跟紧本大爷！", frames: [
+    { layers: pose({ head: "N", armL: "armFwdL", armR: "armBackR", legs: "legsWalkA", hairDx: -1 }), dur: 130 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsWalkB", headDy: 1 }), dur: 130 },
+    { layers: pose({ head: "N", armL: "armBackL", armR: "armFwdR", legs: "legsWalkC", hairDx: 1 }), dur: 130 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsWalkB", headDy: 1 }), dur: 130 }
+  ]},
+  run: { label: "奔跑", loop: true, line: "冲啊——！血的味道！", frames: [
+    { layers: pose({ head: "N", armL: "armFwdL", armR: "armBackR", legs: "legsRunA", hairDx: -2 }), dur: 95 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsRunB", hairDx: -1, bodyDy: -1 }), dur: 95 },
+    { layers: pose({ head: "N", armL: "armBackL", armR: "armFwdR", legs: "legsRunA", hairDx: -2 }), dur: 95 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsRunB", hairDx: -1, bodyDy: -1 }), dur: 95 }
+  ]},
+  laugh: { label: "大笑", loop: true, line: "哇哈哈哈！颤抖吧，凡人！", frames: [
+    { layers: pose({ head: "L", headDy: -1, armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 150 },
+    { layers: pose({ head: "L", headDx: 1, armL: "armHipsL", armR: "armHipsR", legs: "legsTap" }), dur: 150 },
+    { layers: pose({ head: "L", headDy: -1, armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 150 },
+    { layers: pose({ head: "L", headDx: -1, armL: "armHipsL", armR: "armHipsR", legs: "legsTap" }), dur: 150 }
+  ]},
+  attack: { label: "血之锤", loop: false, line: "血之锤！！", frames: [
+    { layers: pose({ head: "P", armL: "armUpL", armR: "armUpR", legs: "legsBrace", hammer: "hammerUp" }), dur: 210 },
+    { layers: pose({ head: "N", armL: "armBackL", armR: "armSwingR2", legs: "legsBrace", hammer: "hammerSwing", bodyDy: 1 }), dur: 90 },
+    { layers: pose({ head: "N", armL: "armBackL", armR: "armSwingR2", legs: "legsBrace", hammer: "hammerDown", bodyDy: 1 }), dur: 250 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 330 }
+  ]},
+  sit: { label: "撸猫", loop: true, line: "喵子……嘿嘿，本大爷的猫。", frames: [
+    { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false }), dur: 620 },
+    { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false, armRDy: 1 }), dur: 620 }
+  ]}
+};
+var IDLE_LINES = ["本大爷就是帕瓦！", "哼，凡人，看好了。", "肚子饿了……血，我要喝血！", "本大爷的智商可是很高的！"];
+
+/* ============ 舞台背景：黄昏街道（像素风，预渲染） ============ */
+var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
+var bg = (function () {
+  var c = document.createElement("canvas");
+  c.width = SW; c.height = SH;
+  var g = c.getContext("2d");
+  var bands = ["#221c30", "#2d2138", "#3d2739", "#553136", "#74453a", "#96603d"];
+  var bandH = [86, 64, 56, 48, 42, 40];
+  var y = 0, i, j;
+  for (i = 0; i < bands.length; i++) { g.fillStyle = bands[i]; g.fillRect(0, y, SW, bandH[i]); y += bandH[i]; }
+  /* 星星（只在上半空） */
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  g.fillStyle = "rgba(255,240,220,.75)";
+  for (i = 0; i < 46; i++) {
+    var sx = Math.floor(rnd() * SW), sy = Math.floor(rnd() * 130);
+    g.globalAlpha = 0.25 + rnd() * 0.6;
+    g.fillRect(sx, sy, 2, 2);
+  }
+  g.globalAlpha = 1;
+  /* 落日 */
+  g.fillStyle = "#e8914f";
+  g.beginPath(); g.arc(742, 322, 47, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#f2a860";
+  g.beginPath(); g.arc(742, 322, 36, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(85,49,54,.55)";
+  g.fillRect(688, 306, 108, 4); g.fillRect(688, 322, 108, 5); g.fillRect(688, 340, 108, 6);
+  /* 远景楼群 */
+  g.fillStyle = "#1a1426";
+  var bx = -10;
+  while (bx < SW) {
+    var bw = 52 + Math.floor(rnd() * 60), bh = 90 + Math.floor(rnd() * 110);
+    g.fillRect(bx, 336 - bh, bw, bh);
+    g.fillStyle = "#f7c873";
+    for (j = 0; j < 14; j++) {
+      if (rnd() > 0.45) {
+        g.globalAlpha = 0.35 + rnd() * 0.6;
+        g.fillRect(bx + 6 + Math.floor(rnd() * (bw - 14)), 336 - bh + 8 + Math.floor(rnd() * (bh - 20)), 4, 5);
+      }
+    }
+    g.globalAlpha = 1; g.fillStyle = "#1a1426";
+    bx += bw + 6 + Math.floor(rnd() * 22);
+  }
+  /* 近景楼体（左右压边） */
+  g.fillStyle = "#120e1b";
+  g.fillRect(0, 150, 92, 262); g.fillRect(SW - 108, 120, 108, 292);
+  g.fillStyle = "#ffd489";
+  [[22, 190], [52, 236], [22, 300], [838, 170], [876, 226], [838, 292], [876, 330]].forEach(function (w) {
+    g.globalAlpha = 0.85; g.fillRect(w[0], w[1], 13, 17);
+    g.globalAlpha = 0.25; g.fillRect(w[0] - 3, w[1] - 3, 19, 23);
+  });
+  g.globalAlpha = 1;
+  /* 路灯 */
+  g.fillStyle = "#0f0b16";
+  g.fillRect(150, 268, 6, 150); g.fillRect(150, 268, 30, 6);
+  var grd = g.createRadialGradient(182, 282, 2, 182, 282, 44);
+  grd.addColorStop(0, "rgba(255,205,120,.85)");
+  grd.addColorStop(0.35, "rgba(255,180,90,.28)");
+  grd.addColorStop(1, "rgba(255,180,90,0)");
+  g.fillStyle = grd; g.fillRect(132, 232, 100, 100);
+  g.fillStyle = "#ffd489"; g.fillRect(176, 274, 11, 11);
+  /* 地面 */
+  g.fillStyle = "#38303f"; g.fillRect(0, 412, SW, 42);
+  g.fillStyle = "#4a3e50"; g.fillRect(0, 412, SW, 4);
+  g.fillStyle = "rgba(0,0,0,.18)";
+  for (i = 0; i < SW; i += 64) g.fillRect(i, 416, 2, 38);
+  g.fillStyle = "#282130"; g.fillRect(0, 454, SW, SH - 454);
+  g.fillStyle = "rgba(255,190,120,.16)";
+  for (i = 20; i < SW; i += 92) g.fillRect(i, 492, 40, 5);
+  /* 灯光落在地面的暖色 */
+  var grd2 = g.createRadialGradient(182, 452, 4, 182, 452, 90);
+  grd2.addColorStop(0, "rgba(255,180,90,.20)");
+  grd2.addColorStop(1, "rgba(255,180,90,0)");
+  g.fillStyle = grd2; g.fillRect(82, 400, 200, 110);
+  return c;
+})();
+
+return { ANIMS: ANIMS, compose: compose, pose: pose, bg: bg, PW: PW, PH: PH };
+})();
+var POCH = (function () {
+    "use strict";
+    /* ============ 精灵图：32×44，逐帧手绘，分部件合成。
+       波奇塔是狗不是人：没有耳朵，头身一体是宽高差不多（24 列 × 26 行）的近球形圆团，
+       一圈深一档橙平滑描边＋纯色填充，脸上身上没有任何白色滴状物（泪痕／水滴全删）；
+       巨型圆眼（白环＋大黑瞳、左右对称）、下半脸两道浅弧线勾脸颊、张口笑露红舌头（不带尖牙），
+       浅桃色只留在肚子下半一小片；
+       头顶正中一片银锯片笔直竖立、左右对称（约 5 列宽 × 9 行高、两侧锯齿、正中凹槽），
+       锯片后上方一个黑色拱把手：平直横梁＋圆弧拱角、线宽均匀 2px，两腿垂直落在身体上部两侧 ============ */
+    var PW = 32, PH = 44;
+    var PAL = {
+      O: "#f5821f", o: "#d96c12", h: "#ffa245",
+      K: "#2e3236", g: "#6d7278",
+      V: "#dde5ec", v: "#a7b4c0", D: "#4e565e",
+      W: "#ffffff", N: "#1d1a17",
+      R: "#8a3520", T: "#ef4b4b", M: "#7e1d1d", P: "#ffc79b",
+      B: "#f7dc9f", b: "#d99a4e",
+      Z: "#8093b8", z: "#8093b8", s: "#aebfd4"
+    };
+    function normRows(rows, w) {
+      var pad = ""; while (pad.length < w) pad += ".";
+      return rows.map(function (r) { return (r + pad).slice(0, w); });
+    }
+    function segCanvas(rows, w, pal) {
+      var c = document.createElement("canvas");
+      c.width = w; c.height = rows.length;
+      var g = c.getContext("2d");
+      for (var yy = 0; yy < rows.length; yy++) {
+        var row = rows[yy];
+        for (var xx = 0; xx < row.length; xx++) {
+          var col = pal[row[xx]];
+          if (col) { g.fillStyle = col; g.fillRect(xx, yy, 1, 1); }
+        }
+      }
+      return c;
+    }
+    var SEG = {};
+    function defSeg(name, dy, rows, w) {
+      w = w || PW;
+      SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
+    }
+    function rep(s, n) { var a = []; for (var i = 0; i < n; i++) a.push(s); return a; }
+
+    /* ---- 锯片：头顶正中一片银锯片，笔直竖立、完全居中、左右镜像对称（不许倾斜、不许偏移）——
+       银灰核心第 14–17 列（约 5 列宽）、12 行高（dy=6，随身体坐低同步下移 1 行；末行正对头顶中心扎进身体顶行），
+       正中一条凹槽线（第 15–16 列压暗 v），两侧第 13／18 列隔行对称伸出深灰小锯齿（D），凹槽与锯齿随加长同步延伸 ---- */
+    defSeg("blade", 6, [
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV.............."
+    ]);
+    /* 闪光版：锯片本体逐像素同普通版，左上方一个白色十字星光点（星光不是水滴） */
+    defSeg("bladeGlint", 6, [
+      ".............DVvvVD.............",
+      "...........W..vVVv..............",
+      "..........WWWDVvvVD.............",
+      "...........W..VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............VvvV.............."
+    ]);
+    /* 旋转相位 A：蹦跳时锯片转起来——仍是第 13–18 列居中对称，内部银灰纹相位走动、两侧锯齿隔行对称伸出 */
+    defSeg("bladeSpinA", 6, [
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............vVVv..............",
+      ".............DVvvVD.............",
+      ".............VvVVvV.............",
+      ".............DVvvVD.............",
+      ".............vVvvVv.............",
+      ".............DVvvVD.............",
+      ".............VvVVvV.............",
+      ".............DVvvVD.............",
+      ".............VVvvVV............."
+    ]);
+    /* 旋转相位 B：纹路和锯齿相位与 A 错开一帧，和 A 交替看着像锯片在转，同样居中对称 */
+    defSeg("bladeSpinB", 6, [
+      ".............DVvvVD.............",
+      "..............VvvV..............",
+      ".............DVvvVD.............",
+      "..............vVVv..............",
+      ".............VvVVvV.............",
+      ".............DVvvVD.............",
+      ".............vVvvVv.............",
+      ".............DVvvVD.............",
+      ".............VvVVvV.............",
+      ".............DVvvVD.............",
+      ".............vVvvVv.............",
+      ".............VVvvVV............."
+    ]);
+
+    /* ---- 头顶把手：只有一个——黑色拱把手（倒 U 形），退到锯片后上方（合成顺序在锯片之前画，
+       正面看是锯片在前、黑拱在后）；整体变矮：拱顶下移到第 7 行、两条拱腿同步缩短，
+       拱高由 18 行减到 12 行（约减三分之一）；画法规整：拱顶是一条平直横梁（第 11–20 列、2 行厚），
+       两角各用 1 列台阶圆弧过渡到全宽（第 10–21 列），不直角硬折；线宽均匀 2px（横梁 2 行、
+       拱腿 2 列），两条拱腿垂直下落（第 10–11／20–21 列，左右严格对称），不外张不歪斜，
+       末端落在身体上部两侧（第 18 行扎进身体），整体像电锯的提手 ---- */
+    defSeg("handles", 8, [
+      "...........KKKKKKKKKK...........",
+      "..........KKKKKKKKKKKK..........",
+      "..........KK........KK..........",
+      "..........KK........KK..........",
+      "..........KK........KK..........",
+      "..........KK........KK..........",
+      "..........KK........KK..........",
+      "..........KK........KK..........",
+      "..........KK........KK..........",
+      "..........KK........KK..........",
+      "..........KK........KK..........",
+      "..........KK........KK.........."
+    ]);
+
+    /* ---- 身体（坐姿共用）：头身一体、近球形的圆团——宽 24 列 × 高 24 行（dy=17，相对第 0–23 行；本轮随腿缩短整体坐低 1 行，占绝对第 17–40 行），宽高差不多；
+       没有耳朵、没有腮红，脸上身上没有任何白色滴状物。轮廓光滑：一圈深一档橙（o）平滑描边、
+       内部纯色（O）填充；宽度曲线逐行均匀进退（6／10／14／16／18／20／22／22／24×8／22／22／
+       20／20／18／18／16／14），最宽在正中；底部一路收成圆弧收尾——没有一整片横底盘，
+       四条腿是独立的短腿段、从身体下缘的弧线里长出来（见 sitBottom／legsStand）。
+       浅桃色（P）只留在肚子下半一小片（相对第 18–22 行），四周一圈浅橙（h）过渡、柔和不突兀 ---- */
+    var BODY_ROWS = [
+      ".............oooooo.............",
+      "...........oOOOOOOOOo...........",
+      ".........oOOOOOOOOOOOOo.........",
+      "........oOOOOOOOOOOOOOOo........",
+      ".......oOOOOOOOOOOOOOOOOo.......",
+      "......oOOOOOOOOOOOOOOOOOOo......",
+      ".....oOOOOOOOOOOOOOOOOOOOOo.....",
+      ".....oOOOOOOOOOOOOOOOOOOOOo.....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      ".....oOOOOOOOOOOOOOOOOOOOOo.....",
+      ".....oOOOOOOOOOOOOOOOOOOOOo.....",
+      "......oOOOOOhPPPPPPhOOOOOo......",
+      "......oOOOOhPPPPPPPPhOOOOo......",
+      ".......oOOOhPPPPPPPPhOOOo.......",
+      ".......oOOOOhPPPPPPhOOOOo.......",
+      "........oOOOhPPPPPPhOOOo........",
+      ".........oOOOOOOOOOOOOo........."
+    ];
+    defSeg("bodyTop", 17, BODY_ROWS);
+    /* 小跑专用身体：右半（第 16 列起）整体下移 1 行——身体朝移动方向微微前倾的前后 1px 高低差，
+       只用在小跑四帧，其余动作仍用 bodyTop 原版 */
+    function shearRows(rows, split) {
+      return rows.map(function (r, i) {
+        if (i === 0) return r.slice(0, split) + "................".slice(0, 32 - split);
+        return r.slice(0, split) + rows[i - 1].slice(split);
+      });
+    }
+    defSeg("bodyRun", 17, shearRows(BODY_ROWS, 16));
+    /* ---- 坐姿腿（dy=38，共 5 行，绝对第 38–42 行）：正面只露正中一对前爪完整 2 行——
+       前爪在身体下缘（绝对第 40 行）之外露第 41–42 行，圆鼓鼓的 2 行版椭圆：上行（第 41 行）
+       最宽 5 列、两角用 o 收出顶弧，下行（第 42 行）收窄成 3 列、收圆并带短弧趾线（正中 1px o
+       凹口），不压扁。正中一对前腿（第 12–14／17–19 列）微微分开、笔直向下，腿柱（第 38–40 行）
+       藏进身体轮廓内、腿顶与身体相连不留缝。两只后脚大半被圆身体挡住：只在身体两侧下缘的
+       轮廓边上探出 1 行脚尖（第 41 行，第 6–8／23–25 列，3 列宽、比前爪小、带 1px 趾线凹口），
+       位置比前爪底行（第 42 行）高 1 行；第 40 行两侧各留 1px（第 8／23 列）贴着身体下缘轮廓、
+       把脚尖和身体接上——不再有完整的后脚掌和前爪一字排开踩在地上。拉绳黑圆球头（N）在
+       第 41–42 行、垂到第 42 行与前爪底齐平。身体底部是圆弧、没有横底盘；腿和爪子与身体
+       同橙（O），左右严格镜像对称 ---- */
+    defSeg("sitBottom", 38, [
+      "............OOO..OOO............",
+      "............OOO..OOO............",
+      "........O..............O........",
+      "......OoO.oOOOONNOOOOo.OoO......",
+      "...........OoO.NN.OoO..........."
+    ]);
+
+    /* ---- 脸（叠在 bodyTop 上，dy=20，落在身体上半部）：两只巨大的圆眼每只 7 列宽 × 8 行高
+       （左眼第 7–13 列、右眼第 18–24 列，严格左右镜像对称）：眼白环收窄到侧边 1 列、
+       里面是更大的黑色圆瞳孔（5 列 × 5 行），瞳孔整体略向上抬（下方留 2 行眼白，像抬眼看人）；
+       神采在瞳孔里：主高光是 2×2 的亮方（W，瞳孔上部靠内一侧）、副高光 1px（W，在瞳孔下部
+       另一侧），两眼镜像——眼睛更圆更亮更有神；眼下干干净净——没有泪痕。
+       下半脸按动画特写：两道浅弧线（o，只勾线、不填色、不成团）勾出左右脸颊轮廓，
+       嘴是小小的张口笑（第 14–17 列）：深红口腔（M）＋红色舌头（T），
+       嘴角干干净净——不带尖牙、脸上不留任何白色点 ---- */
+    defSeg("faceOpen", 21, [
+      "........WWWWW......WWWWW........",
+      ".......WKKKKKW....WKKKKKW.......",
+      ".......WKWWKKW....WKKWWKW.......",
+      ".......WKWWKKW....WKKWWKW.......",
+      ".......WKKKKKW....WKKKKKW.......",
+      ".......WKKKWKW....WKWKKKW.......",
+      "........WWWWW......WWWWW........",
+      ".........WWW........WWW.........",
+      "................................",
+      "..........o..........o..........",
+      ".........o.....MM.....o.........",
+      ".........o....MTTM....o.........",
+      "..........oo...TT...oo..........",
+      "................................",
+      "................................"
+    ]);
+    /* 眨眼：巨眼闭成一行黑线，脸颊弧线和张口笑不变 */
+    defSeg("faceBlink", 21, [
+      "................................",
+      "................................",
+      "................................",
+      ".........KKKK......KKKK.........",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "..........o..........o..........",
+      ".........o.....MM.....o.........",
+      ".........o....MTTM....o.........",
+      "..........oo...TT...oo..........",
+      "................................",
+      "................................"
+    ]);
+    /* 开心：眼睛弯成倒 U，张口笑下面再吐出一截红舌头 */
+    defSeg("faceHappy", 21, [
+      "..........KK........KK..........",
+      ".........K..K......K..K.........",
+      "........K....K....K....K........",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "..........o..........o..........",
+      ".........o.....MM.....o.........",
+      ".........o....MTTM....o.........",
+      "..........oo...TT...oo..........",
+      "...............TT...............",
+      "................................"
+    ]);
+    /* 吃：嘴张得更大（4 行高），配合 headDy 低头啃 */
+    defSeg("faceEat", 21, [
+      "........WWWWW......WWWWW........",
+      ".......WKKKKKW....WKKKKKW.......",
+      ".......WKWWKKW....WKKWWKW.......",
+      ".......WKWWKKW....WKKWWKW.......",
+      ".......WKKKKKW....WKKKKKW.......",
+      ".......WKKKWKW....WKWKKKW.......",
+      "........WWWWW......WWWWW........",
+      ".........WWW........WWW.........",
+      "................................",
+      "..........o....MM....o..........",
+      ".........o....MMMM....o.........",
+      ".........o....MTTM....o.........",
+      "..........oo...TT...oo..........",
+      "................................",
+      "................................"
+    ]);
+    /* 满足：眯眼（同开心的弯眼）＋小张口（口腔里一点舌尖），吃完专用 */
+    defSeg("faceContent", 21, [
+      "..........KK........KK..........",
+      ".........K..K......K..K.........",
+      "........K....K....K....K........",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "..........o..........o..........",
+      ".........o.....MM.....o.........",
+      ".........o.....TT.....o.........",
+      "..........oo........oo..........",
+      "................................",
+      "................................"
+    ]);
+
+    /* ---- 站姿腿：和 sitBottom 逐像素同一套画法（dy=38、5 行）——腿柱藏进身体下缘圆弧里，
+       正面只露正中一对前爪完整 2 行（第 41–42 行，圆鼓鼓的椭圆：上行最宽带顶弧、下行收圆
+       带短弧趾线）；两只后脚只在身体两侧下缘的轮廓边上探出 1 行脚尖（第 41 行、3 列宽、
+       比前爪小、比前爪底行高 1 行），大半被圆身体挡住 ---- */
+    defSeg("legsStand", 38, [
+      "............OOO..OOO............",
+      "............OOO..OOO............",
+      "........O..............O........",
+      "......OoO.oOOOONNOOOOo.OoO......",
+      "...........OoO.NN.OoO..........."
+    ]);
+    /* 小跑腿（腾跃步态，腿段 dy=38、5 行）：不再是对角步——四帧一循环，前腿在身体前下方
+       （第 17–25 列）、后腿在身体后下方（第 4–14 列），腿顺着移动方向摆：探地时前腿向右下
+       斜伸、蹬地时后腿向左下蹬直，绝不在身体两侧对称横摆（那是螃蟹）。爪子沿用圆鼓鼓的
+       2 行椭圆（上行最宽带顶弧、下行收圆带趾线）。四帧的拉绳球头都收短：只占 2 行、
+       顶行嵌进肚子下缘、藏在两腿之间上方，球底比脚底行高 1–2 行，绝不垂到脚那一行
+       在脚边单独露一个黑点（待机等静止姿态的球头仍按设定垂在前爪之间，不动）。
+       Gallop1 探地：前腿逐行右移斜伸、前爪落第 21–25 列压第 41–42 行探地；后腿整只爪收在
+       第 39–40 行贴肚子下。帧里 dy=-1＋legsDy=1：腿段绝对行位不变、前爪压地、身体抬起 1px；
+       球头收在第 39–40 行第 15–16 列、顶行嵌进肚子下缘 */
+    defSeg("legsGallop1", 38, [
+      "..........OOO.....OOO...........",
+      "........oOOOo..NN...OOO.........",
+      ".........OoO...NN....OOO........",
+      ".....................oOOOo......",
+      "......................OoO......."
+    ]);
+    /* Gallop2 落地收拢（着地站立相）：前爪完整落到身体正下方（第 17–21 列、压第 41–42 行、
+       2 行椭圆），腿近乎垂直；后脚同样只露 1 行脚尖（第 41 行第 10–12 列、3 列宽、比前爪小、
+       底行比前爪高 1 行），不完整踩地；这一帧身体在原位（全循环最低），拉绳球头收短到
+       第 40–41 行：顶行嵌进肚子下缘、底行夹在两只前爪之间，不垂到脚底第 42 行 */
+    defSeg("legsGallop2", 38, [
+      "...........OOO....OOO...........",
+      "...........OOO....OOO...........",
+      "...........OOO.NN.OOO...........",
+      "..........OoO..NNoOOOo..........",
+      "..................OoO..........."
+    ]);
+    /* Gallop3 蹬地：后腿朝移动反方向（左下）蹬直，腿身逐行左移、后爪落到第 4–8 列压第 41–42 行
+       发力；前腿整只爪收在第 39–40 行贴肚子下。帧里 dy=-1＋legsDy=1：蹬地爪不离地、身体弹起；
+       球头同 Gallop1 收短到第 39–40 行贴肚子下缘，不再垂到第 41–42 行在脚边单独露黑点 */
+    defSeg("legsGallop3", 38, [
+      "...........OOO.....OOO..........",
+      ".........OOO...NN.oOOOo.........",
+      ".......OOO.....NN..OoO..........",
+      "....oOOOo.......................",
+      ".....OoO........................"
+    ]);
+    /* Gallop4 腾空：四只爪全收在肚子下（段内第 1–2 行画爪、第 3–4 行全空），拉绳球头收短
+       贴肚子下缘（绝对第 38–39 行、夹在两只收起的前爪之间，顶行嵌进肚子下缘）；
+       帧里 dy=-2＋legsDy=1：爪底停在绝对第 39 行、离地（第 42 行）3 行，身体升到全循环最高 */
+    defSeg("legsGallop4", 38, [
+      "..........OOO.....OOO...........",
+      ".........oOOOo.NN.oOOOo.........",
+      "..........OoO..NN..OoO..........",
+      "................................",
+      "................................"
+    ]);
+    /* 蹦跳垂腿：腿垂在身体底下（dy=38、5 行，和站姿同一套画法）——正面只露正中一对前爪
+       完整 2 行椭圆、后脚只在身体两侧下缘探出 1 行脚尖、拉绳球垂在正中；蹦跳帧的 dy 是
+       整只狗一起升降，相对下缘的露出方式不变 */
+    defSeg("legsJump", 38, [
+      "............OOO..OOO............",
+      "............OOO..OOO............",
+      "........O..............O........",
+      "......OoO.oOOOONNOOOOo.OoO......",
+      "...........OoO.NN.OoO..........."
+    ]);
+    /* 蹲伏：腿压到最低（dy=38、4 行；帧 dy=2 后绝对第 40–43 行）：正面同样只露正中一对
+       前爪完整 2 行椭圆（第 42–43 行，上行最宽带顶弧、下行收圆带趾线）压到第 43 行贴地；
+       后脚只在身体两侧下缘探出 1 行脚尖（第 42 行、比前爪底行高 1 行），第 41 行两侧各 1px
+       贴着身体下缘把脚尖接上 */
+    defSeg("legsBent", 38, [
+      "............OOO..OOO............",
+      "........O..OOO....OOO..O........",
+      "......OoO.oOOOONNOOOOo.OoO......",
+      "...........OoO.NN.OoO..........."
+    ]);
+
+    /* ---- 尾巴：细绳状（深灰黑 1 列细绳）从身后甩出，末端一个小三角环。
+       tailUp 三角环翘在左上方、tailDown 垂在左下方，交替就是摇尾巴 ---- */
+    defSeg("tailUp", 31, [
+      ".KK.............................",
+      "K.K.............................",
+      "KKK.............................",
+      "..K.............................",
+      "...K............................",
+      "...K............................",
+      "....K..........................."
+    ]);
+    defSeg("tailDown", 35, [
+      "....K...........................",
+      "...K............................",
+      "...K............................",
+      "..K.............................",
+      "KKK.............................",
+      "K.K.............................",
+      ".KK............................."
+    ]);
+    /* 小跑专用尾巴：细绳朝移动反方向（身后）斜飘出去，末端小三角环甩在左上方——跑起来尾巴
+       往后飘、不垂在身侧；帧里再用 tailDy 让它随步伐上下浮动 1px */
+    defSeg("tailStream", 32, [
+      "KKK.............................",
+      "K.KK............................",
+      ".KKKK...........................",
+      "....KKK.........................",
+      "......KKK.......................",
+      "........KK......................"
+    ]);
+
+    /* ---- 吐司（吃面包）：金黄面包片＋深一档的面包边，立在面前第 34–42 行 ---- */
+    defSeg("toastFull", 34, [
+      ".............bbbbbb.............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bbbbbbbb............"
+    ]);
+    /* 啃过一口：右上角缺了一块 */
+    defSeg("toastBite1", 34, [
+      ".............bbbb...............",
+      "............bBBBBb..............",
+      "............bBBBBBb.............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bBBBBBBb............",
+      "............bbbbbbbb............"
+    ]);
+    /* 只剩左半片 */
+    defSeg("toastBite2", 34, [
+      ".............bbb................",
+      "............bBBBb...............",
+      "............bBBBb...............",
+      "............bBBBb...............",
+      "............bBBBb...............",
+      "............bBBBb...............",
+      "............bBBBb...............",
+      "............bBBBb...............",
+      "............bbbbb..............."
+    ]);
+    /* 面包屑：散在吐司周围地上的小点 */
+    defSeg("crumbs", 40, [
+      "..........b.........B...........",
+      ".............b.....B............",
+      "................B......b........"
+    ]);
+
+    /* ---- 睡觉的身体：趴下团成一团的宽扁蛋团（第 22–43 行），一色饱和橙、底部压暗贴地 ---- */
+    defSeg("bodyLie", 22, [
+      "............oOOOOOOo............",
+      ".........oOOOOOOOOOOOOo.........",
+      "......oOOOOOOOOOOOOOOOOOOo......",
+      ".....oOOOOOOOOOOOOOOOOOOOOo.....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      "....oOOOOOOOOOOOOOOOOOOOOOOo....",
+      ".....oooooooooooooooooooooo.....",
+      ".......oooooooooooooooooo......."
+    ]);
+    /* 睡脸：巨眼闭成 ∪ 形线、嘴是一条闭口线（R）——靠帧里的 faceDy 贴到团子正面 */
+    defSeg("faceSleep", 20, [
+      "................................",
+      "........K....K.....K....K.......",
+      ".........KKKK.......KKKK........",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "...............RRR..............",
+      "................................",
+      "................................",
+      "................................"
+    ]);
+    /* Zzz：一个大 Z 带一个小 z，靠帧间 dy 往上飘 */
+    defSeg("zzz", 0, [
+      "......................ZZZZZ.....",
+      "..........................Z.....",
+      "........................Z.......",
+      "......................Z.........",
+      "......................ZZZZZ.....",
+      "",
+      "...........................zzz..",
+      "............................z...",
+      "...........................zzz.."
+    ]);
+    /* 锯转速度线：锯片两侧的短线（第 11–12 列和第 23–24 列），浅蓝灰，隔行错位看着像在晃 */
+    defSeg("speed", 7, [
+      "............s..........s........",
+      "...........s............s.......",
+      "............s..........s........",
+      "...........s............s.......",
+      "............s..........s........",
+      "...........s............s.......",
+      "............s..........s........",
+      "...........s............s......."
+    ]);
+
+    "use strict";
+    /* ============ 姿势合成：一帧 = 若干部件按层叠放。
+       顺序：尾巴 → 身体 → 腿／坐底 → 吐司／面包屑 → 大拱把手 → 脸 → 速度线 → 锯片 → Zzz。
+       dy＝整只狗离地（蹦跳用）；headDy＝只有头顶部件（锯片、把手、脸）低下去（啃面包／睡觉用） ============ */
+    function L(name, dx, dy) { return { n: name, x: dx || 0, y: dy || 0 }; }
+    function P(o) {
+      var dy = o.dy || 0, hd = o.headDy || 0, ls = [];
+      if (o.tail) ls.push(L(o.tail, 0, dy + (o.tailDy || 0)));
+      if (o.body) ls.push(L(o.body, 0, dy));
+      if (o.sit) ls.push(L("sitBottom", 0, dy));
+      if (o.legs) ls.push(L(o.legs, 0, dy + (o.legsDy || 0)));
+      if (o.toast) ls.push(L(o.toast, 0, dy));
+      if (o.crumbs) ls.push(L("crumbs", 0, dy));
+      ls.push(L("handles", 0, dy + hd + (o.handlesDy || 0)));
+      if (o.face) ls.push(L("face" + o.face, 0, dy + (o.faceDy !== undefined ? o.faceDy : hd)));
+      if (o.speed) ls.push(L("speed", 0, dy + hd + (o.speedDy || 0)));
+      ls.push(L(o.blade || "blade", 0, dy + hd + (o.bladeDy || 0)));
+      if (o.zzz) ls.push(L("zzz", 0, dy + (o.zzzDy || 0)));
+      return ls;
+    }
+    var composeCache = {};
+    function compose(layers) {
+      var key = layers.map(function (l) { return l.n + ":" + l.x + "," + l.y; }).join("|");
+      if (composeCache[key]) return composeCache[key];
+      /* 固定 32×44 画布（和全套小样同一套合成法）：每一帧同宽同锚点，
+         部件偏移只在本帧内挪、由画布边缘裁掉，相邻帧不会整体横跳 */
+      var c = document.createElement("canvas");
+      c.width = PW; c.height = PH;
+      var g = c.getContext("2d");
+      layers.forEach(function (l) {
+        var s = SEG[l.n];
+        if (s) g.drawImage(s.img, l.x, s.dy + l.y);
+      });
+      var out = { img: c, ox: 0 };
+      composeCache[key] = out;
+      return out;
+    }
+
+    /* ============ 五组动作（帧表） ============ */
+    var ANIMS = {
+      idle: { label: "待机", loop: true, line: "汪！", frames: [
+        /* 坐着：细绳尾巴左右两甩（翘起／垂下交替），中间眨一次眼，最后一帧锯片闪光 */
+        { layers: P({ body: "bodyTop", sit: true, face: "Open", tail: "tailUp" }), dur: 420 },
+        { layers: P({ body: "bodyTop", sit: true, face: "Open", tail: "tailDown" }), dur: 420 },
+        { layers: P({ body: "bodyTop", sit: true, face: "Blink", tail: "tailUp" }), dur: 200 },
+        { layers: P({ body: "bodyTop", sit: true, face: "Open", tail: "tailDown", blade: "bladeGlint" }), dur: 560 }
+      ]},
+      run: { label: "小跑", loop: true, line: "哒哒哒哒——", frames: [
+        /* 腾跃步态（小狗蹦跳式奔跑），4 帧一循环：①前爪朝移动方向前伸探地、后腿收起（身体 -1）；
+           ②四爪落到身体下、身体压到最低（原位）；③后腿朝反方向蹬直、身体弹起（-1，legsDy 抵消让蹬地爪不离地）；
+           ④腾空——四爪收在肚子下、身体升到最高（-2），爪子离地 3 行。身体起伏 2px、朝移动方向
+           前倾（bodyRun 右半低 1px），尾巴朝后飘（tailStream，随帧浮动 1px），锯片和把手比身体
+           慢半拍小晃（落地帧 -1、蹬地帧 +1）；横移不再匀速：引擎按 RUN_PULSE 随步伐脉冲
+           （蹬地加速、腾空滑行、落地减速），一轮平均约 102px/s，和原来差不多 */
+        { layers: P({ body: "bodyRun", legs: "legsGallop1", face: "Open", tail: "tailStream", dy: -1, legsDy: 1 }), dur: 160 },
+        { layers: P({ body: "bodyRun", legs: "legsGallop2", face: "Open", tail: "tailStream", tailDy: 1, handlesDy: -1, bladeDy: -1 }), dur: 130 },
+        { layers: P({ body: "bodyRun", legs: "legsGallop3", face: "Open", tail: "tailStream", dy: -1, legsDy: 1, handlesDy: 1, bladeDy: 1 }), dur: 160 },
+        { layers: P({ body: "bodyRun", legs: "legsGallop4", face: "Open", tail: "tailStream", tailDy: -1, dy: -2, legsDy: 1 }), dur: 210 }
+      ]},
+      jump: { label: "蹦跳锯转", loop: true, line: "哇呜——！", frames: [
+        /* 蹲下蓄力 */
+        { layers: P({ body: "bodyTop", legs: "legsBent", face: "Open", tail: "tailDown", dy: 2 }), dur: 200 },
+        /* 蹦起：整片银锯片旋转相位 A＋两侧速度线 */
+        { layers: P({ body: "bodyTop", legs: "legsJump", face: "Open", tail: "tailUp", dy: -3, blade: "bladeSpinA", speed: true, speedDy: 0 }), dur: 150 },
+        /* 最高点：整片银锯片旋转相位 B＋速度线错位 1 行 */
+        { layers: P({ body: "bodyTop", legs: "legsJump", face: "Open", tail: "tailUp", dy: -5, blade: "bladeSpinB", speed: true, speedDy: 1 }), dur: 150 },
+        /* 落下：整片银锯片旋转相位 A */
+        { layers: P({ body: "bodyTop", legs: "legsJump", face: "Open", tail: "tailUp", dy: -3, blade: "bladeSpinA", speed: true, speedDy: 0 }), dur: 150 },
+        /* 落地：吐舌头开心 */
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Happy", tail: "tailUp" }), dur: 560 },
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Open", tail: "tailDown" }), dur: 240 }
+      ]},
+      eat: { label: "吃面包", loop: true, line: "（嚼嚼）……好吃。", frames: [
+        /* 吐司出现，抬头看着 */
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Open", toast: "toastFull" }), dur: 420 },
+        /* 低头啃第一口（头顶部件连锯片一起低下去 2px） */
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Eat", toast: "toastFull", headDy: 2 }), dur: 300 },
+        /* 抬头嚼：面包缺了一口、掉了屑 */
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Open", toast: "toastBite1", crumbs: true }), dur: 300 },
+        /* 低头啃第二口 */
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Eat", toast: "toastBite1", headDy: 2 }), dur: 300 },
+        /* 只剩半片、又掉了屑 */
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Open", toast: "toastBite2", crumbs: true }), dur: 300 },
+        /* 低头啃最后一口 */
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Eat", toast: "toastBite2", headDy: 2 }), dur: 280 },
+        /* 吃完：眯眼满足 */
+        { layers: P({ body: "bodyTop", legs: "legsStand", face: "Content" }), dur: 850 }
+      ]},
+      sleep: { label: "睡觉", loop: true, line: "呼……呼……", frames: [
+        /* 趴下团成一团：锯片和大拱把手随头压低（headDy 13，另用 bladeDy／handlesDy 把两件往回收、
+           正落在团子顶），睡脸贴在团子正面（faceDy 7）；Zzz 一帧比一帧飘得高，第三帧尾巴慢吞吞拍一下 */
+        { layers: P({ body: "bodyLie", face: "Sleep", faceDy: 7, headDy: 13, bladeDy: -9, handlesDy: -9, tail: "tailDown", tailDy: 1, zzz: true, zzzDy: 6 }), dur: 750 },
+        { layers: P({ body: "bodyLie", face: "Sleep", faceDy: 7, headDy: 13, bladeDy: -9, handlesDy: -9, tail: "tailDown", tailDy: 1, zzz: true, zzzDy: 3 }), dur: 750 },
+        { layers: P({ body: "bodyLie", face: "Sleep", faceDy: 7, headDy: 13, bladeDy: -9, handlesDy: -9, tail: "tailUp", tailDy: 1, zzz: true, zzzDy: 0 }), dur: 550 },
+        { layers: P({ body: "bodyLie", face: "Sleep", faceDy: 7, headDy: 13, bladeDy: -9, handlesDy: -9, tail: "tailDown", tailDy: 1 }), dur: 650 }
+      ]}
+    };
+    var IDLE_LINES = ["汪！", "汪汪！", "（尾巴摇得飞快）", "呜汪！"];
+
+return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
+})();
+var DENJI = (function () {
+    "use strict";
+    /* ============ 精灵图：32×44，逐帧手绘，分部件合成 ============ */
+    var PW = 32, PH = 44;
+    var PAL = {
+      H: "#d9a44c", i: "#eec26d", h: "#a5712f", o: "#7c5222",
+      S: "#ffdfc0", s: "#f2b183",
+      E: "#b0402a", k: "#2b1410", W: "#ffffff", T: "#ffffff",
+      b: "#8a5a24",
+      M: "#7c2d20", R: "#cf6a55",
+      C: "#f4eedd", c: "#d9d0b4",
+      K: "#232228",
+      P: "#2e2c33", p: "#201e24",
+      r: "#c23b2e", g: "#8f8a80"
+    };
+    function normRows(rows, w) {
+      var pad = ""; while (pad.length < w) pad += ".";
+      return rows.map(function (r) { return (r + pad).slice(0, w); });
+    }
+    function segCanvas(rows, w, pal) {
+      var c = document.createElement("canvas");
+      c.width = w; c.height = rows.length;
+      var g = c.getContext("2d");
+      for (var y = 0; y < rows.length; y++) {
+        var row = rows[y];
+        for (var x = 0; x < row.length; x++) {
+          var col = pal[row[x]];
+          if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      return c;
+    }
+    var SEG = {};
+    function defSeg(name, dy, rows, w) {
+      w = w || PW;
+      SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
+    }
+    function defMirror(name, src) {
+      var s = SEG[src];
+      var c = document.createElement("canvas");
+      c.width = s.img.width; c.height = s.img.height;
+      var g = c.getContext("2d");
+      g.translate(s.img.width, 0); g.scale(-1, 1);
+      g.drawImage(s.img, 0, 0);
+      SEG[name] = { img: c, dy: s.dy };
+    }
+
+    /* ---- 脑后发：跟头同轮廓的乱发团垫在最底层，两侧垂到脸颊边、发尾锯齿收尖，边缘用阴影棕 h 压出毛糙感。轮廓已收拢一档：最宽只到第 3–28 列（旧版 2–31 列），贴头不外炸 ---- */
+    defSeg("hairBack", 1, [
+      ".......H........H.......H.......",
+      "......HHH......HHH.....HHH......",
+      ".....HHHHH....HHHHH....HHHHH....",
+      "....HHHHHHHHHHHHHHHHHHHHHHHH....",
+      "...HHHHHHHHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHhh....",
+      "...HHH...................HHhh...",
+      "...HH.....................HHh...",
+      "....H.....................Hh....",
+      "....H.....................H....."
+    ]);
+
+    /* ---- 头（对照参考特写画）：沙金乱发——乱而不炸：尖刺整体缩短收拢、轮廓贴头一圈（最宽第 3–28 列），顶部三簇短刺、横向支棱压平，但仍是不等长尖刺不是圆盖；额前刘海是不等长的尖刺发束（尖端分别垂到第 10 行的 12／16／20 列），两侧毛糙长发盖住耳朵上半、发尾锯齿；亮部偏金 i、右侧与脑后阴影沉成深棕 h。
+       脸偏瘦长、下巴略尖；眉毛略粗（b）；红棕大圆眼——眼白多、虹膜 E 只占中间、瞳孔 k 小而集中，不许十字瞳；鼻子只留 1px 浅影。
+       嘴（默认）：小咧嘴，上下两排交错的三角尖牙（k/T 锯齿）露出鲨鱼牙的边。六种表情共用同一头型与同一套收拢后的发顶（HEAD_TOP），五组动作每一帧发廓宽度一致。 ---- */
+    var HEAD_TOP = [
+      ".......H........H.......H.......",
+      "......HiH......HiH.....HiH......",
+      ".....HHHHH....HHHHHHHHHHHHHH....",
+      "....HiiHHHHHHHHHHHHHHHHHHHHH....",
+      "...HHiiHHHHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHHHHHHHHHHHHHHHHHHhh....",
+      "....HhHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHhh....",
+      "...HHHHHHHSSHSSSHSSSHHHHHHhh...."
+    ];
+    /* 待机：红棕大眼直视，默认小咧嘴露尖牙边 */
+    defSeg("headN", 1, HEAD_TOP.concat([
+      "...HHHHHHSbbbbbSSbbbbbSSHHHhh...",
+      "...HHHHHHSkkkkkSSkkkkkSHHHHhh...",
+      "...HHHHHsSWWEkWSSWkEWWSHHHHhh...",
+      "...HHSSSSSSWWWSSSSWWWSHHHHh.....",
+      "........SSSSSSSsSSSSSSSS........",
+      "........SSSTkTkTkTkTSSSS........",
+      "........SSSSkTkTkTkSSSSS........",
+      "...........SSSSSSSSSS...........",
+      ".............SSSSSS............."
+    ]));
+    /* 眨眼：闭眼细线，其余同待机 */
+    defSeg("headBlink", 1, HEAD_TOP.concat([
+      "...HHHHHHSbbbbbSSbbbbbSSHHHhh...",
+      "...HHHHHHSSSSSSSSSSSSSSHHHHhh...",
+      "...HHHHHsSkkkkkSSkkkkkSHHHHhh...",
+      "...HHSSSSSSSSSSSSSSSSSSSHHh.....",
+      "........SSSSSSSsSSSSSSSS........",
+      "........SSSTkTkTkTkTSSSS........",
+      "........SSSSkTkTkTkSSSSS........",
+      "...........SSSSSSSSSS...........",
+      ".............SSSSSS............."
+    ]));
+    /* 傻笑：眼睛不变，嘴咧得更宽、尖牙排更长 */
+    defSeg("headGrin", 1, HEAD_TOP.concat([
+      "...HHHHHHSbbbbbSSbbbbbSSHHHhh...",
+      "...HHHHHHSkkkkkSSkkkkkSHHHHhh...",
+      "...HHHHHsSWWEkWSSWkEWWSHHHHhh...",
+      "...HHSSSSSSWWWSSSSWWWSHHHHh.....",
+      "........SSSSSSSsSSSSSSSS........",
+      "........SSTkTkTkTkTkTSSS........",
+      "........SSSTkTkTkTkTSSSS........",
+      "...........SSSSSSSSSS...........",
+      ".............SSSSSS............."
+    ]));
+    /* 大笑（扯领带招牌帧）：眼睛兴奋地眯成弧线，嘴张大——上排尖牙垂下、口内深红、下排尖牙朝上、舌头 R，满口鲨鱼牙 */
+    defSeg("headLaugh", 1, HEAD_TOP.concat([
+      "...HHHHHHSbbbbbSSbbbbbSSHHHhh...",
+      "...HHHHHHSSkkSSSSSSkkSSHHHHhh...",
+      "...HHHHHsSkSSkSSSSkSSkSHHHHhh...",
+      "...HHSSSSSSSSSSSSSSSSSSSHHh.....",
+      "........SSSSSSSsSSSSSSSS........",
+      "........SSTkTkTkTkTkTSSS........",
+      "........SSkMMMMMMMMMkSSS........",
+      "........SSkMMMRRRMMMkSSS........",
+      "...........STkTkTkTSS..........."
+    ]));
+    /* 瞪眼（拉电锯绳）：眉毛挑高、眼睛瞪成四行高的大圆眼，嘴咬成一排紧牙用力 */
+    defSeg("headWide", 1, HEAD_TOP.concat([
+      "...HHHHHHSbbbbbSSbbbbbSSHHHhh...",
+      "...HHHHHHSkkkkkSSkkkkkSHHHHhh...",
+      "...HHHHHsSWWEkWSSWkEWWSHHHHhh...",
+      "...HHHHHsSWWEkWSSWkEWWSHHHHhh...",
+      "........SSSWWSSSsSSWWSSS........",
+      "........SSSTkTkTkTkTSSSS........",
+      "........SSSSkTkTkTkSSSSS........",
+      "...........SSSSSSSSSS...........",
+      ".............SSSSSS............."
+    ]));
+    /* 哈欠：眼睛闭上，嘴张成大椭圆（口内深红＋舌头） */
+    defSeg("headYawn", 1, HEAD_TOP.concat([
+      "...HHHHHHSbbbbbSSbbbbbSSHHHhh...",
+      "...HHHHHHSSSSSSSSSSSSSSHHHHhh...",
+      "...HHHHHsSkkkkkSSkkkkkSHHHHhh...",
+      "...HHSSSSSSSSSSSSSSSSSSSHHh.....",
+      "........SSSSSSSSSSSSSSSS........",
+      "........SSSSSkMMMMkSSSSS........",
+      "........SSSSkMMMMMMkSSSS........",
+      "...........SkMRRRMkS............",
+      ".............SSSSSS............."
+    ]));
+
+    "use strict";
+    /* ---- 躯干：米白衬衫＋松垮黑领带——结打歪（偏右 1px）、下摆一路向左飘、尖端偏到左侧；少年窄肩、腰身细 ---- */
+    defSeg("torso", 19, [
+      "..........CCCCSSSSSSCCCC........",
+      ".........CCCCCcKKKcCCCCC........",
+      ".........CCCCCCKKKCCCCCC........",
+      ".........CCCCCCKKKCCCCCC........",
+      ".........CCCCCKKKCCCCCCC........",
+      ".........CCCCKKKCCCCCCCC........",
+      "..........CCCKKKCCCCCCC.........",
+      "..........CCCKKKCCCCCCC.........",
+      "..........CCCKKCCCCCCCC.........",
+      "..........CCCCKCCCCCCCC........."
+    ]);
+    /* 扯领带帧的躯干：领带被往下扯直、拉长，结下沉，抓握处衬衫起皱（c 影斜纹） */
+    defSeg("torsoPull", 19, [
+      "..........CCCCSSSSSSCCCC........",
+      ".........CCCCCcKKKcCCCCC........",
+      ".........CCCCCCKKKCCCCCC........",
+      ".........CCCCCcKKKCCCCCC........",
+      ".........CCCCcKKKcCCCCCC........",
+      ".........CCCCKKKKKCCCCCC........",
+      "..........CCCKKKCCCCCCC.........",
+      "..........CCCKKKCCCCCCC.........",
+      "..........CCCKKKCCCCCCC.........",
+      "..........CCCKKCCCCCCCC........."
+    ]);
+
+    /* ---- 手臂：细长，米白袖＋肤色手。垂手／行走四档小摆（贴身、行程约 2px，同玛奇玛定版手感） ---- */
+    defSeg("armDownL", 19, [
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....ccc........................",
+      ".....SS.........................",
+      ".....SS........................."
+    ]);
+    defSeg("armWalkLF", 19, [
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....ccc........................",
+      ".....SS.........................",
+      ".....SS........................."
+    ]);
+    defSeg("armWalkLMF", 19, [
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....ccc........................",
+      ".....SS.........................",
+      ".....SS........................."
+    ]);
+    defSeg("armWalkLMB", 19, [
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....CCc........................",
+      ".....ccc........................",
+      ".....SS.........................",
+      ".....SS........................."
+    ]);
+    defSeg("armWalkLB", 19, [
+      "......CCc.......................",
+      "......CCc.......................",
+      "......CCc.......................",
+      "......CCc.......................",
+      "......CCc.......................",
+      "......CCc.......................",
+      "......CCc.......................",
+      "......ccc.......................",
+      "......SS........................",
+      "......SS........................"
+    ]);
+    defMirror("armDownR", "armDownL");
+    defMirror("armWalkRF", "armWalkLF");
+    defMirror("armWalkRMF", "armWalkLMF");
+    defMirror("armWalkRMB", "armWalkLMB");
+    defMirror("armWalkRB", "armWalkLB");
+
+    /* ---- 扯领带（右手）：手臂从右肩斜插到胸前，五指攥住领带中段往下扯（手心 S 包住领带 K、指节 s 影） ---- */
+    defSeg("armTieR", 8, [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      ".......................CCc......",
+      ".....................CCCc.......",
+      "...................CCCc.........",
+      ".................CCCc...........",
+      "...............SSSc.............",
+      "..............SSKSS.............",
+      "..............SsKS..............",
+      "...............SS..............."
+    ]);
+    /* 扯之前一帧：右手刚抬到胸前、还没攥紧 */
+    defSeg("armTieR2", 8, [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      ".......................CCc......",
+      ".....................CCCc.......",
+      "...................CCCc.........",
+      ".................CCCc...........",
+      "................SSc.............",
+      "...............SSS..............",
+      "...............SS..............."
+    ]);
+
+    /* ---- 拉电锯绳（右手）：手伸到胸口正中攥住启动绳把手（K 把手＋红点 r），绳（o）从胸口斜拉到手上 ----
+       R1 刚攥住、绳还短；R2 用力往右下扯到底、绳拉成一条长斜线 */
+    defSeg("armCordR1", 8, [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      ".......................CCc......",
+      ".....................CCCc.......",
+      "...................CCCc.........",
+      ".................CCCc...........",
+      "...............SSSc.............",
+      "..............SSKrS.............",
+      "..............SSoS..............",
+      "...............So..............."
+    ]);
+    defSeg("armCordR2", 8, [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      ".................o..............",
+      "..................o...CCc.......",
+      "...................oCCCc........",
+      "....................SSKrS.......",
+      "....................SSoS........",
+      ".....................So........."
+    ]);
+
+    /* ---- 打哈欠（右手）：手抬到脸前捂住嘴（掌心 S 盖在嘴的位置、指节朝上） ---- */
+    defSeg("armYawnR", 6, [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "...............SsS..............",
+      "..............SSSSS.............",
+      "..............SSsSS.............",
+      "...............sssc.............",
+      "..................CCC...........",
+      "...................CCC..........",
+      "....................CCC.........",
+      ".....................CCC........"
+    ]);
+    /* 揉肚子（右手）：前臂横到肚子前面、掌心贴着肚子 */
+    defSeg("armBellyR", 19, [
+      "........................CCc.....",
+      "........................CCc.....",
+      "........................CCc.....",
+      "........................CCc.....",
+      "........................CCc.....",
+      "........................CCc.....",
+      "................SSSSSSCCC.......",
+      "...............SSSSSS...........",
+      "..................SS............"
+    ]);
+
+    /* ---- 腿：黑直筒长裤（细长）＋白底红饰运动鞋。行走 6 帧同玛奇玛定版原则：双腿收在身体正下方窄带、只原地抬落 1–2px、不外踢 ---- */
+    var HIP = [
+      ".........PPPPPPPPPPPPPP.........",
+      ".........pPPPPPPPPPPPPp.........",
+      ".........pPPPPPPPPPPPPp.........",
+      ".........pPPPPPPPPPPPPp........."
+    ];
+    defSeg("legsStand", 28, HIP.concat([
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........WWWW..WWWW............",
+      "..........WWrW..WrWW............",
+      "..........gggg..gggg............"
+    ]));
+    defSeg("legsN1", 28, HIP.concat([
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........WWWW...WWWW...........",
+      "..........WWrW...WrWW...........",
+      "..........gggg...gggg..........."
+    ]));
+    defSeg("legsN2", 28, HIP.concat([
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........WWWW....WWWW..........",
+      "..........WWrW....WrWW..........",
+      "..........gggg.................."
+    ]));
+    defSeg("legsN3", 28, HIP.concat([
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........WWWW.....WWWW.........",
+      "..........WWrW.....WrWW.........",
+      "..........gggg..................",
+      "................................"
+    ]));
+    defSeg("legsN4", 28, HIP.concat([
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "...........WWWW..WWWW...........",
+      "...........WWrW..WrWW...........",
+      "...........gggg..gggg..........."
+    ]));
+    defSeg("legsN5", 28, HIP.concat([
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........WWWW....WWWW..........",
+      "..........WWrW....WrWW..........",
+      "...................gggg........."
+    ]));
+    defSeg("legsN6", 28, HIP.concat([
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      "..........pPPPPppPPPPp..........",
+      ".........WWWW.....WWWW..........",
+      ".........WWrW.....WrWW..........",
+      "...................gggg.........",
+      "................................"
+    ]));
+
+    "use strict";
+    /* ============ 姿势合成：一帧 = 若干部件按层叠放 ============ */
+    function L(name, dx, dy) { return { n: name, x: dx || 0, y: dy || 0 }; }
+    function pose(o) {
+      var b = o.bodyDy || 0, ls = [];
+      ls.push(L("hairBack", o.hairDx || 0, b + (o.hairDy || 0)));
+      if (o.legs) ls.push(L(o.legs, 0, 0));
+      ls.push(L(o.torso || "torso", 0, b));
+      if (o.armL) ls.push(L(o.armL, 0, b));
+      ls.push(L("head" + (o.head || "N"), o.headDx || 0, b + (o.headDy || 0)));
+      /* 右臂最后画：扯领带／拉绳／捂嘴的手都在身前，压在衬衫和脸的上层 */
+      if (o.armR) ls.push(L(o.armR, 0, b + (o.armRDy || 0)));
+      return ls;
+    }
+    var composeCache = {};
+    function compose(layers) {
+      var key = layers.map(function (l) { return l.n + ":" + l.x + "," + l.y; }).join("|");
+      if (composeCache[key]) return composeCache[key];
+      var c = document.createElement("canvas");
+      c.width = PW; c.height = PH;
+      var g = c.getContext("2d");
+      layers.forEach(function (l) {
+        var s = SEG[l.n];
+        if (s) g.drawImage(s.img, l.x, s.dy + l.y);
+      });
+      composeCache[key] = c;
+      return c;
+    }
+
+    /* ============ 五组动作（帧表） ============ */
+    var ANIMS = {
+      idle: { label: "待机", loop: true, line: "今天吃点好的！", frames: [
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 950 },
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand", bodyDy: 1 }), dur: 480 },
+        { layers: pose({ head: "Blink", armL: "armDownL", armR: "armDownR", legs: "legsStand", bodyDy: 1 }), dur: 210 },
+        { layers: pose({ head: "Grin", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 720 }
+      ]},
+      walk: { label: "行走", loop: true, line: "走走走，别迟到！", frames: [
+        /* 6 帧：双腿收在身体正下方窄带里原地抬落（1px、2px），不外踢不跨大步；双臂贴身小摆约 2px 与步伐反向；步速 190ms 一帧、横移 62px/s 与步频对齐；头顶乱刺在落步帧随身体沉 1px 轻抖（hairDy） */
+        { layers: pose({ head: "N", armL: "armWalkLB", armR: "armWalkRF", legs: "legsN1", bodyDy: 1, hairDy: 1 }), dur: 190 },
+        { layers: pose({ head: "N", armL: "armWalkLMB", armR: "armWalkRMF", legs: "legsN2", bodyDy: 0 }), dur: 190 },
+        { layers: pose({ head: "N", armL: "armWalkLMF", armR: "armWalkRMB", legs: "legsN3", bodyDy: 0 }), dur: 190 },
+        { layers: pose({ head: "N", armL: "armWalkLF", armR: "armWalkRB", legs: "legsN4", bodyDy: 1, hairDy: 1 }), dur: 190 },
+        { layers: pose({ head: "N", armL: "armWalkLMF", armR: "armWalkRMB", legs: "legsN5", bodyDy: 0 }), dur: 190 },
+        { layers: pose({ head: "N", armL: "armWalkLMB", armR: "armWalkRMF", legs: "legsN6", bodyDy: 0 }), dur: 190 }
+      ]},
+      tie: { label: "扯领带咧牙笑", loop: true, line: "嘿嘿，怎么样！", frames: [
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 340 },
+        { layers: pose({ head: "Grin", armL: "armDownL", armR: "armTieR2", legs: "legsStand" }), dur: 280 },
+        { layers: pose({ head: "Laugh", headDy: -1, armL: "armDownL", armR: "armTieR", legs: "legsStand", torso: "torsoPull" }), dur: 980 },
+        { layers: pose({ head: "Grin", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 380 }
+      ]},
+      cord: { label: "拉电锯绳", loop: true, line: "一口气拉到底！", frames: [
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 320 },
+        { layers: pose({ head: "Wide", armL: "armDownL", armR: "armCordR1", legs: "legsStand" }), dur: 300 },
+        { layers: pose({ head: "Wide", armL: "armDownL", armR: "armCordR2", legs: "legsStand", bodyDy: 1 }), dur: 260 },
+        { layers: pose({ head: "Wide", armL: "armDownL", armR: "armCordR2", legs: "legsStand" }), dur: 520 }
+      ]},
+      yawn: { label: "打哈欠", loop: true, line: "哈啊……困死了。", frames: [
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 420 },
+        { layers: pose({ head: "Yawn", armL: "armDownL", armR: "armYawnR", legs: "legsStand" }), dur: 850 },
+        { layers: pose({ head: "Yawn", armL: "armDownL", armR: "armYawnR", legs: "legsStand", bodyDy: 1 }), dur: 480 },
+        { layers: pose({ head: "Grin", armL: "armDownL", armR: "armBellyR", legs: "legsStand" }), dur: 760 }
+      ]}
+    };
+    var IDLE_LINES = ["今天吃点好的！", "肚子饿了……", "想谈恋爱。", "波奇塔——！", "我要过上又普通又幸福的生活！"];
+
+    /* ============ 舞台背景：黄昏停车场（预渲染）——对照参考图：红车在左、白车在右、地面白色车位线 ============ */
+    var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
+    var bg = (function () {
+      var c = document.createElement("canvas");
+      c.width = SW; c.height = SH;
+      var g = c.getContext("2d");
+      var seed = 7;
+      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      var i;
+      /* 黄昏天空：紫 → 橙 → 金 */
+      var sky = g.createLinearGradient(0, 0, 0, 300);
+      sky.addColorStop(0, "#3d2b4d");
+      sky.addColorStop(0.45, "#8a4460");
+      sky.addColorStop(0.75, "#e2705f");
+      sky.addColorStop(1, "#f7c873");
+      g.fillStyle = sky; g.fillRect(0, 0, SW, 300);
+      /* 落日 */
+      g.fillStyle = "rgba(255,228,160,.95)";
+      g.beginPath(); g.arc(700, 218, 34, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(255,200,120,.35)";
+      g.beginPath(); g.arc(700, 218, 58, 0, Math.PI * 2); g.fill();
+      /* 远楼剪影 */
+      g.fillStyle = "rgba(46,26,52,.85)";
+      var bx = -10;
+      while (bx < SW) {
+        var bw = 46 + Math.floor(rnd() * 60), bh = 60 + Math.floor(rnd() * 110);
+        g.fillRect(bx, 300 - bh, bw, bh);
+        g.fillStyle = "rgba(255,205,120,.5)";
+        for (i = 0; i < 5; i++) {
+          if (rnd() > 0.45) g.fillRect(bx + 6 + Math.floor(rnd() * (bw - 14)), 300 - bh + 10 + Math.floor(rnd() * (bh - 26)), 5, 7);
+        }
+        g.fillStyle = "rgba(46,26,52,.85)";
+        bx += bw + 6 + Math.floor(rnd() * 22);
+      }
+      g.fillStyle = "rgba(30,18,38,.95)"; g.fillRect(0, 292, SW, 10);
+      /* 沥青地面 */
+      g.fillStyle = "#33303c"; g.fillRect(0, 302, SW, SH - 302);
+      g.fillStyle = "rgba(242,166,90,.10)"; g.fillRect(0, 302, SW, 26);
+      g.fillStyle = "rgba(0,0,0,.18)";
+      for (i = 0; i < 260; i++) g.fillRect(Math.floor(rnd() * SW), 310 + Math.floor(rnd() * 220), 3, 2);
+      /* 停车位白线（透视斜线＋横线） */
+      g.strokeStyle = "rgba(240,238,230,.75)";
+      g.lineWidth = 5;
+      [-120, 130, 380, 630, 880].forEach(function (tx) {
+        g.beginPath(); g.moveTo(tx + 60, 330); g.lineTo(tx, 540); g.stroke();
+      });
+      g.lineWidth = 4;
+      g.beginPath(); g.moveTo(0, 332); g.lineTo(SW, 332); g.stroke();
+      /* 一辆停着的车（侧面剪影）：左红右白，对照参考图 */
+      function car(x, y, w, body, dark) {
+        g.fillStyle = body;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + w * 0.10, y);
+        g.lineTo(x + w * 0.22, y - 26);
+        g.lineTo(x + w * 0.38, y - 40);
+        g.lineTo(x + w * 0.64, y - 40);
+        g.lineTo(x + w * 0.80, y - 24);
+        g.lineTo(x + w, y - 8);
+        g.lineTo(x + w, y);
+        g.closePath(); g.fill();
+        g.fillStyle = dark;
+        g.fillRect(x + w * 0.26, y - 36, w * 0.16, 15);
+        g.fillRect(x + w * 0.46, y - 36, w * 0.16, 15);
+        g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(x, y - 4, w, 4);
+        g.fillStyle = "#17141c";
+        g.beginPath(); g.arc(x + w * 0.24, y + 1, 13, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(x + w * 0.78, y + 1, 13, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#5a5566";
+        g.beginPath(); g.arc(x + w * 0.24, y + 1, 6, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(x + w * 0.78, y + 1, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(10,6,12,.35)";
+        g.beginPath(); g.ellipse(x + w / 2, y + 12, w * 0.52, 6, 0, 0, Math.PI * 2); g.fill();
+      }
+      car(36, 348, 250, "#a33327", "#5d1f18");
+      car(676, 348, 250, "#ddd6c8", "#8d8578");
+      /* 路灯：杆＋暖光晕 */
+      [478].forEach(function (lx) {
+        g.fillStyle = "#1c1824"; g.fillRect(lx - 3, 96, 6, 232);
+        g.fillRect(lx - 3, 96, 44, 6);
+        var grd = g.createRadialGradient(lx + 42, 108, 2, lx + 42, 108, 66);
+        grd.addColorStop(0, "rgba(255,214,140,.85)");
+        grd.addColorStop(0.3, "rgba(255,190,100,.22)");
+        grd.addColorStop(1, "rgba(255,190,100,0)");
+        g.fillStyle = grd; g.fillRect(lx - 28, 38, 140, 140);
+        g.fillStyle = "#ffd489"; g.fillRect(lx + 36, 100, 13, 9);
+        var pool = g.createRadialGradient(lx + 42, 452, 8, lx + 42, 452, 170);
+        pool.addColorStop(0, "rgba(242,166,90,.16)");
+        pool.addColorStop(1, "rgba(242,166,90,0)");
+        g.fillStyle = pool; g.fillRect(lx - 130, 330, 344, 210);
+      });
+      return c;
+    })();
+
+return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
+})();
+</script>
+
+<script>
+/* ================= 找真帕瓦 · 单开升级版 ================= */
+(function () {
+  "use strict";
+  var SKEY = "zhao-zhen-pa-wa-v1";
+  var TAUNTS = ["哈哈！连本大人都找不到，你还想抓恶魔？", "错啦错啦！你的眼睛是装饰品吗？", "本大人在这边！你往哪儿看呢！", "就这？就这？公安的钱真好赚。", "你的眼神，比电次的成绩单还惨。", "哈哈哈哈！再猜错本大人要收费了！", "杯子都比你聪明，它至少知道本大人在哪。", "哎呀，又空了。你的运气和电次的钱包一样薄。", "本大人可是血之恶魔！岂是你能看穿的！", "盯紧一点啊！刚才本大人还对你眨眼了呢。", "错！那个杯子只有本大人的袜子！", "你猜杯子的样子，像极了你猜人心的样子。", "再错下去，本大人要给你颁个奖了。", "哈哈！本大人移动的时候你是不是睡着了？", "你的眼睛刚才是不是去放假了？", "就这水平，还想和本大人共度一天？", "错啦！本大人的头发都没露出来，你慌什么。", "本大人宣布：你的眼力，不如喵子。", "又猜错！今晚的布丁归本大人了！", "服不服？本大人就是这么难抓！"];
+  var GAGS = ["一只臭袜子", "电次的假牙", "一只青蛙", "半块布丁", "喵子的毛球"];
+  var DENJI_TAUNTS = ["哈哈！你居然把我当成帕瓦了？", "抓到我也没有奖哦——帕瓦在那边啦！", "呜哇！别掀我！……啊，是你啊。", "我只是躲在这儿吃布丁，关我什么事！", "眼神不错，就是方向反了，哈哈！"];
+  var PROUD = ["切，被你抓到了。", "哼，运气好而已！", "眼睛还挺尖……就一点点。", "本大人是故意让你找到的！", "别得意，下一关本大人认真了！"];
+  var TITLES = [
+    { r: 0, name: "找帕瓦学徒" }, { r: 4, name: "盯杯好手" }, { r: 7, name: "眼明心亮" },
+    { r: 10, name: "识破专家" }, { r: 14, name: "杯影猎人" }, { r: 18, name: "帕瓦克星" }
+  ];
+  function titleFor(bestRound) {
+    var t = TITLES[0];
+    TITLES.forEach(function (x) { if (bestRound >= x.r) t = x; });
+    return t;
+  }
+  function nextTitle(bestRound) {
+    for (var i = 0; i < TITLES.length; i++) if (bestRound < TITLES[i].r) return TITLES[i];
+    return null;
+  }
+
+  /* ---------- 存档 ---------- */
+  var save = { bestRound: 0, bestScore: 0, bestClassic: 0, taunts: {}, classicDay: "", reward10: false, reward20: false, plays: 0 };
+  try {
+    var raw = localStorage.getItem(SKEY);
+    if (raw) { var d = JSON.parse(raw); if (d && typeof d === "object") { for (var k in save) if (d[k] !== undefined) save[k] = d[k]; } }
+  } catch (e) {}
+  function persist() { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch (e) {} }
+  function tauntCount() { return Object.keys(save.taunts).length; }
+  function todayStr() { var n = new Date(); return n.getFullYear() + "-" + (n.getMonth() + 1) + "-" + n.getDate(); }
+
+  /* ---------- DOM ---------- */
+  function $(id) { return document.getElementById(id); }
+  var views = { menu: $("view-menu"), game: $("view-game"), codex: $("view-codex"), help: $("view-help") };
+  var cv = $("stage"), ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  var bubble = $("bubble"), voiceEl = $("voice"), msgEl = $("msg"), hudEl = $("hud"), hintEl = $("hintline"), resultEl = $("result");
+  function showView(name) {
+    for (var k in views) views[k].classList.toggle("hidden", k !== name);
+    window.scrollTo(0, 0);
+  }
+  var bubbleTimer = 0;
+  function say(text, ms) {
+    bubble.textContent = text;
+    bubble.style.display = "block";
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { bubble.style.display = "none"; }, ms || 2600);
+  }
+  function hideBubble() { bubble.style.display = "none"; clearTimeout(bubbleTimer); }
+
+  /* ---------- 动画帧 ---------- */
+  function frameOf(ns, anim, t) {
+    var A = ns.ANIMS[anim]; if (!A) return null;
+    var total = 0, i, f = null, acc = 0;
+    for (i = 0; i < A.frames.length; i++) total += A.frames[i].dur;
+    var tt = A.loop ? (t % total) : Math.min(t, total - 1);
+    for (i = 0; i < A.frames.length; i++) { acc += A.frames[i].dur; if (tt < acc) { f = A.frames[i]; break; } }
+    if (!f) f = A.frames[A.frames.length - 1];
+    if (!f._cv) { var r = ns.compose(f.layers); f._cv = (r && r.img) ? r.img : r; }
+    return f._cv;
+  }
+  /* 帕瓦「瞟眼」帧：用原码 pose/compose 现合成，部件像素与原帧同源 */
+  var glanceL = PAWA.compose(PAWA.pose({ head: "N", headDx: -2, armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }));
+  var glanceR = PAWA.compose(PAWA.pose({ head: "N", headDx: 2, armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }));
+
+  /* ---------- 舞台状态 ---------- */
+  var W = 960, H = 540, BASE_Y = 452;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var S = {
+    mode: null, round: 1, lives: 3, score: 0, streak: 0, focus: false,
+    phase: "idle", cups: [], over: false,
+    pawaAnim: "idle", pawaT: 0, pawaX: 816, pawaFlip: false,
+    pochAnim: "idle", pochT: 0,
+    glanceDir: 0, glanceUntil: 0,
+    shadowCup: null, shadowUntil: 0,
+    cheatResolve: null, cheatUntil: 0,
+    zoomS: 1, zoomX: 480, zoomY: 300,
+    miniJumpT: -1, bangT: -1,
+    dark: 0.08
+  };
+  var tweens = [], particles = [], ghosts = [];
+  function now() { return performance.now(); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function easeIO(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function tween(obj, key, to, dur, ease) {
+    return new Promise(function (res) {
+      tweens.push({ obj: obj, key: key, from: obj[key], to: to, start: now(), dur: Math.max(1, dur), ease: ease || easeIO, res: res });
+    });
+  }
+  function stepTweens() {
+    var t = now();
+    for (var i = tweens.length - 1; i >= 0; i--) {
+      var tw = tweens[i], p = (t - tw.start) / tw.dur;
+      if (p >= 1) { tw.obj[tw.key] = tw.to; tweens.splice(i, 1); tw.res(); }
+      else tw.obj[tw.key] = tw.from + (tw.to - tw.from) * tw.ease(p);
+    }
+  }
+  function dust(x, y, n) {
+    for (var i = 0; i < (n || 6); i++) {
+      particles.push({ x: x + (Math.random() - 0.5) * 56, y: y - Math.random() * 4, vx: (Math.random() - 0.5) * 0.9, vy: -0.4 - Math.random() * 0.8, life: 1, r: 2 + Math.random() * 3.4 });
+    }
+  }
+  function setPawa(anim) { if (S.pawaAnim !== anim) { S.pawaAnim = anim; S.pawaT = now(); } }
+  function setPoch(anim) { if (S.pochAnim !== anim) { S.pochAnim = anim; S.pochT = now(); } }
+
+  /* ---------- 绘制 ---------- */
+  function slotX(i, n) { return 150 + (i + 0.5) * (545 / n); }
+  function drawCupShape(g, x, baseY, w, h, liftPx) {
+    var topY = baseY - h - liftPx, botY = baseY - liftPx;
+    var tw = w * 0.76;
+    var grad = g.createLinearGradient(x - w / 2, topY, x + w / 2, botY);
+    grad.addColorStop(0, "#c9503f"); grad.addColorStop(0.55, "#b8433a"); grad.addColorStop(1, "#8e2f27");
+    g.beginPath();
+    g.moveTo(x - tw / 2, topY); g.lineTo(x + tw / 2, topY); g.lineTo(x + w / 2, botY); g.lineTo(x - w / 2, botY); g.closePath();
+    g.fillStyle = grad; g.fill();
+    g.fillStyle = "rgba(255,235,200,.20)";
+    g.beginPath();
+    g.moveTo(x - tw / 2 + 8, topY + 4); g.lineTo(x - tw / 2 + 24, topY + 4); g.lineTo(x - w / 2 + 30, botY - 4); g.lineTo(x - w / 2 + 12, botY - 4); g.closePath();
+    g.fill();
+    g.fillStyle = "#7a241d";
+    roundRect(g, x - tw / 2 - 5, topY - 9, tw + 10, 13, 6); g.fill();
+    g.fillStyle = "rgba(255,220,170,.35)";
+    roundRect(g, x - tw / 2 - 5, topY - 9, tw + 10, 5, 3); g.fill();
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function drawContents(g, c, t) {
+    if (c.lift < 0.06) return;
+    var a = Math.min(1, c.lift * 1.6);
+    g.save(); g.globalAlpha = a;
+    if (c.has || c.kind === "mini") {
+      var f = frameOf(PAWA, "idle", t);
+      var j = 0;
+      if (S.miniJumpT > 0 && c.has) { var p = (t - S.miniJumpT) / 900; if (p < 1) j = -Math.abs(Math.sin(p * Math.PI * 2)) * 30; }
+      var sc = 1.78, w = 32 * sc, h = 44 * sc;
+      g.drawImage(f, c.x - w / 2, BASE_Y - h + j, w, h);
+    } else if (c.kind === "denji") {
+      var fd = frameOf(DENJI, "idle", t);
+      var sc2 = 1.78, w2 = 32 * sc2, h2 = 44 * sc2;
+      g.drawImage(fd, c.x - w2 / 2, BASE_Y - h2, w2, h2);
+    } else if (c.kind === "gag" && c.gag) {
+      g.font = "900 21px 'Noto Sans SC',sans-serif";
+      var twd = g.measureText(c.gag).width + 26;
+      g.fillStyle = "#fffdf4"; g.strokeStyle = "#7a2d20"; g.lineWidth = 2;
+      roundRect(g, c.x - twd / 2, BASE_Y - 96, twd, 34, 17); g.fill(); g.stroke();
+      g.fillStyle = "#7a2d20"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(c.gag, c.x, BASE_Y - 78);
+    } else if (c.kind === "clone") {
+      var fc = frameOf(PAWA, "idle", t + 300);
+      var sc3 = 1.78, w3 = 32 * sc3, h3 = 44 * sc3;
+      g.globalAlpha = a * 0.88;
+      g.drawImage(fc, c.x - w3 / 2, BASE_Y - h3, w3, h3);
+    }
+    g.restore();
+  }
+  function drawHandShadow(g, x, t) {
+    g.save();
+    var bob = Math.sin(t / 300) * 3;
+    g.translate(x, 300 + bob);
+    g.fillStyle = "rgba(16,10,26,.5)";
+    g.beginPath(); g.ellipse(0, 26, 66, 44, 0, 0, Math.PI * 2); g.fill();
+    for (var i = -2; i <= 2; i++) {
+      g.beginPath(); g.ellipse(i * 22, -16 - Math.abs(i) * -4, 10, 30 + (i === 0 ? 8 : 0), i * 0.12, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+    g.save();
+    g.fillStyle = "rgba(10,6,20,.35)";
+    g.beginPath(); g.ellipse(x, BASE_Y + 8, 74, 13, 0, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  var LAMPS = [182, 320, 452, 584, 716];
+  function drawScene() {
+    var t = now();
+    stepTweens();
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    /* 镜头推近 */
+    ctx.translate(W / 2, H / 2); ctx.scale(S.zoomS, S.zoomS); ctx.translate(-S.zoomX, -S.zoomY);
+    /* 视差背景：远景慢移 */
+    var par = Math.sin(t / 5200) * 5;
+    ctx.drawImage(PAWA.bg, -14 + par, -8, W + 28, H + 16);
+    /* 天色随关卡变沉 */
+    ctx.fillStyle = "rgba(9,6,22," + S.dark.toFixed(3) + ")";
+    ctx.fillRect(-40, -40, W + 80, H + 80);
+    /* 街灯：连对逐盏亮 */
+    LAMPS.forEach(function (lx, i) {
+      if (i >= S.streak || i === 0 && S.streak < 1) { /* bg 自带第一盏 */ }
+      if (i === 0) return;
+      ctx.fillStyle = "#0f0b16";
+      ctx.fillRect(lx - 3, 268, 6, 150); ctx.fillRect(lx - 3, 268, 26, 6);
+      if (i < S.streak) {
+        var gr = ctx.createRadialGradient(lx + 22, 282, 2, lx + 22, 282, 46);
+        gr.addColorStop(0, "rgba(255,205,120,.85)"); gr.addColorStop(0.35, "rgba(255,180,90,.26)"); gr.addColorStop(1, "rgba(255,180,90,0)");
+        ctx.fillStyle = gr; ctx.fillRect(lx - 28, 232, 100, 100);
+        ctx.fillStyle = "#ffd489"; ctx.fillRect(lx + 17, 274, 11, 11);
+      } else {
+        ctx.fillStyle = "#3a3348"; ctx.fillRect(lx + 17, 274, 11, 11);
+      }
+    });
+    if (S.streak >= 1) {
+      var g0 = ctx.createRadialGradient(182, 282, 2, 182, 282, 52);
+      g0.addColorStop(0, "rgba(255,215,140,.5)"); g0.addColorStop(1, "rgba(255,180,90,0)");
+      ctx.fillStyle = g0; ctx.fillRect(120, 220, 130, 130);
+    }
+    /* 桌面 */
+    ctx.fillStyle = "#6e4f2c"; ctx.fillRect(60, BASE_Y, 660, 14);
+    ctx.fillStyle = "#8a6538"; ctx.fillRect(60, BASE_Y, 660, 5);
+    ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(60, BASE_Y + 14, 660, 5);
+    /* 残影 */
+    for (var gi = ghosts.length - 1; gi >= 0; gi--) {
+      var gh = ghosts[gi]; gh.life -= 0.045;
+      if (gh.life <= 0) { ghosts.splice(gi, 1); continue; }
+      ctx.save(); ctx.globalAlpha = 0.15 * gh.life;
+      drawCupShape(ctx, gh.x, BASE_Y, 100, 108, gh.lift * 66);
+      ctx.restore();
+    }
+    /* 杯子 */
+    S.cups.forEach(function (c) {
+      ctx.fillStyle = "rgba(0,0,0,.32)";
+      ctx.beginPath(); ctx.ellipse(c.x, BASE_Y + 6, 52, 9, 0, 0, Math.PI * 2); ctx.fill();
+      drawContents(ctx, c, t);
+      drawCupShape(ctx, c.x, BASE_Y, 100, 108, c.lift * 66);
+      if (S.shadowCup === c && t < S.shadowUntil) drawHandShadow(ctx, c.x, t);
+    });
+    /* 扬尘 */
+    for (var pi = particles.length - 1; pi >= 0; pi--) {
+      var p = particles[pi];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.012; p.life -= 0.022;
+      if (p.life <= 0) { particles.splice(pi, 1); continue; }
+      ctx.fillStyle = "rgba(232,205,160," + (0.5 * p.life).toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    /* 波奇塔：场边观众 */
+    var pf = frameOf(POCH, S.pochAnim, t - S.pochT);
+    if (pf) { var ps2 = 2.25; ctx.drawImage(pf, 66 - 16 * ps2, 502 - 44 * ps2, 32 * ps2, 44 * ps2); }
+    /* 帕瓦本人 */
+    var pw = 32 * 4.3, ph = 44 * 4.3;
+    if (t < S.glanceUntil && S.glanceDir !== 0) {
+      ctx.drawImage(S.glanceDir < 0 ? glanceL : glanceR, S.pawaX - pw / 2, 490 - ph, pw, ph);
+    } else {
+      var af = frameOf(PAWA, S.pawaAnim, t - S.pawaT);
+      if (af) {
+        ctx.save();
+        if (S.pawaFlip) { ctx.translate(S.pawaX, 0); ctx.scale(-1, 1); ctx.translate(-S.pawaX, 0); }
+        ctx.drawImage(af, S.pawaX - pw / 2, 490 - ph, pw, ph);
+        ctx.restore();
+      }
+    }
+    /* 偷换抓包提示 */
+    if (S.phase === "cheat") {
+      var pulse = 1 + Math.sin(t / 90) * 0.12;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,84,60,.85)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(S.pawaX, 490 - ph / 2, pw * 0.42 * pulse, ph * 0.54 * pulse, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#e03428";
+      ctx.beginPath(); ctx.arc(S.pawaX, 490 - ph - 26, 17 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "900 26px 'Noto Sans SC',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("！", S.pawaX, 490 - ph - 25);
+      ctx.restore();
+    }
+    ctx.restore();
+    requestAnimationFrame(drawScene);
+  }
+  requestAnimationFrame(drawScene);
+
+  /* ---------- HUD / 视图 ---------- */
+  function updateHUD() {
+    var modeName = S.mode === "classic" ? "经典" : "锦标赛";
+    var html = "<span class=\"chip\">" + modeName + " · 第 " + S.round + " 关</span>" +
+      "<span class=\"chip\">连对 ×" + S.streak + "</span>" +
+      "<span class=\"chip\">机会 " + "❤".repeat(Math.max(0, S.lives)) + "</span>" +
+      "<span class=\"chip\">分数 " + S.score + "</span>";
+    if (S.focusArmed) html += "<span class=\"chip hot\">专注时间：本轮慢速</span>";
+    if (S.mode === "classic" && S.dailyDouble) html += "<span class=\"chip hot\">今日首局：得分翻倍</span>";
+    hudEl.innerHTML = html;
+    hintEl.textContent = S.mode === "classic"
+      ? "经典模式：原版规则。每天第一局经典的得分会在结算时翻倍。"
+      : "锦标赛：关卡无尽往上爬。连对 3 次得专注时间；4 关起有假手影，7 关起双杯同掀，9 关起她会偷换——冒「！」时点她抓现行。";
+  }
+  function renderMenu() {
+    var t = titleFor(save.bestRound), nt = nextTitle(save.bestRound);
+    $("menuRecords").innerHTML =
+      "<span class=\"rec\">称号 <em>" + t.name + "</em></span>" +
+      "<span class=\"rec\">锦标赛最高 <em>" + save.bestRound + " 关</em></span>" +
+      "<span class=\"rec\">锦标赛最佳 <em>" + save.bestScore + " 分</em></span>" +
+      "<span class=\"rec\">经典最佳 <em>" + save.bestClassic + " 分</em></span>" +
+      "<span class=\"rec\">帕瓦语录 <em>" + tauntCount() + " / 20</em></span>" +
+      (nt ? "<span class=\"rec\">下一称号 " + nt.name + "：再闯到 " + nt.r + " 关</span>" : "<span class=\"rec\">称号已满级</span>");
+  }
+
+  /* ---------- 回合流程 ---------- */
+  var runToken = 0;
+  function cupCount() { return S.round <= 7 ? 3 : S.round <= 11 ? 4 : 5; }
+  function trueCup() { for (var i = 0; i < S.cups.length; i++) if (S.cups[i].has) return S.cups[i]; return null; }
+  function wrongCups() { return S.cups.filter(function (c) { return !c.has; }); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function startRun(mode) {
+    runToken++;
+    S.mode = mode; S.round = 1; S.lives = 3; S.score = 0; S.streak = 0;
+    S.focus = false; S.focusArmed = false; S.over = false;
+    S.dailyDouble = mode === "classic" && save.classicDay !== todayStr();
+    save.plays++; persist();
+    resultEl.style.display = "none";
+    showView("game");
+    nextRound(runToken);
+  }
+  async function nextRound(tok) {
+    if (tok !== runToken) return;
+    S.phase = "setup";
+    S.dark = Math.min(0.42, 0.06 + (S.round - 1) * 0.028);
+    S.zoomS = 1; S.miniJumpT = -1; S.shadowCup = null; S.glanceDir = 0;
+    S.pawaX = 816; S.pawaFlip = false; setPawa("idle"); setPoch("idle");
+    S.focusArmed = S.focus; S.focus = false;
+    updateHUD();
+    var n = cupCount();
+    var ti = Math.floor(Math.random() * n);
+    S.cups = [];
+    for (var i = 0; i < n; i++) S.cups.push({ x: slotX(i, n), lift: 0, has: i === ti, kind: "", gag: "" });
+    var tc = trueCup();
+    msgEl.innerHTML = "第 " + S.round + " 关——看好了，帕瓦钻进去了。";
+    say("哼哼，找得到本大人吗？", 1800);
+    await sleep(500); if (tok !== runToken) return;
+    await tween(tc, "lift", 1, reduced ? 60 : 320);
+    await sleep(1050); if (tok !== runToken) return;
+    await tween(tc, "lift", 0, reduced ? 60 : 300);
+    await sleep(240); if (tok !== runToken) return;
+    await shufflePhase(tok);
+    if (tok !== runToken) return;
+    await shadowPhase(tok);
+    if (tok !== runToken) return;
+    await doubleLiftPhase(tok);
+    if (tok !== runToken) return;
+    var cheatResult = await cheatPhase(tok);
+    if (tok !== runToken) return;
+    if (cheatResult === "pass") { await passRound(tok, true); return; }
+    S.phase = "guess";
+    msgEl.innerHTML = "停！帕瓦在哪只杯子下面？<b>点开它。</b>";
+    updateHUD();
+  }
+  async function shufflePhase(tok) {
+    S.phase = "shuffle";
+    setPawa("walk");
+    msgEl.textContent = "盯紧她……";
+    var n = S.cups.length;
+    var swaps = Math.min(16, 4 + S.round);
+    var dur = Math.max(210, 560 - S.round * 28);
+    if (S.focusArmed) { dur = Math.round(dur * 1.35); msgEl.textContent = "专注时间——这轮她慢下来了。盯紧！"; }
+    var voiced = false, faked = false;
+    for (var k = 0; k < swaps; k++) {
+      if (tok !== runToken) return;
+      var a = Math.floor(Math.random() * n), b = Math.floor(Math.random() * n);
+      if (a === b) { k--; continue; }
+      var ca = S.cups[a], cb = S.cups[b];
+      var xa = ca.x, xb = cb.x;
+      dust(xa, BASE_Y, 4); dust(xb, BASE_Y, 4);
+      ghosts.push({ x: xa, lift: 0, life: 1 }); ghosts.push({ x: xb, lift: 0, life: 1 });
+      await Promise.all([tween(ca, "x", xb, dur), tween(cb, "x", xa, dur)]);
+      dust(ca.x, BASE_Y, 3); dust(cb.x, BASE_Y, 3);
+      if (S.round >= 5 && !faked && k === Math.floor(swaps / 2)) {
+        faked = true;
+        var fc = pick(S.cups);
+        tween(fc, "lift", 1, 150); await sleep(300); tween(fc, "lift", 0, 170);
+        await sleep(120);
+      }
+      if (S.round >= 6 && !voiced && k === swaps - 2) {
+        voiced = true;
+        var vc = pick(S.cups);
+        voiceEl.style.left = (vc.x / W * 100) + "%";
+        voiceEl.style.display = "block";
+        setTimeout(function () { voiceEl.style.display = "none"; }, 850);
+      }
+      await sleep(50);
+    }
+    setPawa("idle");
+  }
+  async function shadowPhase(tok) {
+    if (S.round < 4 || Math.random() > 0.55) return;
+    S.phase = "trick";
+    var wc = pick(wrongCups()), tc = trueCup();
+    S.shadowCup = wc; S.shadowUntil = now() + 1250;
+    S.glanceDir = tc.x < wc.x ? -1 : 1;
+    if (tc.x === wc.x) S.glanceDir = 1;
+    S.glanceUntil = now() + 1250;
+    msgEl.innerHTML = "一只手影罩住了一只杯子……但帕瓦的眼神，好像往<b>另一边</b>瞟了？";
+    await sleep(1300);
+    S.shadowCup = null; S.glanceDir = 0;
+  }
+  async function doubleLiftPhase(tok) {
+    if (S.round < 7 || Math.random() > 0.5) return;
+    S.phase = "trick";
+    var tc = trueCup(), wc = pick(wrongCups());
+    wc.kind = "clone";
+    msgEl.innerHTML = "两只杯子同时掀起来了——两个帕瓦？！看清楚：<b>慢半拍的那个是分身。</b>";
+    tween(tc, "lift", 1, 200);
+    await sleep(170);
+    tween(wc, "lift", 0.62, 260);
+    await sleep(720);
+    tween(tc, "lift", 0, 200); tween(wc, "lift", 0, 200);
+    await sleep(280);
+    wc.kind = "";
+  }
+  function cheatPhase(tok) {
+    if (S.round < 9 || Math.random() > 0.38) return Promise.resolve("none");
+    return (async function () {
+      S.phase = "cheat";
+      msgEl.innerHTML = "帕瓦眼神飘忽，好像要搞小动作——她头顶冒「！」的时候<b>点她本人</b>抓现行！";
+      setPawa("run"); S.pawaFlip = true;
+      tween(S, "pawaX", 668, 480);
+      var outcome = await new Promise(function (res) {
+        var to = setTimeout(function () { S.cheatResolve = null; res("miss"); }, reduced ? 1600 : 1150);
+        S.cheatResolve = function () { clearTimeout(to); S.cheatResolve = null; res("caught"); };
+      });
+      if (tok !== runToken) return "none";
+      if (outcome === "caught") {
+        S.score += 150;
+        say("呜哇！你、你怎么在看本大人！", 2000);
+        msgEl.innerHTML = "<b>抓现行！</b>帕瓦想偷换杯子被你逮个正着——本关直接过关，+150 分。";
+        setPawa("run"); S.pawaFlip = false;
+        await tween(S, "pawaX", 816, 380);
+        setPawa("idle");
+        await sleep(700);
+        return "pass";
+      }
+      /* 没抓到：她真的把真杯和邻杯换掉 */
+      S.phase = "trick";
+      say("嘿嘿嘿……", 1200);
+      var tc = trueCup();
+      var others = S.cups.filter(function (c) { return c !== tc; });
+      var nb = pick(others);
+      var xa = tc.x, xb = nb.x;
+      ghosts.push({ x: xa, lift: 0, life: 1 }); ghosts.push({ x: xb, lift: 0, life: 1 });
+      await Promise.all([tween(tc, "x", xb, 240), tween(nb, "x", xa, 240)]);
+      msgEl.innerHTML = "……刚才是不是有什么动静？算了，凭你的眼力认吧。";
+      setPawa("idle"); S.pawaFlip = false;
+      tween(S, "pawaX", 816, 420);
+      await sleep(300);
+      return "swapped";
+    })();
+  }
+  async function zoomTo(x, y, s, dur) {
+    if (reduced) { S.zoomS = 1; return; }
+    await Promise.all([tween(S, "zoomS", s, dur), tween(S, "zoomX", x, dur), tween(S, "zoomY", y, dur)]);
+  }
+  async function zoomReset() {
+    await Promise.all([tween(S, "zoomS", 1, 380), tween(S, "zoomX", 480, 380), tween(S, "zoomY", 300, 380)]);
+  }
+  async function passRound(tok, byCheat) {
+    S.streak++;
+    if (S.streak > 0 && S.streak % 3 === 0) S.focus = true;
+    updateHUD();
+    await sleep(500);
+    if (tok !== runToken) return;
+    S.round++;
+    nextRound(tok);
+  }
+  function drawTaunt() {
+    var unseen = [];
+    TAUNTS.forEach(function (t, ix) { if (!save.taunts[ix]) unseen.push(ix); });
+    var ix = unseen.length ? pick(unseen) : Math.floor(Math.random() * TAUNTS.length);
+    return ix;
+  }
+  async function guess(cup) {
+    if (S.phase !== "guess" || S.over) return;
+    var tok = runToken;
+    S.phase = "reveal";
+    var tc = trueCup();
+    await zoomTo(cup.x, 372, 1.5, reduced ? 10 : 460);
+    if (tok !== runToken) return;
+    if (cup.has) {
+      await tween(cup, "lift", 1, reduced ? 80 : 560);
+      S.miniJumpT = now();
+      var gain = 100 + S.round * 10 + (S.streak >= 1 ? S.streak * 10 : 0);
+      S.score += gain;
+      S.streak++;
+      var focusMsg = "";
+      if (S.streak % 3 === 0) { S.focus = true; focusMsg = "连对三次——下一轮专注时间，她会慢下来。"; }
+      setPawa("run"); setPoch("jump");
+      say(pick(PROUD), 2100);
+      msgEl.innerHTML = "<b>找到了！</b>真帕瓦跳了出来，+" + gain + " 分。帕瓦本人气得直跺脚。" + focusMsg;
+      updateHUD();
+      await sleep(1500);
+      setPawa("idle"); setPoch("idle");
+      await zoomReset();
+      if (tok !== runToken) return;
+      S.round++;
+      nextRound(tok);
+    } else {
+      var isDenji = Math.random() < 0.22;
+      if (isDenji) cup.kind = "denji";
+      else { cup.kind = "gag"; cup.gag = pick(GAGS); }
+      await tween(cup, "lift", 1, reduced ? 80 : 560);
+      tween(tc, "lift", 1, 380);
+      S.lives--; S.streak = 0;
+      setPawa("laugh"); setPoch("sleep");
+      var line;
+      if (isDenji) {
+        line = pick(DENJI_TAUNTS);
+        msgEl.innerHTML = "猜错了——这只杯子下面蹲着的是<b>电次</b>！电次：「" + line + "」帕瓦在另一只杯子里笑得直不起腰。";
+        say("哇哈哈哈！那是电次啦！", 2100);
+      } else {
+        line = null;
+        msgEl.innerHTML = "猜错了——这只杯子里是" + cup.gag + "。";
+        say("哇哈哈哈！", 1500);
+      }
+      var tix = drawTaunt();
+      var isNew = !save.taunts[tix];
+      save.taunts[tix] = { g: isDenji ? "电次" : cup.gag, r: S.round, m: S.mode };
+      persist();
+      var cnt = tauntCount();
+      var rewardMsg = "";
+      if (isNew && cnt === 10 && !save.reward10) {
+        save.reward10 = true; persist();
+        rewardMsg = "<br><b>语录集齐 10 句！</b>《帕瓦语录》解锁——她本人表示：「哼，算你有品位。」";
+      }
+      if (isNew && cnt === 20 && !save.reward20) {
+        save.reward20 = true; persist();
+        rewardMsg = "<br><b>20 句嘲笑全集齐！</b>帕瓦破防了：「你、你把本大人的名言全背下来了？！」称号进度大涨——图鉴页有完整演出记录。";
+      }
+      msgEl.innerHTML += "<br>帕瓦从真杯里探出头：「" + TAUNTS[tix] + "」<b>（语录 " + cnt + " / 20" + (isNew ? " · 新收录" : "") + "）</b>" + rewardMsg;
+      updateHUD();
+      await sleep(2300);
+      setPawa("idle"); setPoch("idle");
+      await zoomReset();
+      if (tok !== runToken) return;
+      if (S.lives <= 0) endRun();
+      else { S.round = S.round; nextRound(tok); }
+    }
+  }
+  function endRun() {
+    S.over = true; S.phase = "over";
+    var cleared = S.round - 1;
+    var finalScore = S.score, doubleNote = "";
+    if (S.mode === "classic") {
+      if (S.dailyDouble) {
+        finalScore = S.score * 2;
+        doubleNote = "今日首局翻倍：" + S.score + " → " + finalScore + " 分。";
+        save.classicDay = todayStr();
+      }
+      if (finalScore > save.bestClassic) save.bestClassic = finalScore;
+    } else {
+      if (cleared > save.bestRound) save.bestRound = cleared;
+      if (S.score > save.bestScore) save.bestScore = S.score;
+    }
+    persist();
+    var t = titleFor(save.bestRound), nt = nextTitle(save.bestRound);
+    setPawa("idle");
+    say("哼，知道本大人的厉害了吧。……明天再来挑战本大人啊。", 3200);
+    msgEl.innerHTML = "";
+    resultEl.style.display = "block";
+    resultEl.innerHTML =
+      "<h2>" + (S.mode === "classic" ? "经典模式 · 结算" : "锦标赛 · 本次成绩") + "</h2>" +
+      "<p>闯过 <span class=\"big\">" + cleared + "</span> 关 · 总分 <span class=\"big\">" + finalScore + "</span></p>" +
+      (doubleNote ? "<p>" + doubleNote + "</p>" : "") +
+      "<p>当前称号：<b>" + t.name + "</b>（按锦标赛最高关计）" + (nt ? " · 距「" + nt.name + "」还差闯到 " + nt.r + " 关" : " · 已是最高称号") + "</p>" +
+      "<p>帕瓦语录收集：" + tauntCount() + " / 20</p>" +
+      "<div class=\"subrow\">" +
+      "<button class=\"btn\" id=\"btnAgain\" type=\"button\">再来一局</button>" +
+      "<button class=\"btn ghost\" id=\"btnResultCodex\" type=\"button\">看语录图鉴</button>" +
+      "<button class=\"btn ghost\" id=\"btnResultMenu\" type=\"button\">回主菜单</button></div>";
+    $("btnAgain").addEventListener("click", function () { startRun(S.mode); });
+    $("btnResultCodex").addEventListener("click", function () { renderCodex(); showView("codex"); });
+    $("btnResultMenu").addEventListener("click", function () { runToken++; renderMenu(); showView("menu"); });
+    resultEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+  }
+
+  /* ---------- 舞台点击 ---------- */
+  cv.addEventListener("click", function (ev) {
+    var rect = cv.getBoundingClientRect();
+    var lx = (ev.clientX - rect.left) / rect.width * W;
+    var ly = (ev.clientY - rect.top) / rect.height * H;
+    /* 还原镜头推近的坐标 */
+    var gx = S.zoomX + (lx - W / 2) / S.zoomS;
+    var gy = S.zoomY + (ly - H / 2) / S.zoomS;
+    if (S.phase === "cheat" && S.cheatResolve) {
+      var pw = 32 * 4.3, ph = 44 * 4.3;
+      if (Math.abs(gx - S.pawaX) < pw * 0.62 && gy > 490 - ph - 50 && gy < 505) { S.cheatResolve(); return; }
+    }
+    if (S.phase !== "guess") return;
+    for (var i = 0; i < S.cups.length; i++) {
+      var c = S.cups[i];
+      if (Math.abs(gx - c.x) < 62 && gy > BASE_Y - 150 && gy < BASE_Y + 26) { guess(c); return; }
+    }
+  });
+
+  /* ---------- 语录图鉴 ---------- */
+  function renderCodex() {
+    var cnt = tauntCount();
+    $("codexCount").textContent = cnt + " / 20 句";
+    $("codexBar").style.width = (cnt / 20 * 100) + "%";
+    var rw = "";
+    rw += "<div class=\"reward-note\">集齐 10 句：" + (save.reward10 ? "已达成——《帕瓦语录》解锁，她说「哼，算你有品位。」" : "还差 " + Math.max(0, 10 - cnt) + " 句") + "<br>集齐 20 句：" + (save.reward20 ? "已达成——全套嘲笑收齐，帕瓦当场破防。" : "还差 " + Math.max(0, 20 - cnt) + " 句") + "<br>称号进度：当前「" + titleFor(save.bestRound).name + "」，语录收集也会写进图鉴的场景回放里。</div>";
+    $("codexRewards").innerHTML = rw;
+    var dex = $("dex");
+    dex.innerHTML = "";
+    TAUNTS.forEach(function (t, ix) {
+      var rec = save.taunts[ix];
+      var div = document.createElement("div");
+      div.className = "dex-item" + (rec ? "" : " locked");
+      if (rec) {
+        div.innerHTML = "<div class=\"no\">第 " + (ix + 1) + " 句 · 已收录</div><p class=\"txt\">「" + t + "」</p>" +
+          "<div class=\"meta\">当时场景：第 " + rec.r + " 关 · " + (rec.m === "classic" ? "经典模式" : "锦标赛") + " · 你掀开的杯子里是「" + rec.g + "」</div>";
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "replay"; b.textContent = "回放当时场景";
+        b.addEventListener("click", function () { openReplay(ix, rec); });
+        div.appendChild(b);
+      } else {
+        div.innerHTML = "<div class=\"no\">第 " + (ix + 1) + " 句 · 未收录</div><p class=\"txt\">？？？？？？</p><div class=\"meta\">猜错时她才会说——而且优先说你没听过的。</div>";
+      }
+      dex.appendChild(div);
+    });
+  }
+
+  /* ---------- 场景回放 ---------- */
+  var replayRAF = 0, replayOpen = false;
+  function openReplay(ix, rec) {
+    var ov = $("replayOverlay");
+    ov.style.display = "flex";
+    $("replayCap").innerHTML = "第 " + rec.r + " 关 · " + (rec.m === "classic" ? "经典模式" : "锦标赛") + "——你掀开了装着「" + rec.g + "」的杯子，真帕瓦在旁边笑你：「" + TAUNTS[ix] + "」";
+    replayOpen = true;
+    var rc = $("replayCanvas"), g = rc.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    var start = now();
+    cancelAnimationFrame(replayRAF);
+    (function loop() {
+      if (!replayOpen) return;
+      var t = now() - start;
+      var cyc = (t % 3600) / 3600;
+      g.clearRect(0, 0, W, H);
+      g.drawImage(PAWA.bg, 0, 0, W, H);
+      g.fillStyle = "rgba(9,6,22,.18)"; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#6e4f2c"; g.fillRect(60, BASE_Y, 660, 14);
+      g.fillStyle = "#8a6538"; g.fillRect(60, BASE_Y, 660, 5);
+      var liftWrong = cyc < 0.45 ? Math.min(1, cyc / 0.12) : 1;
+      var liftTrue = cyc < 0.45 ? 0 : Math.min(1, (cyc - 0.45) / 0.12);
+      var cups = [{ x: slotX(0, 3), lift: liftWrong, kind: rec.g === "电次" ? "denji" : "gag", gag: rec.g, has: false },
+                  { x: slotX(1, 3), lift: 0, kind: "", has: false },
+                  { x: slotX(2, 3), lift: liftTrue, kind: "", has: true }];
+      cups.forEach(function (c) {
+        g.fillStyle = "rgba(0,0,0,.32)";
+        g.beginPath(); g.ellipse(c.x, BASE_Y + 6, 52, 9, 0, 0, Math.PI * 2); g.fill();
+        drawContents(g, c, t);
+        drawCupShape(g, c.x, BASE_Y, 100, 108, c.lift * 66);
+      });
+      var pf = frameOf(POCH, "sleep", t);
+      if (pf) g.drawImage(pf, 66 - 36, 502 - 99, 72, 99);
+      var af = frameOf(PAWA, "laugh", t);
+      if (af) g.drawImage(af, 816 - 69, 490 - 189, 138, 189);
+      replayRAF = requestAnimationFrame(loop);
+    })();
+  }
+  function closeReplay() {
+    replayOpen = false;
+    cancelAnimationFrame(replayRAF);
+    $("replayOverlay").style.display = "none";
+  }
+
+  /* ---------- 导航 ---------- */
+  $("btnTournament").addEventListener("click", function () { startRun("tour"); });
+  $("btnClassic").addEventListener("click", function () { startRun("classic"); });
+  $("btnCodex").addEventListener("click", function () { renderCodex(); showView("codex"); });
+  $("btnHelp").addEventListener("click", function () { showView("help"); });
+  $("btnHelp2").addEventListener("click", function () { showView("help"); });
+  $("btnCodexBack").addEventListener("click", function () { renderMenu(); showView("menu"); });
+  $("btnHelpBack").addEventListener("click", function () {
+    if (S.mode && !S.over && S.phase !== "idle") showView("game");
+    else { renderMenu(); showView("menu"); }
+  });
+  $("btnQuit").addEventListener("click", function () {
+    /* 锦标赛中途退出也结算落盘，别让爬塔成绩白打 */
+    if (S.mode === "tour" && !S.over && (S.round > 1 || S.score > 0)) {
+      var clearedQ = Math.max(0, S.round - 1);
+      if (S.phase === "guess" || S.phase === "reveal") clearedQ = Math.max(0, S.round - 1);
+      if (clearedQ > save.bestRound) save.bestRound = clearedQ;
+      if (S.score > save.bestScore) save.bestScore = S.score;
+      persist();
+    }
+    runToken++;
+    S.phase = "idle"; S.cups = []; S.mode = null; hideBubble();
+    renderMenu(); showView("menu");
+  });
+  $("btnReplayClose").addEventListener("click", closeReplay);
+  $("replayOverlay").addEventListener("click", function (ev) { if (ev.target === this) closeReplay(); });
+
+  renderMenu();
+  window.__zzpw = { state: S, save: save, start: startRun };
+})();
+</script>
+</body>
+</html>
