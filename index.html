@@ -9426,6 +9426,7 @@
       var mailBox = document.getElementById("mailBox");
       var mailInfo = document.getElementById("mailInfo");
       function updateMailInfo() {
+        if (!mailInfo) return;
         var u = 0;
         for (var i = 0; i < mailDelivered && i < LETTERS.length; i++) if (!mailRead[mailKeyOf(LETTERS[i], i)]) u++;
         mailInfo.textContent = u ? ("有 " + u + " 封未读信件，点开信封看看是谁写来的。") : "信都读完啦。睡一觉，说不定邮递员又会捎来新信。";

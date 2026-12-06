@@ -6457,7 +6457,7 @@ var G = {
   timeScale: 1, slowT: 0, shake: 0, flash: 0, pulse: 0,
   heartT: 0, sizzleT: 0, rescueUsed: false, victim: null, duel: false,
   dirSign: 1, revCount: 0, grudge: {}, ledger: 0, namedTarget: null,
-  smackCd: 3, reactDone: false, watchT: 2, heckleT: 5, menuBubbleT: 1.2, specCount: 0,
+  smackCd: 3, reactDone: false, watchT: 2, heckleT: 5, menuBubbleT: 1.2, specCount: 0, bannerRound: 0,
   debug: { nextBread: false, swallowNext: false }
 };
 var bomb = { state: "none", holder: null, x: 0, y: 0, fx: 0, fy: 0, tx: 0, ty: 0, t: 0, dur: 0, target: null, explodeOnLand: false, spin: 0,
@@ -6580,7 +6580,7 @@ var HECKLE_LINES = ["炸他！炸他！", "我当年飞得更高。", "下一个
 var MENU_LINES = ["今天谁先飞？", "炸弹呢？快点火！", "本大爷已经等不及了！", "……想睡。", "汪！", "都坐好。", "引线借我玩玩。"];
 function specSeat(i) {
   var side = i % 2 === 0 ? 0 : 1, row = Math.floor(i / 2);
-  return { x: side === 0 ? 46 : W - 46, y: 200 + row * 112 };
+  return { x: side === 0 ? 46 : W - 46, y: 192 + row * 104 };
 }
 function ambientLine() {
   if (bomb.state !== "held" || !bomb.holder) return;
@@ -6900,7 +6900,10 @@ function newBomb(first) {
   var holder = npcs[(Math.random() * npcs.length) | 0];
   G.phase = "play"; G.phaseT = 0;
   giveBomb(holder, true);
-  if (!first) showBanner("第 " + G.round + " 轮", "small", 750);
+  // 只有轮次真的推进了才弹轮次横幅：救场 / 吞弹 / 面包局轮次不变，
+  // 否则会把「波奇塔救场！」「波奇塔把炸弹吞了！」等提示瞬间顶掉
+  if (!first && G.round !== G.bannerRound) showBanner("第 " + G.round + " 轮", "small", 750);
+  G.bannerRound = G.round;
   refreshHUD(); refreshFuse(); playerTurnUI();
 }
 function explode(victim) {
@@ -6930,9 +6933,12 @@ function finishBlast() {
   layoutTargets(false);
   var al = aliveList();
   if (al.length === 1 && player().alive) { gameOver(true); return; }
-  if (al.length === 2) { G.duel = true; showBanner("决 战 ！", "red", 1200); SFX.fanfare(); }
+  var duelNow = al.length === 2 && !G.duel;
+  if (duelNow) G.duel = true;
   refreshHUD();
   newBomb(false);
+  // 决战横幅放在 newBomb 之后弹，否则会被轮次横幅瞬间顶掉、根本看不见
+  if (duelNow) { showBanner("决 战 ！", "red", 1200); SFX.fanfare(); }
 }
 function startRescue() {
   var hp0 = handPos(player()); bomb.x = hp0.x; bomb.y = hp0.y;
@@ -7018,7 +7024,7 @@ function startGame() {
   });
   particles = []; bubbles = [];
   G.score = 0; G.fireSession = 0; G.rescueUsed = false; G.duel = false; G.timeScale = 1; G.slowT = 0;
-  G.dirSign = 1; G.revCount = 0; G.grudge = {}; G.ledger = 0; G.namedTarget = null; G.specCount = 0; G.smackCd = 3;
+  G.dirSign = 1; G.revCount = 0; G.grudge = {}; G.ledger = 0; G.namedTarget = null; G.specCount = 0; G.smackCd = 3; G.bannerRound = 0;
   bottle.state = "none"; bomb.trail = [];
   layoutTargets(true);
   $("menuOv").classList.remove("open"); $("overOv").classList.remove("open");
@@ -7032,6 +7038,8 @@ function update(ts) {
   requestAnimationFrame(update);
   var rdt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
   lastTs = ts;
+  // 图鉴打开时冻结对局（只渲染不推进）：否则局内看图鉴的几秒里引线照烧，人会被炸死
+  if (dexOpenFlag) { render(); return; }
   if (G.slowT > 0) { G.slowT -= rdt; if (G.slowT <= 0) G.timeScale = 1; }
   var dt = rdt * G.timeScale;
   G.phaseT += dt;
@@ -7402,6 +7410,7 @@ function frameOf(c) {
     else if (c.def.id === "angel") key = "yawn";
     else if (c.def.id === "kishibe" && c.drinking) key = "drink";
   }
+  if (!c.def.frames[key] || !c.def.spr.ANIMS[key]) key = "idle";
   var A = c.def.spr.ANIMS[key], frames = c.def.frames[key];
   var t = (c.temp ? c.temp.t * 1000 : c.animT) % A.frames.reduce(function (s, f) { return s + f.dur; }, 0);
   var acc = 0, idx = 0;
@@ -7677,8 +7686,9 @@ function buildDex() {
   });
   $("dexCnt").textContent = cnt + " / 12";
 }
-function openDex() { buildDex(); $("dexOv").classList.add("open"); }
-function closeDex() { $("dexOv").classList.remove("open"); }
+var dexOpenFlag = false;
+function openDex() { buildDex(); $("dexOv").classList.add("open"); dexOpenFlag = true; }
+function closeDex() { $("dexOv").classList.remove("open"); dexOpenFlag = false; }
 
 /* ---------------- 事件 ---------------- */
 btnL.addEventListener("click", function () { playerPass(-1); });

@@ -7695,6 +7695,14 @@ function shuffle(arr) {
   for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
   return a;
 }
+/* 题目克隆：加单会往 task.items 里追加物品，必须落在克隆上——直接改 LEVELS 原题的话，
+   同一页里每重玩一次这道题，要配的东西就多一样（原句还没念，玩家根本无从知道） */
+function cloneTask(t) {
+  var c = {};
+  for (var k in t) c[k] = t[k];
+  if (t.items) { c.items = {}; for (var k2 in t.items) c.items[k2] = t.items[k2]; }
+  return c;
+}
 function buildAttempt(lvl) {
   var pool = shuffle(lvl.tasks);
   var picked = [];
@@ -7705,7 +7713,7 @@ function buildAttempt(lvl) {
   var wantN = lvl.full ? lvl.tasks.length : 8;
   while (picked.length < wantN && pool.length) picked.push(pool.pop());
   picked = shuffle(picked);
-  var queue = picked.map(function (t) { return { task: t, review: false }; });
+  var queue = picked.map(function (t) { return { task: cloneTask(t), review: false }; });
   /* 复习题注入：待复习的旧句子换进本关（最多 2 题，不来自本关；毕业关全题必出不注入） */
   var pend = lvl.full ? [] : shuffle(pendingReview().filter(function (k) { return save.vocab[k].char !== lvl.id; }));
   var n = 0;
@@ -7716,7 +7724,7 @@ function buildAttempt(lvl) {
     var found = null;
     src.tasks.forEach(function (t) { if (taskKey(v.char, t) === pend[i]) found = t; });
     if (!found) continue;
-    queue.splice(Math.max(1, queue.length - n), 0, { task: found, review: true, reviewChar: v.char, reviewKey: pend[i] });
+    queue.splice(Math.max(1, queue.length - n), 0, { task: cloneTask(found), review: true, reviewChar: v.char, reviewKey: pend[i] });
     n++;
   }
   return queue;
@@ -7791,7 +7799,7 @@ function nextTask() {
   if (G.qi >= G.queue.length) {
     if (G.rush) {
       if (Date.now() >= G.rushEnds) { endRush(); return; }
-      G.queue = shuffle(G.lvl.tasks).map(function (t) { return { task: t, review: false }; });
+      G.queue = shuffle(G.lvl.tasks).map(function (t) { return { task: cloneTask(t), review: false }; });
       G.qi = 0;
     } else { levelComplete(); return; }
   }
@@ -7818,7 +7826,7 @@ function nextTask() {
   maybeFireEvent(task, entry);
   /* 入场朗读：进关第一题在点击手势链内同步发声；之后的题由点按钮推进，稍延迟等气泡就位 */
   if (G.firstSpeak) { G.firstSpeak = false; doSpeak(false); }
-  else setTimeout(function () { doSpeak(false); }, 500);
+  else { var gSpeak = G; setTimeout(function () { if (G === gSpeak) doSpeak(false); }, 500); }
 }
 /* ---------- 随机小事件：每关最多 1 次、第 1 题不出、约 35% ----------
    VIP：本题答对得分双倍（金色气泡预告）；停电：舞台变暗只剩轮廓光，纯氛围不加难度；
@@ -8082,12 +8090,12 @@ function renderPlayArea(task, entry) {
   area.innerHTML = "";
   document.getElementById("taskHint").innerHTML = taskHintText(task, G.lvl) +
     (entry.review ? ' <span class="taskchip">复习题</span>' : "");
-  if (task.t === "order" || task.t === "clue") renderOrder(area, task);
+  if (task.t === "order" || task.t === "clue") renderOrder(area, task, entry);
   else if (task.t === "build") renderBuild(area, task);
   else if (task.t === "place") renderPlace(area, task);
   else if (task.t === "action") renderAction(area, task);
 }
-function renderOrder(area, task) {
+function renderOrder(area, task, entry) {
   var shelf = document.createElement("div"); shelf.className = "shelf";
   ITEM_ORDER.forEach(function (id) {
     var b = document.createElement("button");
@@ -8104,9 +8112,9 @@ function renderOrder(area, task) {
   area.appendChild(tray);
   var serve = document.createElement("button");
   serve.className = "servebtn"; serve.id = "btnServe";
-  var sid = G.lvl.id === "final" ? (task.char || G.lvl.id) : G.lvl.id;
-  serve.textContent = task.t === "clue" ? "递给它 🐾" : (sid === "denji" || sid === "kobeni" || sid === "himeno" || sid === "angel" || sid === "reze" || sid === "makima" ? "递给她" : "递给他");
-  if (sid === "pochita") serve.textContent = "递给它 🐾";
+  /* 按钮称呼按出题人本人的性别走（复习题/毕业关都按说话的人算，别按关卡主人算） */
+  var spk = (entry && entry.review ? LEVEL_BY_ID[entry.reviewChar] : (task.char ? LEVEL_BY_ID[task.char] : null)) || G.lvl;
+  serve.textContent = (task.t === "clue" || spk.id === "pochita") ? "递给它 🐾" : (spk.gender === "f" ? "递给她" : "递给他");
   serve.addEventListener("click", serveTray);
   area.appendChild(serve);
   renderTray();
@@ -8551,7 +8559,7 @@ function startRush(idx) {
   var lvl = LEVELS[idx];
   stopSpeak();
   G = {
-    lvl: lvl, idx: idx, queue: shuffle(lvl.tasks).map(function (t) { return { task: t, review: false }; }), qi: 0,
+    lvl: lvl, idx: idx, queue: shuffle(lvl.tasks).map(function (t) { return { task: cloneTask(t), review: false }; }), qi: 0,
     patience: 3, streak: 0, score: 0, correct: 0, total: 0,
     cur: null, replays: 0, peeked: false, tray: {}, built: [], addonDone: false, busy: false,
     judging: false, firstSpeak: true,

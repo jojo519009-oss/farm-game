@@ -7598,7 +7598,26 @@ function nextStep() {
   playAnim(level.char, "idle");
   G.qIdx++;
   if (G.qIdx >= 5) { levelClear(); return; }
+  /* 时钟已被答错的 -3 秒惩罚扣空：在题与题的边界上结算超时，不开新题——
+     否则新题刚开局就会被主循环立刻判超时（题目闪现一帧又跳关），与计时冻结的本意相悖 */
+  if (G.timeLeft <= 0) { onTimeout(); return; }
   startQuestion();
+}
+/* 关卡超时结算：扣一条命并跳到下一关；最后一关超时＝巡回中断，不算通关
+   （不发 finishedOnce／波奇塔图鉴，那是完整通关才有的奖励） */
+function onTimeout() {
+  Q = Q || {}; Q.resolved = true;
+  G.lives--;
+  banner("时间到！", "#ff8a7a", 1200);
+  sfxBad();
+  updateHUD();
+  var lv = G.levelIdx;
+  G.state = "timedout"; /* 先落状态再挂回调，避免回调在任何时序下被本行覆盖 */
+  later(function () {
+    if (G.lives <= 0) { gameOver(false); return; }
+    if (lv + 1 < LEVELS.length) startLevel(lv + 1);
+    else { G.endByTimeout = true; gameOver(false); }
+  }, 1300);
 }
 function levelClear() {
   var level = LEVELS[G.levelIdx];
@@ -7647,7 +7666,7 @@ function updateQuestion(dt) {
   if (!frozen) {
     var speed = (486 - 108) / (level.rise * 1000) * dt;
     if (Q.t < (Q.boostUntil || 0)) speed *= Q.boostMult || 1; /* 电次：绳响后的冲刺段 */
-    Q.balloons.forEach(function (b) { if (!b.popped) { b.y -= speed; b.wob += dt / 300; } });
+    Q.balloons.forEach(function (b) { if (!b.popped && !b.withered) { b.y -= speed; b.wob += dt / 300; } }); /* 熏蔫的气球瘪着垂在原地，不跟着升空飘走 */
   }
   /* 电次：绳拉响的瞬间（轰鸣＋轻震） */
   if (level.mech === "boost" && !Q.boostFired && Q.t >= (Q.holdUntil || 0)) {
@@ -8250,19 +8269,7 @@ function loop(ts) {
     if (!Q || !Q.resolved) G.timeLeft -= dt / 1000;
     if (G.timeLeft <= 0) {
       G.timeLeft = 0;
-      if (!Q || !Q.resolved) {
-        Q = Q || {}; Q.resolved = true;
-        G.lives--;
-        banner("时间到！", "#ff8a7a", 1200);
-        sfxBad();
-        updateHUD();
-        var lv = G.levelIdx;
-        G.state = "timedout"; /* 先落状态再挂回调，避免回调在任何时序下被本行覆盖 */
-        later(function () {
-          if (G.lives <= 0) { gameOver(false); return; }
-          if (lv + 1 < LEVELS.length) startLevel(lv + 1); else gameOver(true);
-        }, 1300);
-      }
+      if (!Q || !Q.resolved) onTimeout();
     }
     updateQuestion(dt);
     updateTimerBar();
@@ -8439,7 +8446,8 @@ function updateTimerBar0() { $("timerbar").style.width = "100%"; }
 function showIntro() {
   var level = LEVELS[G.levelIdx];
   levelBanner = { text: "第 " + (G.levelIdx + 1) + " 关 · " + level.name, t0: performance.now() };
-  var sig = window.SPRITES[level.char].anims[CHAR_ANIM[level.char].sig];
+  var spIntro = window.SPRITES[level.char];
+  var sig = spIntro ? spIntro.anims[CHAR_ANIM[level.char].sig] : null;
   panel(
     "<div class='introface' id='introFace'></div>" +
     "<h3 style='text-align:center;font-size:21px'>第 " + (G.levelIdx + 1) + " 关 · " + level.name + "守关</h3>" +
@@ -8492,7 +8500,7 @@ function showReport() {
     "<p style='text-align:center'>总分 <b>" + G.score + "</b> · 最高连对 <b>" + G.maxCombo + "</b> · 答对 " + G.correct + " / " + G.answered + " 题（正确率 " + Math.round(G.acc * 100) + "%）</p>" +
     "<p class='titleline'>称号：<b>" + TITLES[save.titleIdx || 0] + "</b></p>" +
     (G.titleUp ? "<p class='titleup'>称号提升！「" + G.oldTitle + "」 → 「" + G.newTitle + "」</p>" : "") +
-    "<p style='text-align:center'>" + (G.finished ? "全员考场巡回完成！" : "巡回中断在第 " + (G.levelIdx + 1) + " 关——命用完了。") + "</p>" +
+    "<p style='text-align:center'>" + (G.finished ? "全员考场巡回完成！" : "巡回中断在第 " + (G.levelIdx + 1) + " 关——" + (G.endByTimeout ? "时间用完了。" : "命用完了。")) + "</p>" +
     stampRow + wrongHtml +
     "<div class='signrow'><p class='signline reveal'>监考签字 · 玛奇玛：「" + MAKIMA_SIGN[G.grade] + "」</p>" +
     "<div class='seal'>监考<br>玛奇玛</div></div>" +

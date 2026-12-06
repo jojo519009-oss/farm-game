@@ -32,7 +32,7 @@
   #hud{display:flex;gap:var(--sp-2);align-items:stretch;margin-bottom:var(--sp-2);}
   .stat{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:var(--r-md);
     padding:6px 9px 7px;min-width:0;box-shadow:var(--shadow);}
-  .stat .lb{font-size:var(--fs-micro);letter-spacing:.14em;color:var(--lbl);font-weight:700;white-space:nowrap;}
+  .stat .lb{font-size:var(--fs-micro);letter-spacing:.04em;color:var(--lbl);font-weight:700;white-space:nowrap;}
   .stat .vl{font-family:"Archivo Black","Noto Sans SC",sans-serif;font-size:clamp(16px,4.8vw,21px);line-height:1.1;white-space:nowrap;}
   .stat .vl small{font-size:11px;color:var(--txtMut);font-family:"Noto Sans SC",sans-serif;font-weight:700;}
   .stat.dist{flex:1.3;border-color:var(--gold);background:#2c1a38;}
@@ -7116,6 +7116,7 @@ function demonCanvas(size, pose, face){
     g.restore();
   }
   var hipY=27, shY=15;
+  var szK = size==="s" ? "slim" : (size==="l" ? "bulk" : "std");   /* 调用方传 s/m/l，统一成体格键再查各部位参数 */
   var armPose="down", legPose="stand", wingPose="fold", cross=false;
   if(pose==="taunt"){ cross=true; }
   if(pose==="beckon"){ armPose="fwd"; }
@@ -7126,18 +7127,18 @@ function demonCanvas(size, pose, face){
   /* 尾巴（身后） */
   putPart(D_TAIL,13,9, 2, 33, false);
   /* 翼（身后） */
-  var wx = size==="bulk"?0:(size==="slim"?4:2);
+  var wx = szK==="bulk"?0:(szK==="slim"?4:2);
   putPart(D_WING[wingPose],15,17, wx, 13, false);
   putPart(D_WING[wingPose],15,17, 32-wx-15, 13, true);
   /* 腿 */
-  var hipSpread = size==="bulk"?5:(size==="slim"?3:4);
+  var hipSpread = szK==="bulk"?5:(szK==="slim"?3:4);
   var legFlipA = (legPose==="kickB");
   putPart(D_LEG[legPose],9,14, 16-hipSpread-8, hipY, legFlipA);
   putPart(D_LEG[legPose],9,14, 16+hipSpread-1, hipY, !legFlipA);
   /* 躯干 */
-  put(D_TORSO[size==="s"?"slim":(size==="l"?"bulk":"std")],0,16,false);
+  put(D_TORSO[szK],0,16,false);
   /* 手臂 */
-  var shSpread = size==="bulk"?11:(size==="slim"?8:9);
+  var shSpread = szK==="bulk"?11:(szK==="slim"?8:9);
   if(!cross){
     putPart(D_ARM[armPose],9,15, 16-shSpread-8, shY, armPose==="up"||armPose==="out");
     putPart(D_ARM[armPose],9,15, 16+shSpread-1, shY, !(armPose==="up"||armPose==="out"));
@@ -7474,6 +7475,7 @@ function windArrows(w){ if(!w || w.type==="calm") return ""; var a = w.type==="t
   for(var i=0;i<w.lv;i++) s+=a; return s; }
 /* 名场面卡：捕获队列（在渲染帧后抓图）+ 解锁查询 */
 var captureQueue = [], pendDenjiCard = false;
+var pressPtr = null;   /* 当前按压的指针 id：只有它松开才算松手（防多指误触放飞） */
 function cardUnlocked(id){ var r=loadRec(); return !!(r.cards && r.cards[id]); }
 
 function resetRun(){
@@ -7499,7 +7501,8 @@ function resetRun(){
   charge.zoneC = rnd(0.45, 0.8);
   charge.zoneDir = Math.random()<0.5 ? -1 : 1;
   charge.zoneSpd = 0.16 + 0.22*Math.min(1, bestOverall(loadRec())/8000);
-  captureQueue = []; pendDenjiCard = false;
+  captureQueue = []; pendDenjiCard = false; pressPtr = null;
+  if(typeof setWind==="function") setWind(0,false);   /* 中途重开也要停掉风噪/惨叫，别在待机画面继续吹 */
   if(typeof updateWindUI==="function") updateWindUI();
   RELAYS.forEach(function(r){ r.done=false; r.result=null; r.stumble=0; playAnim(r.id,"idle"); });
   playAnim("denji","idle");
@@ -7773,7 +7776,10 @@ function stepPhysics(dt){
     d.slideSayT-=dt; if(d.slideSayT<=0 && !bubble){ say(pickSay(SLIDE_LINES), 1.5); d.slideSayT=2.8; }
     if(Math.random()<0.5) parts.push({x:d.x-14,y:8,vx:rnd(-60,-10),vy:rnd(20,90),t:0,life:rnd(0.3,0.7),col:"rgba(190,160,120,0.6)",sz:rnd(3,7),grav:0});
     if(d.vx<=24 && !d.stopped){ d.stopped=true; d.face="dizzy"; d.pose="stiff"; say(pickSay(DIZZY_LINES), 2.4, true);
-      var tk=d; setTimeout(function(){ if(demon===tk && state==="fly") finishRun(); }, 900); }
+      var tk=d; var tryFinish=function(){ if(demon!==tk || state!=="fly") return;
+        if(paused){ setTimeout(tryFinish, 300); return; }   /* 暂停中不结算：等恢复后再收尾，免得结算层与暂停层叠死 */
+        finishRun(); };
+      setTimeout(tryFinish, 900); }
     return;
   }
   if(d.state!=="fly") return;
@@ -8616,12 +8622,26 @@ function loop(ts){
 /* ---------------- 输入与按钮 ---------------- */
 function pressDown(e){ if(e) e.preventDefault(); ac();
   if(paused) return;
-  if(state==="ready") startCharge();
+  if(state==="ready"){
+    if(e && e.pointerId!=null){
+      if(pressPtr!=null && pressPtr!==e.pointerId) return;   /* 已有手指在蓄力，第二根手指不插手 */
+      pressPtr=e.pointerId;
+    }
+    startCharge();
+  }
   else if(state==="fly") judgeTap();
 }
-function pressUp(){ if(state==="charge") releaseCharge(); }
+function pressUp(e){
+  if(e && e.pointerId!=null){
+    if(pressPtr!=null && e.pointerId!==pressPtr) return;   /* 别的手指抬起不算松手（点暂停的那根最常见） */
+    pressPtr=null;
+  }
+  if(paused) return;   /* 暂停中松手不许把蓄力放出去，免得恶魔在暂停层背后起飞 */
+  if(state==="charge") releaseCharge();
+}
 cv.addEventListener("pointerdown", pressDown);
 window.addEventListener("pointerup", pressUp);
+window.addEventListener("pointercancel", pressUp);   /* 系统打断指针（来电/手势）时也要正常松手，免得蓄力卡死 */
 cv.addEventListener("touchstart", function(e){ e.preventDefault(); }, {passive:false});
 document.addEventListener("keydown", function(e){ if(e.code==="Space"){ if(e.repeat) return; pressDown(e); } });
 document.addEventListener("keyup", function(e){ if(e.code==="Space") pressUp(); });

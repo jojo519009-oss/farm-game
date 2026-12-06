@@ -7560,7 +7560,7 @@ window.SPRITES["pochita"] = (function () {
         factsCam: [], factsSearch: [], maskUsed: {},
         falseAccuse: 0, canvassed: {}, picks: [],
         framed: null, frameDone: false, knownTraits: [],
-        quiz: null, busy: false, stageSeq: 0, nightSeq: 0,
+        quiz: null, busy: false, stageSeq: 0, nightSeq: 0, lagNoted: false, kishibeLeakDay: 0,
         stakeLeft: 2, anomaly: null, cracked: {},
         timeline: [], ironclad: false, caught: 0,
         frameClearedLogged: false
@@ -7598,6 +7598,8 @@ window.SPRITES["pochita"] = (function () {
       $("endPanel").hidden = true;
       $("gameScreen").hidden = false;
       document.body.classList.remove("night");
+      $("darkVeil").classList.remove("on");
+      if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
       logEl.innerHTML = "";
       sceneCleanup();
       $("tally").hidden = true;
@@ -7735,6 +7737,7 @@ window.SPRITES["pochita"] = (function () {
         line = pick(WITNESS).replace("{TRAIT}", tr).replace("{PLACE}", S.cd.place);
         if (S.knownTraits.indexOf(tr) < 0) S.knownTraits.push(tr);
         addClue(v.name + "的目击：昨晚有个" + tr + "的身影去过" + S.cd.place, true, "cam", { trait: tr });
+        if (S.framed && !S.framed.cleared && S.framed.type === "witness" && TRAITS[S.framed.id].indexOf(tr) < 0) frameCleared(S.framed.id);
         S.score += 20;
         tl("clue", v.name + "提供了目击硬线索：身影特征【" + tr + "】");
         note = "（这是硬线索：按特征筛人）";
@@ -8008,6 +8011,7 @@ window.SPRITES["pochita"] = (function () {
        帕瓦自己会呛、小红被问急了自己哭、岸边自己漏酒话、玛奇玛照旧反问。 */
     function quizContradiction(id) {
       if (!isPos(id)) return null;
+      if (S.cracked && S.cracked[id]) return null; /* 已破防过：同一条线索不能反复指证刷分 */
       var tell = S.tellOf[id];
       for (var i = 0; i < S.clues.length; i++) {
         var c = S.clues[i];
@@ -8042,11 +8046,13 @@ window.SPRITES["pochita"] = (function () {
         react = "（帕瓦叉着腰）哼，问完没有？本大人可忙着呢！";
       } else if (id === "kobeni") {
         react = "（小红被问得眼圈通红，声音直发抖）";
-      } else if (id === "kishibe" && !pos && Math.random() < 0.6) {
+      } else if (id === "kishibe" && !pos && S.kishibeLeakDay !== S.day && Math.random() < 0.6) {
+        S.kishibeLeakDay = S.day; /* 酒话每天只漏一次，防反复盘问刷线索 */
         var src = pick(S.possessedList);
         var tr = pick(TRAITS[src]);
         if (S.knownTraits.indexOf(tr) < 0) S.knownTraits.push(tr);
         addClue("岸边的酒话：那晚他好像看见一个" + tr + "的身影去过" + S.cd.place, true, "cam", { trait: tr });
+        if (S.framed && !S.framed.cleared && S.framed.type === "witness" && TRAITS[S.framed.id].indexOf(tr) < 0) frameCleared(S.framed.id);
         S.score += 20;
         react = "（岸边灌了口酒，忽然压低声音）……那晚啊，老子好像看见一个" + tr + "的身影，往" + S.cd.place + "那边去了。酒话，你自己掂量。";
         tl("clue", "岸边盘问时漏了酒话：目击硬线索【" + tr + "】");
@@ -8055,6 +8061,7 @@ window.SPRITES["pochita"] = (function () {
       dayMark("—— 盘问 " + v.name + " ——");
       sfxPhase();
       quizRender();
+      renderTools();
     }
     function quizShell(exprHtml, bodyHtml) {
       var q = S.quiz, v = byId(q.id);
@@ -8180,20 +8187,24 @@ window.SPRITES["pochita"] = (function () {
       var innocents = S.cast.filter(function (id) { return S.alive[id] && !isPos(id) && id !== "makimaV"; });
       var sheLies = isPos("makimaV") || Math.random() < 0.28;
       var line;
-      if (sheLies) {
+      if (!innocents.length) {
+        /* 残局：能点名的只剩附身者——她谁也不点，免得把附身者说成清白、或指已出局的人 */
+        line = "呵呵……在场的人里，没有谁需要我替他说话了。剩下的，你自己判断哦。";
+        tl("event", "玛奇玛笑而不答——在场已没有可替之说话的无辜者，她谁也没点");
+      } else if (sheLies) {
         if (!isPos("makimaV") && Math.random() < 0.5) {
-          var somePos = pick(S.possessedList);
+          var somePos = pick(S.possessedList.filter(function (p) { return S.alive[p]; }));
           line = pick(MAKIMA_TRUE).replace("{NAME}", byId(somePos).name).replace("{NAMES}", byId(somePos).name);
           S.sus[somePos] = Math.max(0, S.sus[somePos] - 30);
           tl("event", "玛奇玛撒了谎：她说" + byId(somePos).name + "是清白的——其实那正是附身者");
         } else {
-          var target = pick(innocents.length ? innocents : S.cast);
+          var target = pick(innocents);
           line = "呵呵，" + byId(target).name + "昨晚的行踪……我劝你多留意一下TA哦。";
           S.sus[target] = Math.min(100, (S.sus[target] || 0) + 30);
           tl("event", "玛奇玛话里有话，把你的注意力引向了无辜的" + byId(target).name);
         }
       } else {
-        var clear = pick(innocents.length ? innocents : S.cast);
+        var clear = pick(innocents);
         line = pick(MAKIMA_TRUE).replace("{NAME}", byId(clear).name).replace("{NAMES}", byId(clear).name);
         S.sus[clear] = Math.max(0, S.sus[clear] - 45);
         addClue("玛奇玛说" + byId(clear).name + "是清白的（她的话，真假难辨）", false, "", { about: clear });
@@ -8474,6 +8485,7 @@ window.SPRITES["pochita"] = (function () {
       endScreen(false, S.finalScore, 0, false);
     }
     function endScreen(won, total, dayBonus, perfect) {
+      $("darkVeil").classList.remove("on");
       $("actionBar").hidden = true;
       $("toolsBar").hidden = true;
       quizPanel.hidden = true;

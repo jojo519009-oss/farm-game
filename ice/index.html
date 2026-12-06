@@ -7348,7 +7348,7 @@ function startGame(n) {
   G = {
     lvN: n, lv: lv, t: 0, dist: 0, progress: 0,
     a: (Math.random() < 0.5 ? -2 : 2), v: 0, balls: 3, integrity: 100, score: 0, seed: rand(0, 1000),
-    perfects: 0, combo: 0, blocks: 0, episode: null, tsSm: 1, realDt: 0,
+    perfects: 0, combo: 0, maxCombo: 0, blocks: 0, episode: null, tsSm: 1, realDt: 0,
     inputT: 0, inputSm: 0, lockout: 0, shake: 0,
     forecast: null, active: null, nextEvent: 2.6, orders: [],
     culprit: null, culpritT: -99, over: false, paused: false,
@@ -7498,6 +7498,7 @@ function startForecast(type) {
 function doPerfect() {
   var ep = G.episode;
   G.combo += 1;
+  if (G.combo > G.maxCombo) G.maxCombo = G.combo;
   var mult = Math.min(3, 1 + 0.5 * (G.combo - 1));
   var pts = Math.round(120 * mult);
   G.score += pts;
@@ -7578,7 +7579,7 @@ function finishRun() {
     row("完好度 " + integrity + "% 奖励", intBonus) +
     row("客人小费", tip) +
     '<div class="r total"><span>总分</span><span>' + total + '</span></div>' +
-    row("完美救援", G.perfects + " 次 · 连段最高 ×" + Math.max(1, G.combo) ) +
+    row("完美救援", G.perfects + " 次 · 连段最高 ×" + Math.max(1, G.maxCombo) ) +
     (G.blocks > 0 ? row("拦下帕瓦", "×" + G.blocks) : "") +
     row("当前称号", titleFor(save.bestScore));
   $("resUnlock").textContent = unlockedNow ? "新路线解锁：" + LEVELS[n].name + "！" : (n === 6 ? "全部路线通关！传说小红就是你。" : "");
@@ -7635,6 +7636,13 @@ cv.addEventListener("pointerdown", function (e) {
 ["pointerup", "pointercancel"].forEach(function (ev) {
   cv.addEventListener(ev, function (e) { delete pointers[e.pointerId]; refreshInput(); });
 });
+/* 兜底：鼠标在画布外松开（或指针被系统打断）时，cv 收不到 pointerup，
+   pointers 里会残留方向导致塔一直被「按住」扶向一边——在 document 层统一回收 */
+["pointerup", "pointercancel"].forEach(function (ev) {
+  document.addEventListener(ev, function (e) {
+    if (Object.prototype.hasOwnProperty.call(pointers, e.pointerId)) { delete pointers[e.pointerId]; refreshInput(); }
+  });
+});
 document.addEventListener("keydown", function (e) {
   if (e.key === "ArrowLeft" || e.key === "a") { keyL = true; refreshInput(); }
   if (e.key === "ArrowRight" || e.key === "d") { keyR = true; refreshInput(); }
@@ -7680,7 +7688,8 @@ function spawnEvent(type) {
   var ev = { type: type, t: 0, side: side, done: false, hit: false, phase: "in", wind: 0 };
   var info = EVENTS[type];
   if (info && info.char) unlockDex(info.char);
-  if (G) { G.culprit = info && info.char ? info.char : G.culprit; }
+  /* 肇事者只在真正造成伤害/抢球时由 damage 等结算点登记，生成事件时不预先登记：
+     否则事件还没碰到塔、塔因别的原因倒下时，结算台词会冤枉刚出场的角色 */
   switch (type) {
     case "walker": ev.x = side > 0 ? W + 34 : -34; break;
     case "crack": ev.x = W + 46; ev.side = 1; break;
@@ -7781,7 +7790,7 @@ function updateEvent(ev, gdt) {
         ev.grabReal += G.realDt || gdt;
         if (!ev.hit && ev.grabReal >= POWER_WINDOW) {
           ev.hit = true; ev.stealT = ev.t;
-          if (G.balls > 1) { G.balls -= 1; showBig("", "被帕瓦偷走一个球！", 900); }
+          if (G.balls > 1) { G.balls -= 1; G.culprit = "power"; G.culpritT = G.t; showBig("", "被帕瓦偷走一个球！", 900); }
           else { damage(11, "power"); showBig("", "最后一球被抢走了！", 900); }
           impulse(rand(-14, 14)); G.shake = Math.max(G.shake, 0.15);
         }

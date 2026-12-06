@@ -747,6 +747,12 @@ if (!Array.isArray(save.dex) || save.dex.length !== 10) { var nd = []; for (var 
 if (!Array.isArray(save.revenge) || save.revenge.length !== 10) { var nr = []; for (var dk=0; dk<10; dk++) nr.push(!!(save.revenge && save.revenge[dk])); save.revenge = nr; }
 if (typeof save.revengeWins !== "number" || isNaN(save.revengeWins)) save.revengeWins = 0;
 if (typeof save.bestRevenge !== "number" || isNaN(save.bestRevenge)) save.bestRevenge = 0;
+if (typeof save.bestLevel !== "number" || isNaN(save.bestLevel) || save.bestLevel < 0) save.bestLevel = 0;
+if (save.bestLevel > 10) save.bestLevel = 10;
+if (typeof save.clears !== "number" || isNaN(save.clears) || save.clears < 0) save.clears = 0;
+if (typeof save.bestCorrect !== "number" || isNaN(save.bestCorrect) || save.bestCorrect < 0) save.bestCorrect = 0;
+if (typeof save.bestStreak !== "number" || isNaN(save.bestStreak) || save.bestStreak < 0) save.bestStreak = 0;
+save.muted = !!save.muted;
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
 
 /* ================= audio ================= */
@@ -8196,12 +8202,18 @@ function clearJam(){
   $("bubble").classList.remove("drunk");
   $("sleepVeil").classList.remove("show");
 }
+/* option buttons carry their opts index in dataset.oi: Himeno's ghost-hand
+   swap reorders the DOM, so DOM position must never be used as the opts index */
+function btnForOpt(i){
+  var bs = $("opts").querySelectorAll(".optbtn");
+  for (var k=0;k<bs.length;k++){ if (parseInt(bs[k].dataset.oi, 10) === i) return bs[k]; }
+  return null;
+}
 function jamTarget(excludeBurned){
-  var buttons = $("opts").querySelectorAll(".optbtn");
   var cands = [];
   G.current.opts.forEach(function(o, i){
     if (o.ok) return;
-    var b = buttons[i];
+    var b = btnForOpt(i);
     if (!b || b.disabled || b.classList.contains("sniffed") || b.classList.contains("sawed")) return;
     if (excludeBurned && b.classList.contains("burned")) return;
     cands.push(i);
@@ -8212,7 +8224,7 @@ function runJam(id){
   var buttons = $("opts").querySelectorAll(".optbtn");
   if (id === "power"){
     var ti = jamTarget(true); if (ti < 0) return;
-    var b = buttons[ti];
+    var b = btnForOpt(ti); if (!b) return;
     var cov = el("div","jamcover");
     var mini = nativeFrame("power", "idle", 0); mini.style.height = "44px"; mini.style.width = "auto";
     cov.appendChild(mini);
@@ -8242,7 +8254,14 @@ function runJam(id){
     hand.animate([{ transform:"translateY(-46px)", opacity:0 }, { transform:"translateY(30px)", opacity:1 }, { transform:"translateY(-20px)", opacity:0 }], { duration: REDUCED ? 200 : 800, easing:"ease-in-out", fill:"forwards" });
     setTimeout(function(){ hand.remove(); }, 900);
     sfx("slash");
+    var swapToken = G.qToken;
     setTimeout(function(){
+      /* the question may have been answered / replaced while the hand moved:
+         never reorder a dead or foreign set of buttons */
+      if (!G || G.qToken !== swapToken || !b1.parentNode || b1.parentNode !== b2.parentNode){
+        [b1, b2].forEach(function(b){ b.classList.remove("swapping"); b.style.transform = ""; });
+        return;
+      }
       var parent = b1.parentNode;
       var marker = document.createElement("span");
       parent.insertBefore(marker, b1);
@@ -8255,7 +8274,7 @@ function runJam(id){
     }, REDUCED ? 60 : 390);
   } else if (id === "reze"){
     var tj = jamTarget(true); if (tj < 0) return;
-    var bb = buttons[tj];
+    var bb = btnForOpt(tj); if (!bb) return;
     bb.classList.add("burned"); bb.disabled = true;
     dotsFxAt(bb); sfx("pop");
     toast("🔥 烧掉一个错项！");
@@ -8264,7 +8283,7 @@ function runJam(id){
     $("bubble").classList.add("drunk"); sfx("pop");
   } else if (id === "aki"){
     var tk = jamTarget(true); if (tk < 0) return;
-    var bk = buttons[tk];
+    var bk = btnForOpt(tk); if (!bk) return;
     var seal = el("div","sealcover");
     seal.appendChild(el("span","", "正解"));
     bk.appendChild(seal); bk.classList.add("jammed");
@@ -8382,6 +8401,7 @@ function showQuestion(){
   var letters = ["A","B","C","D"];
   cur.opts.forEach(function(o, i){
     var b = el("button","optbtn"); b.type="button";
+    b.dataset.oi = i;
     b.appendChild(el("span","letter", letters[i]));
     b.appendChild(el("span","", o.t));
     b.addEventListener("click", function(){ answer(i, b); });
@@ -8400,10 +8420,10 @@ function showQuestion(){
     var token2 = G.qToken;
     G.jamTimers.push(setTimeout(function(){
       if (!G || G.phase !== "answering" || G.qToken !== token2) return;
-      var btns = $("opts").querySelectorAll(".optbtn");
       var cut = 0;
       G.current.opts.forEach(function(o, i){
-        if (!o.ok && cut < 2 && btns[i] && !btns[i].disabled){ btns[i].classList.add("sawed"); btns[i].disabled = true; cut++; }
+        var sb2 = btnForOpt(i);
+        if (!o.ok && cut < 2 && sb2 && !sb2.disabled){ sb2.classList.add("sawed"); sb2.disabled = true; cut++; }
       });
       var po = $("pochitaActor");
       po.animate([{ transform:"translate(0,0)" }, { transform:"translate(-150px,30px)", offset:0.5 }, { transform:"translate(0,0)" }], { duration: REDUCED ? 200 : 800, easing:"ease-in-out" });
@@ -8542,7 +8562,7 @@ function answer(idx, btn){
     }, cur.fact ? 1800 : 1050);
   } else {
     btn.classList.add("wrong");
-    cur.opts.forEach(function(o, i){ if (o.ok) buttons[i].classList.add("correct"); });
+    cur.opts.forEach(function(o, i){ if (o.ok){ var cb = btnForOpt(i); if (cb) cb.classList.add("correct"); } });
     G.streak = 0; G.transformPending = false; refreshStats();
     sfx("thud");
     var failMsg = "答错了……！";
@@ -8560,7 +8580,7 @@ function onTimeout(){
   var ch = CHARS[G.level], cur = G.current;
   var buttons = $("opts").querySelectorAll(".optbtn");
   buttons.forEach(function(b){ b.disabled = true; });
-  cur.opts.forEach(function(o, i){ if (o.ok && buttons[i]) buttons[i].classList.add("correct"); });
+  cur.opts.forEach(function(o, i){ if (o.ok){ var cb = btnForOpt(i); if (cb) cb.classList.add("correct"); } });
   G.streak = 0; G.transformPending = false; refreshStats();
   sfx("thud");
   var msg = "⏰ 超时了……！没答出来，也算答错。";
@@ -8603,6 +8623,7 @@ function proceedAfterLevel(){
   startLevel(G.level+1, false);
 }
 function startBonus(){
+  if (!G || G.phase !== "bonus-choice" || G.isBonus) return;
   $("bonusLayer").classList.remove("show");
   G.isBonus = true; G.bonusPlayedRun++;
   if (!drawBonusQuestion()){ proceedAfterLevel(); return; }
@@ -8612,12 +8633,20 @@ function startBonus(){
 /* ================= pochita sniff: a little show, not an instant effect ================= */
 $("sniffBtn").addEventListener("click", async function(){
   if (!G || G.lock || G.sniffUsed || !G.current || G.phase !== "answering") return;
+  /* work in opts-index space (dataset.oi), never DOM order — Himeno's swap
+     may have reordered the buttons; and if every wrong option is already
+     sawed / burned away there is nothing to sniff: don't spend the sniff
+     (picking from an empty list used to crash the handler mid-lock) */
+  var avail = [];
+  G.current.opts.forEach(function(o,i){
+    if (o.ok) return;
+    var b0 = btnForOpt(i);
+    if (b0 && !b0.classList.contains("sniffed") && !b0.classList.contains("sawed") && !b0.classList.contains("burned")) avail.push(i);
+  });
+  if (!avail.length){ toast("🐶 没有能闻的选项啦——错项都已被锯掉／烧掉了！"); return; }
   G.sniffUsed = true; G.lock = true; stopTimer(); refreshStats();
   var buttons = $("opts").querySelectorAll(".optbtn");
   buttons.forEach(function(b){ b.disabled = true; });
-  var wrongIdxs = [];
-  G.current.opts.forEach(function(o,i){ if (!o.ok) wrongIdxs.push(i); });
-  var avail = wrongIdxs.filter(function(i){ return !buttons[i].classList.contains("sniffed") && !buttons[i].classList.contains("sawed") && !buttons[i].classList.contains("burned"); });
   var target = pick(avail);
   var po = $("pochitaActor");
   setBubble("波奇塔", "汪！（交给我！）");
@@ -8633,28 +8662,36 @@ $("sniffBtn").addEventListener("click", async function(){
   ], { duration: REDUCED ? 250 : 1600, easing:"ease-in-out" });
   /* sniff every remaining option in turn, the culprit last */
   var order = [];
-  buttons.forEach(function(b, i){ if (i !== target && !b.classList.contains("sniffed")) order.push(i); });
+  G.current.opts.forEach(function(o, i){
+    if (i === target) return;
+    var bx = btnForOpt(i);
+    if (bx && !bx.classList.contains("sniffed") && !bx.classList.contains("sawed") && !bx.classList.contains("burned")) order.push(i);
+  });
   shuffle(order); order.push(target);
   for (var oi = 0; oi < order.length; oi++){
     var bi = order[oi];
-    buttons[bi].classList.add("sniffing");
+    var bb2 = btnForOpt(bi);
+    if (!bb2) continue;
+    bb2.classList.add("sniffing");
     sfx("sniff");
     po.animate([
       { transform:"translateY(0)" }, { transform:"translateY(-7px)" }, { transform:"translateY(0)" }
     ], { duration: REDUCED ? 120 : 340, easing:"ease-in-out" });
     await wait(350);
-    buttons[bi].classList.remove("sniffing");
+    bb2.classList.remove("sniffing");
     if (bi === target){
       sfx("bark");
-      buttons[bi].classList.add("bonked");
+      bb2.classList.add("bonked");
       setBubble("波奇塔", "汪汪汪！（就是它！）");
       bubblePop();
       await wait(450);
-      buttons[bi].classList.remove("bonked");
-      buttons[bi].classList.add("sniffed");
+      bb2.classList.remove("bonked");
+      bb2.classList.add("sniffed");
     }
   }
-  buttons.forEach(function(b){ if (!b.classList.contains("sniffed")) b.disabled = false; });
+  /* re-enable only what the question itself didn't kill: a sawed or burned
+     option must stay dead after the sniff show */
+  buttons.forEach(function(b){ if (!b.classList.contains("sniffed") && !b.classList.contains("sawed") && !b.classList.contains("burned")) b.disabled = false; });
   if (G.qWho) setBubble(G.qWho, G.qText);   /* hand the question card back to the question */
   G.lock = false; refreshStats();
   resumeTimer();
@@ -8950,7 +8987,10 @@ function finishRun(ch, newly, graduated){
 function startRevenge(){
   if (!G || !G.lastFail) return;
   var fail = { level: G.lastFail.level, cat: G.lastFail.cat };
-  var prevScore = G.score;
+  /* retrying a revenge run must re-base on the ORIGINAL pre-revenge score:
+     basing the refund on the revenge run's own (already topped-up) score
+     compounded the refund on every retry — a score-farming loop */
+  var prevScore = (G.revengeMode && typeof G.revengePrevScore === "number") ? G.revengePrevScore : G.score;
   var ch = CHARS[fail.level];
   $("resultLayer").classList.remove("show");
   G = newGame();
@@ -9070,9 +9110,9 @@ $("resultDexBtn").addEventListener("click", function(){ renderDex(); $("dexLayer
 $("dexClose").addEventListener("click", function(){ $("dexLayer").classList.remove("show"); });
 $("dexLayer").addEventListener("click", function(e){ if (e.target === $("dexLayer") || e.target.classList.contains("scrim")) $("dexLayer").classList.remove("show"); });
 $("muteBtn").addEventListener("click", function(){ save.muted = !save.muted; persist(); refreshTop(); if (!save.muted) sfx("ding"); });
-$("bonusPassBtn").addEventListener("click", function(){ $("bonusLayer").classList.remove("show"); sfx("pop"); proceedAfterLevel(); });
-$("bonusTryBtn").addEventListener("click", function(){ sfx("buzz"); startBonus(); });
-$("revengeBtn").addEventListener("click", function(){ sfx("buzz"); startRevenge(); });
+$("bonusPassBtn").addEventListener("click", function(){ if (!$("bonusLayer").classList.contains("show")) return; $("bonusLayer").classList.remove("show"); sfx("pop"); proceedAfterLevel(); });
+$("bonusTryBtn").addEventListener("click", function(){ if (!$("bonusLayer").classList.contains("show")) return; sfx("buzz"); startBonus(); });
+$("revengeBtn").addEventListener("click", function(){ if (!$("resultLayer").classList.contains("show")) return; sfx("buzz"); startRevenge(); });
 $("certBtn").addEventListener("click", function(){ saveCert(); });
 
 buildTitleCast();
