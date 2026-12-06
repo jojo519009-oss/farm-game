@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>蕾塞的咖啡馆</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --wood: #7a4a21; --wood-dark: #4a2c12;
+        --paper: #fffdf4; --ink: #3a2415; --ink-soft: #7a5c3e;
+        --accent: #b23e28; --gold: #ffd94d; --green: #7cc653;
+        --bar-bg: #e8d9b8; --panel: #fdf3dd; --line: #d9c39a;
+        --page-bg: #2a1a10;
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--page-bg); color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap { max-width: 430px; margin: 0 auto; padding: 8px 8px 160px; }
+
+      /* HUD */
+      .hud { display: flex; gap: 5px; margin-bottom: 3px; }
+      .hud .tag { flex: 1 1 0; text-align: center; background: linear-gradient(180deg, #8a5a2b, #6e421c);
+        color: #ffe9b8; border: 2px solid var(--wood-dark); border-radius: 10px;
+        font-size: .7rem; font-weight: 700; padding: 4px 1px; line-height: 1.35; white-space: nowrap; }
+      .hud .tag.wide { flex: 1.7 1 0; }
+      .hud .tag b { color: #fff; font-size: .85rem; }
+      .hud .tag.peak { background: linear-gradient(180deg, #e2543e, #b23e28); color: #fff3d6; }
+
+      /* scene */
+      .scene { position: relative; height: 232px; border: 3px solid var(--wood-dark); border-radius: 14px;
+        overflow: hidden; background: linear-gradient(180deg, #f3dfba 0 62%, #caa26a 62% 100%);
+        box-shadow: inset 0 0 0 2px rgba(255,244,214,.5), 0 4px 10px rgba(0,0,0,.35); }
+      .scene .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
+        background: repeating-linear-gradient(90deg, #b9854d 0 34px, #a9763f 34px 36px); opacity: .85; }
+      .win { position: absolute; left: 12px; top: 10px; width: 110px; height: 98px; border: 5px solid var(--wood);
+        border-radius: 6px; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+      .win .sky { position: absolute; inset: 0; transition: background 1s; }
+      .scene.ph-morning .sky { background: linear-gradient(180deg, #aee2ff, #fdf3c0); }
+      .scene.ph-dusk .sky { background: linear-gradient(180deg, #f7a54d, #e2543e 70%, #7a3b5e); }
+      .scene.ph-night .sky { background: linear-gradient(180deg, #1d2a52, #3a4a7a); }
+      .win .street { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: rgba(70,50,40,.55); z-index: 2; }
+      .win .sun { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #ffd94d; left: 14px; top: 12px; box-shadow: 0 0 12px #ffd94d; z-index: 1; }
+      .scene.ph-dusk .sun { background: #ff9a3c; top: 50px; box-shadow: 0 0 14px #ff9a3c; }
+      .scene.ph-night .sun { background: #f4f1de; width: 16px; height: 16px; left: 76px; top: 10px; box-shadow: 0 0 10px #fff; }
+      .win::after { content: ""; position: absolute; inset: 0; z-index: 3; background:
+        linear-gradient(90deg, transparent 48%, var(--wood) 48% 54%, transparent 54%),
+        linear-gradient(0deg, transparent 46%, var(--wood) 46% 52%, transparent 52%); opacity: .85; }
+      .door { position: absolute; right: 12px; top: 10px; width: 62px; height: 110px; background: linear-gradient(180deg, #8a5a2b, #6e421c);
+        border: 3px solid var(--wood-dark); border-radius: 8px 8px 0 0; z-index: 1; }
+      .door::before { content: ""; position: absolute; left: 8px; top: 10px; right: 8px; height: 44px; background: rgba(190,230,250,.5); border: 2px solid var(--wood-dark); border-radius: 4px; }
+      .door::after { content: ""; position: absolute; right: 7px; top: 74px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+      .chime { position: absolute; right: 25px; top: 0; width: 34px; text-align: center; z-index: 4; animation: chimeSway 3.4s ease-in-out infinite; transform-origin: top center; }
+      .chime i { display: block; margin: 0 auto; width: 3px; height: 9px; background: #999; }
+      .chime b { display: block; margin: 0 auto; width: 16px; height: 20px; background: linear-gradient(180deg, #ffe98a, #d9a92e); border-radius: 4px 4px 8px 8px; border: 1px solid #a87c14; }
+      .chime em { display: block; margin: 1px auto 0; width: 8px; height: 13px; background: #f2e3c2; border: 1px solid #c9b183; }
+      @keyframes chimeSway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+      .lamp { position: absolute; top: 0; width: 44px; text-align: center; z-index: 2; }
+      .lamp i { display: block; margin: 0 auto; width: 2px; height: 15px; background: #5a3a1a; }
+      .lamp b { display: block; margin: 0 auto; width: 34px; height: 20px; background: radial-gradient(ellipse at 50% 30%, #fff3b0, #f0a832 75%);
+        border-radius: 4px 4px 16px 16px; border: 2px solid #8a5a14; box-shadow: 0 6px 18px 6px rgba(255,190,60,.32); }
+      .lamp.l1 { left: 150px; } .lamp.l2 { left: 240px; }
+      .board { position: absolute; left: 148px; top: 40px; width: 110px; padding: 6px 9px; background: #2e2a26; color: #f5eeda;
+        border: 3px solid var(--wood); border-radius: 6px; font-size: .62rem; line-height: 1.75; box-shadow: 0 2px 0 rgba(0,0,0,.25); z-index: 1; }
+      .board b { color: var(--gold); display: block; font-size: .68rem; letter-spacing: .15em; }
+      .counter { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; z-index: 5;
+        background: linear-gradient(180deg, #a06a35 0 13px, #7a4a21 13px); border-top: 3px solid var(--wood-dark); }
+      .counter::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; bottom: 0;
+        background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.18) 46px 49px); }
+      .steam { position: absolute; width: 40px; height: 20px; pointer-events: none; z-index: 6; }
+      .steam i { position: absolute; bottom: 0; width: 7px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.85);
+        filter: blur(1px); opacity: 0; animation: steamUp 2.8s ease-in-out infinite; }
+      .steam i:nth-child(1) { left: 4px; } .steam i:nth-child(2) { left: 17px; animation-delay: .9s; } .steam i:nth-child(3) { left: 30px; animation-delay: 1.8s; }
+      @keyframes steamUp { 0% { opacity: 0; transform: translateY(4px) scale(.7); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-15px) scale(1.25); } }
+      .cuprow { position: absolute; bottom: 36px; left: 12px; font-size: 14px; letter-spacing: 3px; z-index: 6; }
+      .reze { position: absolute; bottom: 30px; left: calc(100% - 84px); width: 67px; height: 92px; z-index: 6; transition: left .32s ease; }
+      .reze img { width: 100%; height: 100%; image-rendering: pixelated; display: block; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+      .reze.walking img { animation: bob .24s ease-in-out infinite; }
+      .reze.idle img { animation: rezeIdle 3.6s ease-in-out infinite; }
+      @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+      @keyframes rezeIdle { 0%,100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-1px) rotate(-1.6deg); } 60% { transform: translateY(0) rotate(1.2deg); } }
+      .reze .heartfx { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); font-size: 20px; color: #e2543e; opacity: 0; pointer-events: none; }
+      .reze.heartshow .heartfx { animation: heartPop 1.4s ease-out forwards; }
+      @keyframes heartPop { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.6); } 25% { opacity: 1; transform: translate(-50%, 0) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -30px) scale(1); } }
+      .seat { position: absolute; bottom: 48px; width: 86px; text-align: center; z-index: 6; transition: left .3s ease, opacity .25s ease; }
+      .seat .char { width: 76px; height: 92px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+      .seat .char img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; image-rendering: pixelated; filter: drop-shadow(0 3px 2px rgba(0,0,0,.4)); pointer-events: none; }
+      .seat .char.waiting img { animation: bob 1.6s ease-in-out infinite; }
+      .seat .char.happy img { animation: jumpHappy .5s ease 2; }
+      .seat .char.sad img { animation: sinkSad .8s ease forwards; }
+      .seat .char.tremble img { animation: tremble .18s linear infinite; }
+      @keyframes jumpHappy { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+      @keyframes sinkSad { to { transform: translateY(3px); opacity: .75; } }
+      @keyframes tremble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1.6px); } 75% { transform: translateX(1.6px); } }
+      .seat .tbl { margin: 1px auto 0; width: 76px; height: 10px; background: linear-gradient(180deg, #a06a35, #7a4a21); border: 2px solid var(--wood-dark); border-radius: 5px; position: relative; }
+      .seat .cup { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-size: 13px; }
+      .seat .cup .lheart { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); font-size: 11px; color: #e2543e; }
+      .seatA { left: 13%; } .seatB { left: 55%; }
+      .seat.active .tbl { box-shadow: 0 0 0 3px var(--gold); }
+      .bubble { position: absolute; bottom: 142px; transform: translateX(-50%); width: 208px; max-width: 54vw; z-index: 8;
+        background: #fffdf4; border: 2px solid var(--wood-dark); border-radius: 12px; padding: 5px 8px;
+        font-size: .68rem; line-height: 1.3; box-shadow: 0 3px 6px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s; }
+      .bubble.show { opacity: 1; }
+      .bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 13px; height: 13px; transform: translateX(-50%) rotate(45deg);
+        background: #fffdf4; border-right: 2px solid var(--wood-dark); border-bottom: 2px solid var(--wood-dark); }
+      .bubble .who { font-weight: 800; color: var(--wood-dark); display: block; font-size: .8rem; }
+      .bubble .pat { height: 7px; margin-top: 5px; border: 1.5px solid var(--wood-dark); border-radius: 99px; background: var(--bar-bg); overflow: hidden; }
+      .bubble .pat i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); }
+      .bubble .pat.low i { background: linear-gradient(90deg, #b23e28, #e2543e); }
+      .bubble .patsec { font-size: .68rem; color: var(--ink-soft); font-weight: 700; }
+      .bubbleA { left: max(112px, calc(13% + 43px)); } .bubbleB { left: min(calc(100% - 112px), calc(55% + 43px)); }
+      .bubble.rushb { background: #ffe3c2; border-color: #8a3b12; width: 150px; left: min(calc(100% - 82px), calc(55% + 43px)); }
+      .bubble.rushb::after { background: #ffe3c2; border-color: #8a3b12; }
+      .queue { position: absolute; right: 86px; bottom: 50px; z-index: 3; display: none; gap: 3px; }
+      .scene.peak .queue { display: flex; }
+      .queue i { display: block; width: 20px; height: 44px; border-radius: 10px 10px 0 0; background: rgba(50,32,20,.5); animation: bob 1.8s ease-in-out infinite; }
+      .queue i:nth-child(2) { height: 38px; animation-delay: .4s; } .queue i:nth-child(3) { height: 41px; animation-delay: .8s; }
+      .petals { position: absolute; inset: 0; pointer-events: none; z-index: 9; overflow: hidden; }
+      .petals i { position: absolute; top: -12px; font-style: normal; animation: petalFall 1.6s ease-in forwards; }
+      @keyframes petalFall { to { transform: translateY(300px) rotate(200deg); opacity: .2; } }
+      .tipfx { position: absolute; z-index: 10; font-weight: 800; color: #8a5a00; background: var(--gold); border: 2px solid #a87c14;
+        border-radius: 99px; padding: 2px 10px; font-size: .82rem; animation: tipFloat 1.15s ease-out forwards; pointer-events: none; white-space: nowrap; }
+      @keyframes tipFloat { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 18% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-42px) scale(1); } }
+
+      /* message */
+      .msg { margin: 3px 0 0; background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px;
+        font-size: .86rem; line-height: 1.5; min-height: 2.2em; }
+      .msg b { color: var(--accent); }
+
+      /* tickets: real receipt slips that print out */
+      .tickets { display: flex; gap: 8px; margin-top: 3px; }
+      .ticket { flex: 1 1 0; min-width: 0; background: var(--paper); color: var(--ink);
+        border: 1.5px solid #cbb183; border-radius: 4px; padding: 6px 10px 8px; cursor: pointer;
+        font-family: "Courier New", ui-monospace, monospace; font-size: .78rem; line-height: 1.45;
+        box-shadow: 0 3px 6px rgba(0,0,0,.18); position: relative; overflow: hidden;
+        background-image: repeating-linear-gradient(0deg, transparent 0 21px, rgba(160,120,60,.07) 21px 22px); }
+      .ticket.printing { animation: ticketPrint .55s ease-out; }
+      @keyframes ticketPrint { 0% { transform: translateY(-16px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+      .ticket::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+        background: linear-gradient(45deg, transparent 33.3%, var(--paper) 33.3% 66.6%, transparent 66.6%) 0 0 / 10px 10px repeat-x; }
+      .ticket.active { outline: 3px solid var(--gold); }
+      .ticket .tk-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px dashed rgba(122,74,33,.5); padding-bottom: 4px; margin-bottom: 5px; }
+      .ticket .tk-title { font-weight: 800; letter-spacing: .08em; color: var(--wood-dark); font-family: inherit; }
+      .ticket .tk-no { font-size: .72rem; color: var(--ink-soft); }
+      .ticket .tk-row { display: flex; gap: 6px; }
+      .ticket .tk-k { flex: none; width: 3.4em; color: var(--ink-soft); font-weight: 700; }
+      .ticket .tk-v { font-weight: 700; color: var(--wood-dark); word-break: break-all; }
+      .ticket .tk-v.wait { color: #b09a72; font-weight: 400; }
+      .ticket .tk-tap { font-size: .68rem; color: var(--ink-soft); text-align: right; }
+
+      /* menu boards */
+      .menu { margin-top: 4px; background: #33291f; border: 3px solid var(--wood-dark); border-radius: 12px; padding: 8px 10px 10px;
+        box-shadow: inset 0 0 0 2px rgba(255,233,184,.15); }
+      .menu h4 { margin: 3px 0 4px; font-size: .83rem; color: #ffe9b8; letter-spacing: .1em; }
+      .menu h4:first-child { margin-top: 0; }
+      .opts { display: flex; gap: 6px; flex-wrap: wrap; }
+      .opts5 .opt { flex: 1 1 17%; }
+      .opt { flex: 1 1 30%; min-height: 42px; border: 2px solid #8a6a42; border-radius: 8px; cursor: pointer;
+        background: linear-gradient(180deg, #fdf6df, #f0dfba); color: var(--ink); font-size: .92rem; font-weight: 700;
+        font-family: inherit; padding: 6px 4px; box-shadow: 0 3px 0 rgba(0,0,0,.35); transition: transform .06s, box-shadow .06s; touch-action: manipulation; }
+      .opt:active { transform: translateY(2px) scale(.97); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+      .opt.sel { background: linear-gradient(180deg, #a5d68a, #7cc653); color: #224d12; border-color: #4c7a3f; }
+
+      /* latte art minigame */
+      .latte { margin-top: 10px; background: linear-gradient(180deg, #fff8e6, #ffeec4); border: 2.5px solid #a87c14; border-radius: 12px; padding: 10px 12px 12px; }
+      .latte[hidden] { display: none; }
+      .latte .lt-title { font-weight: 800; color: #8a5a00; font-size: .92rem; margin-bottom: 8px; }
+      .latte .lt-track { position: relative; height: 26px; border: 2px solid var(--wood-dark); border-radius: 99px; background: #e8d9b8; overflow: hidden; }
+      .latte .lt-zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, #ffe98a, #ffd94d); border-left: 2px solid #a87c14; border-right: 2px solid #a87c14; }
+      .latte .lt-cursor { position: absolute; top: -2px; width: 6px; height: 30px; background: #b23e28; border-radius: 3px; box-shadow: 0 0 6px rgba(178,62,40,.7); }
+      .latte .lt-btn { margin-top: 10px; width: 100%; min-height: 48px; font-size: 1.05rem; }
+
+      /* rush + event strips */
+      .strip { margin-top: 10px; border-radius: 12px; padding: 9px 11px 11px; }
+      .strip[hidden] { display: none; }
+      .strip .st-head { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; font-size: .9rem; margin-bottom: 8px; }
+      .strip .st-head b { font-size: .95rem; }
+      .strip .pat { height: 9px; border: 2px solid var(--wood-dark); border-radius: 99px; background: var(--bar-bg); overflow: hidden; margin-top: 8px; }
+      .strip .pat i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); }
+      .strip .pat.low i { background: linear-gradient(90deg, #b23e28, #e2543e); }
+      .rush { background: #ffe9d2; border: 2.5px solid #c96a1e; }
+      .rush .st-head { color: #5f1d12; } .rush .st-head b { color: #8a3b12; }
+      .event { background: #e8f3ff; border: 2.5px solid #3a6ea5; }
+      .event .st-head { color: #173a5c; }
+      .event.bolt { background: #ffe3e3; border-color: #b23e28; }
+      .gbtn { min-height: 48px; border: 2.5px solid var(--wood-dark); border-radius: 10px; cursor: pointer; font-family: inherit;
+        font-size: 1rem; font-weight: 800; padding: 8px 18px; box-shadow: 0 3px 0 rgba(0,0,0,.3); transition: transform .06s, box-shadow .06s; touch-action: manipulation; }
+      .gbtn:active { transform: translateY(2px) scale(.98); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+      .gbtn.primary { background: linear-gradient(180deg, #e2543e, #b23e28); color: #fff8e3; }
+      .gbtn.green { background: linear-gradient(180deg, #a5d68a, #7cc653); color: #224d12; border-color: #4c7a3f; }
+      .gbtn.ghost { background: linear-gradient(180deg, #fdf6df, #f0dfba); color: var(--ink); }
+      .gbtn:disabled { opacity: .45; }
+
+      /* sticky action bar */
+      .actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(42,26,16,.96);
+        border-top: 2.5px solid var(--wood-dark); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+      .actionbar .in { max-width: 430px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+      .sel-summary { flex: 1 1 auto; min-width: 0; font-size: .8rem; font-weight: 700; color: #ffe9b8; line-height: 1.5; }
+      .sel-summary b { color: #fff; }
+      .actionbar .gbtn { flex: none; }
+
+      /* sections below */
+      .sec { margin-top: 14px; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
+      .sec h3 { margin: 0 0 10px; font-size: 1rem; color: var(--wood-dark); }
+      .sec h3 .sub { font-size: .78rem; color: var(--ink-soft); font-weight: 400; }
+      .dex { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .dexcard { background: var(--paper); border: 1.5px solid #cbb183; border-radius: 10px; padding: 8px; display: flex; gap: 8px; align-items: flex-start; }
+      .dexcard .dc-char { flex: none; width: 48px; height: 68px; display: flex; align-items: flex-end; justify-content: center; }
+      .dexcard .dc-char img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; image-rendering: pixelated; }
+      .dexcard .dc-name { font-weight: 800; color: var(--wood-dark); font-size: .9rem; }
+      .dexcard .dc-count { font-size: .75rem; color: var(--ink-soft); font-weight: 700; }
+      .dexcard .dc-order { font-size: .78rem; line-height: 1.5; margin-top: 2px; }
+      .dexcard .dc-order.locked { color: #b09a72; }
+      .story { background: var(--paper); border: 1.5px solid #cbb183; border-radius: 10px; padding: 9px 11px; font-size: .86rem; line-height: 1.65; margin-bottom: 8px; }
+      .story b { color: var(--wood-dark); display: block; margin-bottom: 2px; }
+      .story.locked { border-style: dashed; color: var(--ink-soft); }
+      .score { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: .88rem; }
+      .score .sc { background: var(--paper); border: 1.5px solid #cbb183; border-radius: 10px; padding: 8px 10px; }
+      .score .sc b { display: block; font-size: 1.15rem; color: var(--wood-dark); }
+      .grade { font-size: 2rem; font-weight: 900; color: var(--accent); }
+      .titlebar { margin-top: 10px; font-size: .85rem; line-height: 1.6; }
+      .titlebar .bar { height: 10px; border: 2px solid var(--wood-dark); border-radius: 99px; background: var(--bar-bg); overflow: hidden; margin-top: 4px; }
+      .titlebar .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f0a832, var(--gold)); }
+
+      /* day receipt overlay */
+      .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(20,10,4,.62); display: flex; align-items: center; justify-content: center; padding: 18px; }
+      .overlay[hidden] { display: none; }
+      .receipt { width: 100%; max-width: 320px; background: var(--paper); color: var(--ink); border-radius: 6px; padding: 18px 20px 20px;
+        font-family: "Courier New", ui-monospace, monospace; box-shadow: 0 12px 32px rgba(0,0,0,.5); text-align: center; }
+      .receipt.printing { animation: receiptPrint .7s ease-out; }
+      @keyframes receiptPrint { 0% { transform: translateY(-46px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+      .receipt h3 { margin: 0 0 4px; letter-spacing: .2em; font-size: 1rem; color: var(--wood-dark); }
+      .receipt .r-sub { font-size: .78rem; color: var(--ink-soft); margin-bottom: 10px; }
+      .receipt .r-row { display: flex; justify-content: space-between; font-size: .92rem; line-height: 2; border-bottom: 1.5px dashed rgba(122,74,33,.4); }
+      .receipt .r-grade { margin: 12px 0 4px; }
+      .receipt .gbtn { margin-top: 12px; width: 100%; font-family: inherit; }
+
+      /* sound / vibe controls */
+      .ctrls { display:flex; gap:6px; justify-content:flex-end; margin-bottom:2px; }
+      .ctrl-btn { width:32px; height:32px; min-height:32px; border-radius:999px; border:2px solid var(--wood-dark); background:#fff8e6; font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.25); transition:transform .18s cubic-bezier(.34,1.8,.64,1), box-shadow .12s, opacity .15s; touch-action:manipulation; }
+      .ctrl-btn:active { transform:scale(.92); box-shadow:0 1px 0 rgba(0,0,0,.25); }
+      .ctrl-btn.off { opacity:.48; filter:grayscale(.7); background:#e8d9b8; }
+      /* press bounce for all tappable buttons - tactile compensation */
+      .opt, .gbtn, .ticket { transition:transform .22s cubic-bezier(.34,1.9,.64,1), box-shadow .15s, background .15s, outline .15s !important; }
+      .opt:active, .gbtn:active { transform:translateY(2px) scale(.96) !important; }
+      .opt.sel { animation:selPop .28s cubic-bezier(.34,1.8,.64,1); }
+      @keyframes selPop { 0%{transform:scale(.96)} 55%{transform:scale(1.04)} 100%{transform:scale(1)} }
+      @media (prefers-reduced-motion: reduce) {
+        .chime, .steam i, .reze.idle img, .reze.walking img, .seat .char.waiting img, .queue i { animation: none !important; }
+        .ticket.printing, .receipt.printing { animation: none !important; }
+        .opt.sel { animation:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="ctrls"><button class="ctrl-btn" id="muteBtn" type="button" aria-label="音效开关">🔊</button><button class="ctrl-btn" id="vibeBtn" type="button" aria-label="震动开关">📳</button></div>
+      <div class="hud">
+        <span class="tag" id="hudDay">第 <b>1</b> 天</span>
+        <span class="tag">已服务 <b id="hudServed">0</b></span>
+        <span class="tag">小费 <b id="hudEarned">0</b> G</span>
+        <span class="tag">连对 <b id="hudStreak">0</b></span>
+        <span class="tag wide">称号 <b id="hudTitle">咖啡馆新人</b></span>
+      </div>
+
+      <div class="scene ph-morning" id="scene">
+        <div class="floor"></div>
+        <div class="win"><div class="sky"></div><div class="sun"></div><div class="street"></div></div>
+        <div class="door"></div>
+        <div class="chime"><i></i><b></b><em></em></div>
+        <div class="lamp l1"><i></i><b></b></div>
+        <div class="lamp l2"><i></i><b></b></div>
+        <div class="board"><b>今日菜单</b>黑咖啡 · 拿铁 · 红茶<br>橙汁 · 热牛奶 · 可乐<br>甜点看黑板下沿 →</div>
+        <div class="queue"><i></i><i></i><i></i></div>
+        <div class="seat seatA" id="seatA" hidden>
+          <div class="char waiting" id="charA"></div>
+          <div class="tbl"><span class="cup" id="cupA"></span></div>
+        </div>
+        <div class="seat seatB" id="seatB" hidden>
+          <div class="char waiting" id="charB"></div>
+          <div class="tbl"><span class="cup" id="cupB"></span></div>
+        </div>
+        <div class="bubble bubbleA" id="bubbleA"><span class="who"></span><span class="what"></span>
+          <div class="pat"><i></i></div><span class="patsec"></span></div>
+        <div class="bubble bubbleB" id="bubbleB"><span class="who"></span><span class="what"></span>
+          <div class="pat"><i></i></div><span class="patsec"></span></div>
+        <div class="bubble rushb" id="bubbleRush" hidden><span class="who"></span><span class="what"></span></div>
+        <div class="counter"></div>
+        <div class="cuprow">☕🥛🍵</div>
+        <div class="steam" style="left: 30px; bottom: 54px;"><i></i><i></i><i></i></div>
+        <div class="reze idle" id="rezeWalker"><span class="heartfx">♥</span><span id="rezeImg"></span></div>
+        <div class="petals" id="petals"></div>
+      </div>
+
+      <p class="msg" id="msg">开店啦——记住每位常客的「老样子」，配对全对就有小费。</p>
+
+      <div class="tickets" id="tickets"></div>
+
+      <div class="latte" id="latteBox" hidden>
+        <div class="lt-title">☕ 拉花时间！光标扫过金色区时按下「拉花」，成功 +10 G 小费</div>
+        <div class="lt-track" id="ltTrack"><div class="lt-zone" id="ltZone"></div><div class="lt-cursor" id="ltCursor"></div></div>
+        <button class="gbtn primary lt-btn" id="ltBtn" type="button">拉花！</button>
+      </div>
+
+      <div class="strip rush" id="rushBox" hidden>
+        <div class="st-head"><b id="rushName">赶时间单</b><span id="rushWant"></span></div>
+        <div class="opts" id="rushDrinks"></div>
+        <div class="pat" id="rushPat"><i></i></div>
+      </div>
+
+      <div class="strip event" id="eventBox" hidden>
+        <div class="st-head"><b id="eventTitle"></b><span id="eventText"></span></div>
+        <div class="opts" id="eventOpts"></div>
+        <div class="pat" id="eventPat" hidden><i></i></div>
+      </div>
+
+      <div class="menu" id="menuBox">
+        <h4>饮品</h4><div class="opts" id="optDrinks"></div>
+        <h4>甜点</h4><div class="opts" id="optDesserts"></div>
+        <h4>特殊要求</h4><div class="opts opts5" id="optSpecials"></div>
+      </div>
+
+      <div class="sec">
+        <h3>常客图鉴 <span class="sub">每人完美出单满 3 次，解锁 TA 的老样子</span></h3>
+        <div class="dex" id="dex"></div>
+      </div>
+
+      <div class="sec">
+        <h3>咖啡馆小故事 <span class="sub" id="storiesN">0 / 5</span></h3>
+        <div id="stories"></div>
+      </div>
+
+      <div class="sec">
+        <h3>总成绩单</h3>
+        <div class="score">
+          <div class="sc">累计服务<b id="scServed">0 位</b></div>
+          <div class="sc">累计完美<b id="scPerfect">0 单</b></div>
+          <div class="sc">最佳连胜<b id="scBest">0 连</b></div>
+          <div class="sc">综合评级<b class="grade" id="scGrade">—</b></div>
+        </div>
+        <div class="titlebar">当前称号：<b id="titleName">咖啡馆新人</b><span id="titleNext"></span>
+          <div class="bar"><i id="titleBar" style="width:0%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actionbar" id="actionbar">
+      <div class="in">
+        <div class="sel-summary" id="selSummary">饮品 — · 甜点 — · 要求 —</div>
+        <button class="gbtn ghost" id="hintBtn" type="button">问蕾塞</button>
+        <button class="gbtn primary" id="serveBtn" type="button">上菜</button>
+        <button class="gbtn green" id="nextBtn" type="button" hidden>下一位</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="receiptOverlay" hidden>
+      <div class="receipt" id="receiptCard">
+        <h3>蕾塞的咖啡馆</h3>
+        <div class="r-sub" id="rSub">营业日结算</div>
+        <div class="r-row"><span>服务人数</span><b id="rServed">0</b></div>
+        <div class="r-row"><span>完美出单</span><b id="rPerfect">0</b></div>
+        <div class="r-row"><span>最高连胜</span><b id="rBest">0</b></div>
+        <div class="r-row"><span>今日小费</span><b id="rTips">0 G</b></div>
+        <div class="r-row"><span>累计小费</span><b id="rTotal">0 G</b></div>
+        <div class="r-grade">今日评级 <span class="grade" id="rGrade">S</span></div>
+        <button class="gbtn primary" id="receiptBtn" type="button">开始下一天</button>
+      </div>
+    </div>
+
+
+<script>
+"use strict";
+/* ================= 原版数据（照主页内置版移植，台词与订单不改） ================= */
+var CAFE_DRINKS = ["黑咖啡", "拿铁", "红茶", "橙汁", "热牛奶", "可乐"];
+var CAFE_DESSERTS = ["布丁", "芝士蛋糕", "冰淇淋", "华夫饼", "黄油曲奇", "不加甜点"];
+var CAFE_GUESTS = {
+  denji: { drink: "拿铁", dessert: "华夫饼", special: "多糖",
+    first: "哦哦！这家店看着好高级！那个——我要拿铁，还要华夫饼，能多放糖浆吗？钱？下、下个月工资发了就……",
+    vague: "老样子！就是那个甜甜的、堆得高高的！",
+    happy: "呜哇——！好吃！这辈子值了！",
+    wrong: "唔……不是这个味儿。算了，能吃就行，我不挑！" },
+  makimaV: { drink: "红茶", dessert: "芝士蛋糕", special: "正常",
+    first: "一杯红茶，一块芝士蛋糕。麻烦你了——我会看着你做的哦。",
+    vague: "老样子。……你还记得吧？",
+    happy: "呵呵，做得很好。你果然是个好孩子呢。",
+    wrong: "这个嘛……先放着吧。你的心意，我记下了。" },
+  power: { drink: "可乐", dessert: "冰淇淋", special: "去冰",
+    first: "听好了，仆人！本大人要可乐，还要冰淇淋！动作快点！",
+    vague: "老样子！本大人的命令，还需要重复吗！",
+    happy: "哦哦！不愧是本大人的仆人！赏你看本大人吃完的荣誉！",
+    wrong: "哈？拿这种东西糊弄本大人？你的脑子也被恶魔吃了吗！" },
+  aki: { drink: "黑咖啡", dessert: "不加甜点", special: "少糖",
+    first: "黑咖啡。不加糖，也不用甜点。谢谢。",
+    vague: "老样子。麻烦了。",
+    happy: "……嗯，正好。谢了。",
+    wrong: "……放那儿吧。下次别浪费材料了。" },
+  himeno: { drink: "拿铁", dessert: "黄油曲奇", special: "正常",
+    first: "给姐姐来杯拿铁，再配块黄油曲奇——下班前的快乐，就靠它啦。",
+    vague: "老样子哦，新人君。可别让姐姐失望。",
+    happy: "哎呀——！真懂我！今晚陪姐姐喝一杯吧？",
+    wrong: "嗯？哈哈，谢啦，不过不是姐姐想要的那个呢。" },
+  kobeni: { drink: "热牛奶", dessert: "布丁", special: "少糖",
+    first: "那、那个……热牛奶，还有布丁……对不起，给你添麻烦了……",
+    vague: "老、老样子就可以……对不起对不起，我不是在催你……",
+    happy: "真、真的好好吃……呜……谢谢你，除了家人，你是第一个对我这么好的人……",
+    wrong: "对不起对不起！是我不好，我不该点这么复杂的……呜……" },
+  angel: { drink: "橙汁", dessert: "冰淇淋", special: "去冰",
+    first: "橙汁，还有冰淇淋。……别靠我太近，对你比较好。",
+    vague: "老样子。端稳点，别洒了，我可不想动。",
+    happy: "啊……谢谢。要一起吃吗？分你一半。",
+    wrong: "唔……算了。反正吃什么，都一样麻烦。" },
+  beam: { drink: "橙汁", dessert: "华夫饼", special: "多糖",
+    first: "比姆要橙汁！还要华夫饼！电次大人说好吃的东西，比姆都要试！",
+    vague: "老样子！比姆的老样子！快快快！",
+    happy: "哇啊——！好吃！电次大人也一定会喜欢的！",
+    wrong: "唔……比姆不喜欢这个。比姆想要上次那个！" },
+  violence: { drink: "红茶", dessert: "布丁", special: "正常",
+    first: "一杯红茶，一个布丁。麻烦轻一点放——我怕吓到窗台上的鸽子。",
+    vague: "老样子，谢谢。你身上没有恶意，我很安心。",
+    happy: "谢谢。你是个好人——心意和味道，都收到了。",
+    wrong: "唔……这个我用不上。不过心意，确实地收到了。" },
+  pochita: { drink: "热牛奶", dessert: "黄油曲奇", special: "打包",
+    first: "汪！汪汪！（翻译：热牛奶！还要那个香香的、脆脆的圆饼干！）",
+    vague: "汪汪！（翻译：老样子！快点快点，尾巴已经摇起来了！）",
+    happy: "汪汪汪！！（它把脸埋进曲奇里，尾巴摇成了残影）",
+    wrong: "呜……（它耷拉下耳朵，用鼻子把盘子拱到了一边）" },
+  kishibe: { drink: "黑咖啡", dessert: "黄油曲奇", special: "少糖",
+    first: "黑咖啡。曲奇也来一块——别告诉那帮小子，老头子也是要面子的。",
+    vague: "老样子。小子，手艺别退步。",
+    happy: "哦？眼光不错，味道也不错。以后跟我混吧。",
+    wrong: "……拿走。猎人不需要……算了，下次注意。" }
+};
+var CAFE_STORIES = [
+  { at: 80, title: "蕾塞的方糖", body: "蕾塞说，她判断客人心情的方法很简单：开心的人放一块糖，心事重的人放两块——第二块，是替没说出口的话甜的。" },
+  { at: 200, title: "秋的固定座位", body: "秋总坐窗边第二个位置。蕾塞说，那个位置能看见整条街——他像是在等一个不会回来的人，也在守着所有会回来的人。" },
+  { at: 380, title: "帕瓦大人的赊账", body: "帕瓦的赊账本已经记了厚厚一沓。蕾塞笑着说不急：那位大人每次来，店里都会热闹三分——热闹，是无价的。" },
+  { at: 600, title: "深夜的客人", body: "打烊前，玛奇玛偶尔会独自来，点一杯红茶，坐到最后一位。她什么都不说，只是看着窗外——像在听很远很远地方的动静。" },
+  { at: 900, title: "拉花练习", body: "蕾塞开始教你拉花。第一杯的心歪歪扭扭，她却认真地拍了照：这是你在这家店留下的第一个作品。工资之外，你好像还赚到了别的东西。" }
+];
+var CAFE_REZE_LINES = [
+  "蕾塞擦着杯子，轻声说：「记住客人的喜好，就是记住他们这个人哦。」",
+  "蕾塞路过时眨眨眼：「刚才那位，是不是又说『老样子』？他们呀，就爱看你记得住。」",
+  "蕾塞往花瓶里换了支新花：「店里不忙的时候，就想想大家的老样子吧。」",
+  "蕾塞小声哼着歌，心情很好的样子：「今天的客人，应该都会很温柔。」"
+];
+var CAFE_SPECIALS = ["正常", "少糖", "去冰", "多糖", "打包"];
+var CAFE_SPEC_LINE = { "正常": "正常做就行，什么都不用改。", "少糖": "少放点糖。", "去冰": "不要冰。", "多糖": "糖要多多的！", "打包": "打包带走。" };
+var NAMES = { denji: "电次", makimaV: "玛奇玛", power: "帕瓦", aki: "秋", himeno: "姬野", kobeni: "小红", angel: "天使", beam: "比姆", violence: "暴力魔人", pochita: "波奇塔", kishibe: "岸边" };
+var TITLES = [
+  { n: "咖啡馆新人", at: 0 }, { n: "熟练店员", at: 5 }, { n: "老样子杀手", at: 12 },
+  { n: "拉花匠人", at: 25 }, { n: "街角名店", at: 40 }, { n: "咖啡馆之星", at: 60 }
+];
+var CAFE_PEAK_SEC = 45, CAFE_CALM_SEC = 90;
+var LATTE_DRINKS = { "拿铁": 1, "热牛奶": 1 };
+
+/* ================= 精灵（各人像素小样页 compose 原帧：32×44 定版，逐人从自己小样页生成） ================= */
+var SPRITES = {"denji":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABbUlEQVR42u2YMW5CMQyGOUIHZlQVhgoQHRhZeoCeoHfo0BsgsbH0EnSnEgdAnICVAXEDhqq7kR+YhrxnxwkJIBRLvx7PcewvTvQeUKvdsq0mb3BujCYHO3G7+AApgStGk4NNbEsTo5F65UQeW6qVpwD4/nwpFNT+i0FctXhqCAJQdQCD7nYLggFgMy9kfubug8+AVHz83iqJikpjUbYAE3XqDyVREW4syhn4/RntCx1s+treF0Cj1gMUPhw72jkA5p6eyDTHWFVxunq9XlmYzfy/O4LMvOoHEQtwaLV0lQCCvhfYCUUAoQNe9rddA2q1nIHpc7WbRPNRxeqXs5N7bwAzoQRixyUDIDWfno/iYu4XQFM8GYC2eDQAG8Jn9UEAOIEUC8DOp3r4VHXFBNC0X8qpBuh1+5WHMBmAbY+NFiCEj3BOtB+pGYCDQB/nj/5fQQbIABkgA4BlLn8ygMWgVwIgX1KAr/EQTLn8WtsBO5ovKHmUeMUAAAAASUVORK5CYII=","w":32,"h":44},"makimaV":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAuCAYAAABJcBuEAAABcElEQVR42u2XPU4DMRCFU3EAWgRCKVbiR1BQhIoDpKGhp6OmpEAcgIaeXIArkJoeKRW0KaAGidroGV5kJvb+2OMshUd62l2PZ97n0SbSDgYlOsTz+MS0UW/GWUDYbH55brVyiNjTZwMwb7Pgs8ypAqD5y+TKika4uqYyrwpQra/9Ec0pmc8yAYRtfru1BCBzWQDe739Oh6sEkLk8E/g1Wjq9J5cMgOKH0cGi0efjnZU0lWvclwzgmhOAJk8Xp8EpECLLBFwTQFBZAGheB9F0etRGmX99zA30OpsuALhWB4Ec97kA6MP1ZACuQ9Vwz8o1cAFoqA5AEcCXQ+3N7jAdAE16B/CNuACs/B3wQYQAsBc10QD8mWkCUK0A+MeC++3NHQN1BWCdr2dngMP94yhFA7ihBRAdIQCOmApBqHyc+AzqzLHGF7A3ANVvw38L0DZfAApAASgABUAlugKoml+PKyN1drRh2uaTAo3q1LSnqf83bx7GtdFAav0AAAAASUVORK5CYII=","w":32,"h":46},"power":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABwUlEQVR42u2Xv0oEMRDG9yksBUVsPDjB7rCwEStrwfp8A59C8Gorax/gWjsRbGyEAwsbK7ESFG2EyAQ+yI7J3GQygsoNfOyFzJ9fspvk0nUKm41Goas0S0zP3q5Pw+fjNIp+U0KI2jnlfB7ODqKaintIDeFZtBoCI/8pgLkQtcnC/WVUbZwJAMW0cgFAsvXVjW/iBSUfF4Cn8SCcDJfiMxofdQg9H1eA94vtmBiiNgeQfFwAwt1+TEzPEkDJRw0gQeT0Mp1E1XyMql2wdQWUiot7wN54ErT6eH2OwteO9rw4AkjbIgCIS8VzADkIykG5TAC0LaM93D3qFSoB3NzOoi/isLWrARDMZ8AKkM4A1Un7FgBVq8AKIEkNgHVdA4AYNQCHwbR5zED6ClT2KwD4mm0BQC518RYAUglABTFv/9cASOdC1Wvg7zFXKKfcGWK6HWET2drcMevqeGi/olEwQViLrywPfAAkiPPDNbH4AuBvA2AVSADkVwKguGYAJLEANBVPIaSlVgJI+5sMo6dDhisFkPrdjF88tH3/AwAHDV2904NH2+8GwIto+92K838/NT6uAPjSa3zMlltiPLnGJ2dfEGL+9VKl7U4AAAAASUVORK5CYII=","w":32,"h":44},"aki":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABnUlEQVR42u2XMUsDQRCF7ycI5ggJBEKiByro1WksAoIiWJraxt7KKj8jnZWNvY0/wlbQ1j4iYj8yBy+Mc7t3u3ebHMotPC6bnXnvyyxXJIpqrN2DCUFREytYeDJK6fHuhhoD4HCGcB23i4JNgM3OZrcrrQ1ET6FusDcIpoCGkOFQp5dQ6QRChclQKa8phA4vBQg9BW+AxieAKdgM6e2pMLDs3AnAdAUwlgGmz6Y6bwDdzPvBKM2Jv5ey1WivSgB1VAlANvPz+GSWkw6y1egf4QSwtd371fzx+U2T63vixU/eawBbDTzgWRh+eXpEpgnAnE2k+fJhngPQNd4TyN6E5JBY3e4ge5rudnF1vpLt/rmX/eCDvTfAfCfNNJ1e0Nfy3RrIZ1yD/mAAEEA4iNWJ+5mw1+HBATRIYwCAAACmslEAeQWYiKlubQCQ/NUmkEoAuFOWhIGKgCQE12o/JwD9LvtKQmg/LwB5HVUhTJ7eK477NB7veYl7gv0HbAE0hMm87LwFaAFagBbg7wMMh/uk5XL2fwBeX55Jy+WsbP0Ai6JjlwyTq1UAAAAASUVORK5CYII=","w":32,"h":44},"himeno":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABnUlEQVR42mNgIAGoGev9h2G92pL/yHxkzEBtADPYPSMGjHFZjO4wqloOcwC6hSKyUngdRFUHEGMhzR0Awt8vb8FwEA8fLxiD5JDlqeoAW2cPuEUgNswxMipKKJjqDkC2GNkBMN+Khwb8BwEuBfX//ke20iYE0B2B7oCdbx6BLQexaeIAkKEwRyBbjgtT3QGPVjbjtfBAVQacDVJLk0RIyGJ031PdAYRCAd33VC8NkcWQHQNio6unWj2grKbzHx2bWDr///T+BQoGiWFTS1XL0S0WEBQBY0IOIctiETEpMEZ3wNXzB3A6ACSH7gCQGSAzYWaNOmBoOQBXIlwxfxLJiZAsB6DnBHy5AOYodAfAzKS6A0AWEhMCNHMAcgjAfE93B2DDVHEAzDBkjdgwLARwycM8gW4mQYBcu+FzALasis0ByOaR5ABYLYcrW+KzGDm4kWtOkhyAr0YkBuMzk+IqmVQHUL1NQFcHgACuMh5bTgGppXoPedQBow4YdcCoA0a2A/LcDP6D8IkV7f9hbBAmVp5ioCUl8B8bJlZ+UAMA8MP0ZgTPgkYAAAAASUVORK5CYII=","w":32,"h":44},"kobeni":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABqElEQVR42u2Yv0oDQRDG09mFJEUUA0EweBDEVJaCtYKIvT5AnsBnsUqZ0jKlhU9glbyClYrYjnyrc0wme+fdzl7+SBY+btnZne/H3maze7XappTD3jFBsfqVNv8aPznlJS/ab/MB8lQZQIiimF+fJmTRSs3NEDHMB90WLc18en7ipOtBs7B2ALdnvTnRbOLa8YSy4sGvQZsjYX+/kYqNWTqGMabFKAemRkQ0e7iii357AQBtiP10mszNQFSAXmsnEwCxPIBSED6Az/dXJ2ki4dJ4ZTNQUqbNSA7+GI1cQn5Cj8O7hTpege7LuUwA2ty9619jCcKSfc3bsG5/G99nTjli0f6CNQAvMJYEQV3HowHoxI1mO1caIhhKrgEM5kOGBtKS/ZBn+vJsA8A+ngWQXN445QHIWQgGkMcsNs2S70hmAvCdCbWZz7xygCJtZgAeZD0VBwFg9UKo7+51S5tjjC9X4SK3UusMBG3LVnMfxNJuRNFuSGsBgMVkUbQ7YhmY6B8ouBwlA2LJnxnqMlbZZ5otwBZgpQCdzgFpFYn9H4B6vUlaRWJ/lW8P8kU3LVB+KAAAAABJRU5ErkJggg==","w":32,"h":44},"angel":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAB5ElEQVR42uWYv0oDQRDG09mLRyCQKhKw0TyAYJXSJmWavIBYWohPkNIHOH2EYO0DGNBeW4VUp4iIiCgjczAymds/s3e7GHThg1tm8n2//XNXpNVSjPnlFOqo1XSgCRQ5wN1+PRV5PJBf2QEcN6cTqKNowQ+zk1J1QWrB8OCm4cEgsVZt0vnBLqgBYocHAWg0HQ/+IECIWV0A52VMce5JAGAxL2WbJwOgIBuADyIYgBsfjwZLkgCmug3KGP7+8elc8ddbAYd7XdhcXyufJYCpbgPArEq4D4BWKY19PTaAJQgtgNTsaFzK1+cEoIkE6Pe3VRA+YUa73S39yJNnegHoWRtIQTyQA/A8KwD/Mb46NB8OR/DyeP+jjaxTiuZYlwDXtws3gOkOcAA+J9kAZB9KHkEl3AdgMiUIDmDrCwIgCA0AigBcPSoAuQvUzM8/NoDxS0gA/KK5zDVCb+7nBcBVm14rXAUpFID7OQHwlUHxj0iMHeCe+OwFQPFalnWg19sKEv6Ge3BvI4CESAVgDecAsikGgM1btQMSQppr6kE7YKo1BSCI1QZwQcQ4Am84AaTaATXA/96B1JdQ9SeFibQpgGr1NM4urirNO5McUE/Pr0DPmprLM2iQMZemFm3g6qQ0tZUH+AZQclLvs/WrFQAAAABJRU5ErkJggg==","w":32,"h":44},"beam":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABj0lEQVR42u2WPU7EQAyFcwnoEB0SEgUl3SLKrVaiWIrlCOwREA0XQJwBUXEDjsABuAT9VkEv0iBjPDO2x0OEhKWn/Dl+3zhOlGFoiOXN4wgNc0QynwWCm0Nnq21/iKPTxSiZUyGni7HGnEKEgaDQxeVWbZ6Ee5ohvOZhEJa2S0MJuQHoc987OP4qTPe5pDz3PFjNaxAm84/X++mmnLkEUspFLdQ0AezeX8IeAWqZABAUwPsIKIB7EHEzVQ2A5ze/hrQY2qhRNwAuybBbB9aH+yON0jH2XQCl1SQDun1eXk3i5xG1zpnMIe3qeQfUEDmAGph3RtQApcKl6Q/rQC+FAHhW3jSIvMDbw2pSc/t/+zGEAWD1WkMXQGpxq9wAs3cgqgvqGbAOk7YDkkIANN+B3PUsQLohbRebu2+6vn36ca6kXF3VDODYYpYDUA8hTa6Zn5xvxH0JgNdV/ZxoVmbJM0dt9SmvtPp/gL8NUCqsBaB5zVF7l03veiuAVLx2PXT1kpH699sT0recf9M1OVJ8As1Sp63HN0tQAAAAAElFTkSuQmCC","w":32,"h":44},"violence":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABgElEQVR42u2YsUsDMRTGb1dQwXbo4FCwKIJ/wCHqJgiOzq6Cm+Dm6uTexcG1f0g3cXKxu6OIHIpj5Au88hqTa8x7dwVN4OOueXnv+zW5S2iLIrF9fb4ZrqKt5hq3BoLiz0/jGbPyoLTifTSmMfPb4c1UBMD71CFC5gTg9qlCuOaT0Z5VaAZ4XAWCF+GF6d4156DqAFR40N8ILgHFVADom1aPF1Z86uc9A25eEgSSRtd9W4CuPgAfBM/BVRXg/eVhKpjzz5AqANYQBSDcn1+d/QBwITDGzRMB8F1uc+fQikA4APooLt4ZfeZc3d62V6HxordhsLVrJBLthFJzEQQS1zs9b8Fy/8h8VK8zQl8IgOqoAbgQdeZ/FyAm3jgAtLS8sjiAVmYA68s1D8AdD+UlSAKgV0xjJ6RavwKoxneGJDHndZIAJveXIgDkiwDqDqXVtW7UIZQEEHMqxgKI28IBfBAwp5gPRP3XcQbIABkgA/xvgOOTU+NTbLyxf0dj43XtGyaAuEQTyGPNAAAAAElFTkSuQmCC","w":32,"h":44},"pochita":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABSklEQVR42u2WOwoCMRCG9ww2grB4AwsLb7DVgqWlJ/AMFl7Dbhsv4AHsPIOFpZ1gZR1JYGAZJ5NMXhZm4Iclm83/ZXbyaJoaNWoExHqzVffHU53OFyP9rNuKQmCAIqaL5Upp2TIA77OagzAAfp8NwFUDRQC4GqgZqBn4jwzcdpMvAN1WBOB9mLPKAqBnJwWAjCQxd5naFA2hB6DCZkhFMASY40NGi4Lg+oohIO0wKIQvwLg/9BVB/BRgXHSpfoGoKDkAPCsKgPomGMBW2ZJVIF6W1Lr3MffpGwyQSlEAEjBuDK+TznfAfdsa+UKQAGAsBdDGr743oiBEAPgItX2M2wHA1c/r/7sAihSgD4QaOqWuR1pDF3csuwBYcwZCdBBxECEAUZcSVy2AafZbUShAknuhdBfE+0ASY1sm2tnUyDbzJCAcFABkMSsVH4s5L6qzWSfvAAAAAElFTkSuQmCC","w":32,"h":44},"kishibe":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABtUlEQVR42u2Wv0rEQBDG8wgW/oVTQTSNoJ0cooXCgRyS1nuGKywsRV9AsBZsYiGWvoSVlZUHFvZiIb5B5MvxhbnJXP7cRq9wBz4ymc3O/HZ2L5cgKLHnx8sE+ni9T+jz/uGqN3aMfuBiSGAVYezrKU5V9lxjAPQpCaCLyuedAJiUxfSKrY5ActwJgCuRyQfxWQ4AMUgCcDsa7cDxYTuVBLLijXVAApz3e1kh+CxmxZ0B9H6zECxcW8kB6Lg+FxMBYE/1FqAIJFuv4/KM8Fw4d4CJ5GGjT0XtMJNzB14G7yOn/PZi2AVe7/rRiBhHR+DLM4Bczi8jDVB2dX4JaQC5LShCyXvZbieA5dWNZHe/kwnJZOz78y3VwmIrFe85jmcxR+ZArBYANDu3lNCvC6CFXM4AhCgCsIp7AA/gBNCNTiYGkHP9FvgzUAuACa2VSAAtqwMcqwwgPzRPO2Gh8D8PjRvXuSp9hMhJsn17B0e1hDk6T2lxGFfVBIDejlIAqakCXN/EuZ+QVWRzeyfVr3TgzwGs94AH8AD/F8CyugBB0+YBpgrQ3WollqqOO9v6/Exiqep4kf0AbwIgSuYhdtIAAAAASUVORK5CYII=","w":32,"h":44},"reze":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAB8ElEQVR42u2XPUsDQRCG8xMEReHQ2PiNpkhnSkksUlgINhZinc7C0j+gWFtaWAXFTrAMWllYWYmlbUCJYCWszOEs49ze3ezdbKpbeLnLzt68z+7OfaRWq5qwtVYPjY/GbqgK5ErQ27u08jVfjLbkENozRwARRAhzL4iQAKJ6KJrQvA2cSluFUuau5BLzcgDNtrk4u7OiBmiYiDfb/ndD1qzjhFR8RVjcewvyAKAdPJ2b/scgPnIAGoubDwBfIhcAGjS6rVQAiFkIKYBrj7hGV9dxwvefYSxXDfA4XKMGgAnR6PPmxELw6qfjVACct9hfkeX1cQg1gLSqlz6MvIswD0ZimvkYDvXopaaiNyHv4wbfX8NYtBDpOcZxDFWhryKaAEwg8dTkbKYQgAKqANDZvb48JmYIfXQMX4XC34Z09hRgbnnznzgAXIurUOrj1AUAAtPu/rEF4HG6DSoAdIZojn0IQldIHYAmRoD+7X0CgIKqAfAik65A6QJEAJ7YteeuFcDrVf6azUzPGy7YAlc/SP2/ISTtdHbN0kIjUzAmGAAaZJnDMShAlmAM7HkQANe7Ia8/LMDzgzWC87EA8DdfXr96q9dXDAiKjQNAH8YrgAogiPnR9ro57e1YwW9JTBWguxEZepTE1NpaNGG4JLG89gu/St2l9LnC1wAAAABJRU5ErkJggg==","w":32,"h":44},"rezeWalk":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAB6ElEQVR42u2Wv0sDMRTH+ycIisKhdfE32qGbHaV1uMFBcHEQ524Ojv4DirOjg1NR3ATHopODk5M4uhYUBSch8oIvvL7L5ZLeS0Fs4Mtdk9z7fvLyLr1KZdT+Smss76sQDd1QFMgWoL1zbhRqPp9s+ENIrxwBvCBimAdBxATwqodBA6qXrlV5WShlbgvuY14OoN5UZyc3RtQADTPj9Wb42+BatQ5IxTPCxoO3oAgA2t7Dqeq8dfWVA9Ax3UIAeIpsAGhQSxu5ADBmIHwBbHvE9XFxqQO+fve0bDXAx+EZMQAMiEbvV0cGglc/nScCYH3FfousqI9DiAHkVb3vYRRchEUwPqbOYzjW0UtNvf4Jbf3c5Ouz11eI9B7GUPy5gb+MaBAwmhifdgoBKKAYAAZ/frrPrBD6aAZ4Fkp9H+LqKcDM4nqfOAA8h1ko/YHKAUBgmu4eGgC+eroN4gBojqtGEJqhKAAYGAE617cZALoVogC0CH0zIFKACEAD2/bclgExAGhTk7Oq1dpWC3M1p2AOzKXwYgBo4DKHKwUQawjgEsyBFUcBsB3LRf1xAR7vjBHcDwWA//EU9Yu3anVJgaDYOAD04fgI4P8BHGyuquP2lhH8Fjd3mcB9upYoeo0CkGeykowpLnGAWCY/kZisBa1dRdMAAAAASUVORK5CYII=","w":32,"h":44},"rezeWalk2":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAB5klEQVR42u2XPUsDQRCG8xMEReHQ2PiNpkhnSkksUlgINhZinc7C0j+gWFtaWAXFTrAMWllYWYmlbUCJYCWszOEs49zefuRmD5QsvOxldzPvs5O5vUulMmp/pTWW91WISjcUBTIF6Oyca4Wazycb/hDSO0cAL4gY5kEQMQG86mHYgOqlZ1ReFgqZm4L7mBcDqDfV2cmNFjVAw8x8vRl+N9h2nQak4hlh88E/gQsA2t7Dqeq+9dKeA9C5tIUA8BSZANCg1m7kAsCchvAFMP1GXIOLyzTg61c/lakG+Dx8RwwAA6LR+9WRhuDVT9eJABhvsZ8ic41xCDGAvKr3PYyCi9AF42NqPYZjHb3U1OtJyMe4wedHPxUtRHpN56mGfiuiQcAEgk+MT1sFayicGADuDvT8dJ/ZJYzRNSIACIG7pwAzi+u/xAEwC4VfTk0AIDBt7x5qAD4vDkB3iOY4hiA0Q1EygIYI0L2+zQDgGlEAXmQ+GRApQArAM2CqCboG7wQRAOinJmdVq7WtFuZqVsEaWCv+3xCCooHNHPqoADbBGshYFADT0ewajwvweKeN4LoUAP7gcY2Lt2p1SYGg2DgAjOH8COB/AhxsrqrjzpYWfC4doL2WKNr7wIm1lWRMcfnAldJscK72DSSUrw2dxw+OAAAAAElFTkSuQmCC","w":32,"h":44}};
+function spriteImg(id) {
+  var s = SPRITES[id]; if (!s) return "";
+  return '<img src="' + s.img + '" alt="" draggable="false">';
+}
+/* ================= 音效 (WebAudio 合成) + 触感 ================= */
+var _ac = null, _master = null;
+function ac() {
+  if (typeof S !== "undefined" && S.muted) return null;
+  try {
+    if (!_ac) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      _ac = new AC();
+      _master = _ac.createGain(); _master.gain.value = 0.32; _master.connect(_ac.destination);
+    }
+    if (_ac.state === "suspended") _ac.resume();
+    return _ac;
+  } catch(e){ return null; }
+}
+function tone(freq, dur, type, vol, delay, slideTo) {
+  var c = ac(); if (!c || ! _master) return;
+  try {
+    var t0 = c.currentTime + (delay||0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type||"sine"; o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo), t0+dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol||0.5, t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.connect(g); g.connect(_master); o.start(t0); o.stop(t0+dur+0.05);
+  } catch(e){}
+}
+function noiseSfx(dur, freq, vol, delay, q) {
+  var c = ac(); if (!c || !_master) return;
+  try {
+    var t0 = c.currentTime + (delay||0);
+    var len = Math.max(1, Math.floor(c.sampleRate*dur));
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    var src = c.createBufferSource(); src.buffer=buf;
+    var f = c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq||1200; f.Q.value=q||0.8;
+    var g = c.createGain(); g.gain.setValueAtTime(vol||0.4, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    src.connect(f); f.connect(g); g.connect(_master); src.start(t0);
+  } catch(e){}
+}
+function buzz(pat){ try{ if (typeof S!=="undefined" && S.vibeOn===false) return; if (navigator.vibrate) navigator.vibrate(pat); }catch(e){} }
+var SFX = {
+  click: function(){ tone(820,0.07,"triangle",0.35,0); noiseSfx(0.04,2600,0.18,0,1.2); },
+  select: function(){ tone(1320,0.09,"sine",0.32,0); tone(1760,0.08,"sine",0.22,0.04); noiseSfx(0.05,3400,0.15,0,1); },
+  pour: function(){ noiseSfx(0.22,900,0.28,0,0.6); noiseSfx(0.16,620,0.18,0.06,0.7); },
+  doorbell: function(){ tone(1318,0.38,"sine",0.42,0); tone(1046,0.5,"sine",0.38,0.16); tone(1568,0.22,"sine",0.14,0); },
+  serve: function(){ tone(1568,0.14,"sine",0.4,0); tone(2093,0.1,"sine",0.22,0.05); noiseSfx(0.07,1800,0.2,0.02,0.9); tone(340,0.06,"triangle",0.14,0.12); tone(340,0.06,"triangle",0.12,0.24); },
+  perfect: function(){ tone(523,0.14,"sine",0.4,0); tone(659,0.14,"sine",0.4,0.09); tone(784,0.22,"sine",0.45,0.18); tone(2093,0.12,"sine",0.35,0.28); tone(2093,0.14,"sine",0.3,0.4); noiseSfx(0.08,3800,0.18,0.28,1); },
+  good: function(){ tone(659,0.13,"sine",0.38,0); tone(880,0.18,"sine",0.38,0.1); },
+  wrong: function(){ tone(196,0.32,"sawtooth",0.22,0,150); tone(147,0.28,"triangle",0.28,0.02,110); },
+  latteRustle: function(){ noiseSfx(0.09,2400,0.10,0,0.7); },
+  latteOk: function(){ noiseSfx(0.14,700,0.35,0,0.6); tone(1046,0.12,"sine",0.3,0.06); tone(1318,0.12,"sine",0.3,0.16); tone(1760,0.2,"sine",0.28,0.26); },
+  latteFail: function(){ tone(520,0.42,"sine",0.3,0,240); },
+  rushBell: function(){ for(var i=0;i<3;i++){ tone(1568,0.09,"square",0.16,i*0.11); tone(1568,0.09,"square",0.12,i*0.11+0.05);} },
+  bolt: function(){ tone(220,0.08,"square",0.32,0); tone(880,0.12,"sine",0.36,0.09); tone(1108,0.16,"sine",0.32,0.19); },
+  streak: function(){ tone(523,0.11,"square",0.18,0); tone(659,0.11,"square",0.18,0.09); tone(784,0.11,"square",0.2,0.18); tone(1046,0.26,"square",0.22,0.27); },
+  printer: function(){ noiseSfx(0.5,2800,0.22,0,0.5); noiseSfx(0.18,900,0.3,0.52,0.7); tone(740,0.08,"triangle",0.18,0.54); },
+  harp: function(){ var ns=[523,587,659,784,880,1046]; for(var i=0;i<ns.length;i++) tone(ns[i],0.28,"sine",0.26,i*0.06); },
+  tick: function(){ tone(1180,0.045,"sine",0.16,0); },
+  leave: function(){ tone(659,0.16,"sine",0.32,0); tone(440,0.26,"sine",0.3,0.13); },
+  hintSfx: function(){ tone(988,0.12,"sine",0.28,0); tone(1318,0.14,"sine",0.24,0.08); }
+};
+function updateCtrlBtns(){
+  var m=document.getElementById("muteBtn"), v=document.getElementById("vibeBtn");
+  if(m){ m.textContent = S.muted ? "🔇" : "🔊"; m.classList.toggle("off", !!S.muted); }
+  if(v){ v.textContent = S.vibeOn===false ? "🔕" : "📳"; v.classList.toggle("off", S.vibeOn===false); }
+}
+
+/* ================= 存档（损坏自愈） ================= */
+var SAVE_KEY = "lei-sai-ka-fei-guan-v1";
+function defSave() {
+  return { v: 1, known: {}, earned: 0, stories: 0, dex: {}, totalPerfect: 0,
+    bestStreak: 0, streak: 0, servedTotal: 0, daysDone: 0, muted: false, vibeOn: true,
+    day: { served: 0, perfect: 0, best: 0, tips: 0 } };
+}
+function num(x, d) { x = Number(x); return isFinite(x) && x >= 0 ? Math.floor(x) : d; }
+function loadSave() {
+  var S = defSave();
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return S;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== "object") return S;
+    S.earned = num(d.earned, 0); S.stories = Math.min(CAFE_STORIES.length, num(d.stories, 0));
+    S.totalPerfect = num(d.totalPerfect, 0); S.bestStreak = num(d.bestStreak, 0);
+    S.streak = num(d.streak, 0); S.servedTotal = num(d.servedTotal, 0); S.daysDone = num(d.daysDone, 0);
+    if (typeof d.muted === "boolean") S.muted = d.muted;
+    if (typeof d.vibeOn === "boolean") S.vibeOn = d.vibeOn;
+    if (d.known && typeof d.known === "object") for (var k in d.known) if (CAFE_GUESTS[k] && d.known[k]) S.known[k] = true;
+    if (d.dex && typeof d.dex === "object") for (var k2 in d.dex) if (CAFE_GUESTS[k2]) S.dex[k2] = num(d.dex[k2], 0);
+    if (d.day && typeof d.day === "object") S.day = { served: Math.min(4, num(d.day.served, 0)), perfect: num(d.day.perfect, 0), best: num(d.day.best, 0), tips: num(d.day.tips, 0) };
+    return S;
+  } catch (e) { return defSave(); }
+}
+var S = loadSave();
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ================= DOM ================= */
+function $(id) { return document.getElementById(id); }
+var sceneEl = $("scene"), msgEl = $("msg"), ticketsEl = $("tickets");
+var seatEls = [$("seatA"), $("seatB")], charEls = [$("charA"), $("charB")], cupEls = [$("cupA"), $("cupB")];
+var bubEls = [$("bubbleA"), $("bubbleB")];
+var rezeEl = $("rezeWalker");
+$("rezeImg").innerHTML = spriteImg("reze");
+/* 蕾塞行走换帧：用定版小样的两帧行走图交替，停下切回站立帧 */
+var rezeFrameTimer = null;
+function rezeSetFrame(id) { $("rezeImg").innerHTML = spriteImg(id); }
+function rezeStartWalk() {
+  var f = 0;
+  rezeSetFrame("rezeWalk");
+  if (rezeFrameTimer) clearInterval(rezeFrameTimer);
+  rezeFrameTimer = setInterval(function () { f = 1 - f; rezeSetFrame(f ? "rezeWalk2" : "rezeWalk"); }, 170);
+}
+function rezeStopWalk() {
+  if (rezeFrameTimer) { clearInterval(rezeFrameTimer); rezeFrameTimer = null; }
+  rezeSetFrame("reze");
+}
+
+/* 输入：pointerdown + touchstart + click 兜底去重（防 iOS WebView 吞点击） */
+function onTap(el, fn) {
+  var last = 0;
+  function h(e) {
+    /* performance.now 而非 Date.now：某些 WebView/测试环境会冻结
+       Date.now，冻结后差值恒为 0，去重会把第二次点击永久吞掉 */
+    var now = performance.now();
+    if (now - last < 400) return;
+    last = now;
+    if (e && e.cancelable) e.preventDefault();
+    try{ ac(); SFX.click(); buzz(10); }catch(_e){}
+    fn(e);
+  }
+  el.addEventListener("pointerdown", h);
+  el.addEventListener("touchstart", h, { passive: false });
+  el.addEventListener("click", h);
+}
+function mkBtn(text, cls, fn) {
+  var b = document.createElement("button");
+  b.type = "button"; b.className = cls; b.textContent = text;
+  onTap(b, fn);
+  return b;
+}
+
+/* ================= 运行时状态 ================= */
+function cafeDay() { return S.daysDone + 1; }
+function isPeak() { return cafeDay() % 3 === 0; }
+var guests = [];        /* {slot,id,first,hinted,sel,total,remain,rate,frozen,done} */
+var activeSlot = 0;
+var rush = null;        /* {id,drink,remain,total} */
+var rushesToday = 0, rushSpawnedFor = -1;
+var evt = null;         /* {kind:'bolt'|'extra', guest?, dessert?, remain, total} */
+var serving = false, servingSince = 0, spawning = false;
+var lastId = null;
+var started = false;
+
+function activeGuest() {
+  for (var i = 0; i < guests.length; i++) if (guests[i].slot === activeSlot && !guests[i].done) return guests[i];
+  return guests.length ? guests[0] : null;
+}
+function orderText(g) { return g.drink + "＋" + g.dessert + "（" + g.special + "）"; }
+function titleIdx() { var t = 0; for (var i = 0; i < TITLES.length; i++) if (S.totalPerfect >= TITLES[i].at) t = i; return t; }
+
+/* ================= 渲染 ================= */
+function renderHud() {
+  var d = $("hudDay");
+  d.innerHTML = "第 <b>" + cafeDay() + "</b> 天" + (isPeak() ? " · 高峰" : "");
+  d.classList.toggle("peak", isPeak());
+  $("hudServed").textContent = S.day.served + " / 5";
+  $("hudEarned").textContent = S.earned;
+  $("hudStreak").textContent = S.streak;
+  $("hudTitle").textContent = TITLES[titleIdx()].n;
+  sceneEl.classList.toggle("peak", isPeak());
+  var ph = ["ph-morning", "ph-dusk", "ph-night"][(cafeDay() - 1) % 3];
+  sceneEl.classList.remove("ph-morning", "ph-dusk", "ph-night");
+  sceneEl.classList.add(ph);
+}
+function renderDex() {
+  var box = $("dex"); box.innerHTML = "";
+  Object.keys(CAFE_GUESTS).forEach(function (id) {
+    var g = CAFE_GUESTS[id], c = S.dex[id] || 0, open = c >= 3;
+    var card = document.createElement("div"); card.className = "dexcard";
+    var left = document.createElement("div"); left.className = "dc-char"; left.innerHTML = spriteImg(id);
+    var right = document.createElement("div");
+    var nm = document.createElement("div"); nm.className = "dc-name"; nm.textContent = NAMES[id];
+    var ct = document.createElement("div"); ct.className = "dc-count"; ct.textContent = "完美出单 " + c + " 次" + (open ? " · 已解锁" : " · 还差 " + (3 - c) + " 次解锁");
+    var od = document.createElement("div"); od.className = "dc-order" + (open ? "" : " locked");
+    od.textContent = open ? ("老样子：" + orderText(g)) : ("老样子：？？？\n" + g.vague);
+    right.appendChild(nm); right.appendChild(ct); right.appendChild(od);
+    card.appendChild(left); card.appendChild(right);
+    box.appendChild(card);
+  });
+}
+function renderStories() {
+  $("storiesN").textContent = S.stories + " / " + CAFE_STORIES.length;
+  var box = $("stories"); box.innerHTML = "";
+  CAFE_STORIES.forEach(function (st, i) {
+    var div = document.createElement("div");
+    if (i < S.stories) {
+      div.className = "story";
+      var b = document.createElement("b"); b.textContent = "小故事 · " + st.title;
+      div.appendChild(b); div.appendChild(document.createTextNode(st.body));
+    } else {
+      div.className = "story locked";
+      div.textContent = "小故事 · ？？？（累计小费达到 " + st.at + " G 解锁）";
+    }
+    box.appendChild(div);
+  });
+}
+function gradeOf(rate, n) {
+  if (!n) return "—";
+  if (rate >= 0.9) return "S"; if (rate >= 0.75) return "A"; if (rate >= 0.6) return "B"; if (rate >= 0.4) return "C"; return "D";
+}
+function renderScore() {
+  $("scServed").textContent = S.servedTotal + " 位";
+  $("scPerfect").textContent = S.totalPerfect + " 单";
+  $("scBest").textContent = S.bestStreak + " 连";
+  $("scGrade").textContent = gradeOf(S.servedTotal ? S.totalPerfect / S.servedTotal : 0, S.servedTotal);
+  var ti = titleIdx();
+  $("titleName").textContent = TITLES[ti].n;
+  if (ti < TITLES.length - 1) {
+    var nx = TITLES[ti + 1];
+    $("titleNext").textContent = "（再完美 " + (nx.at - S.totalPerfect) + " 单升「" + nx.n + "」）";
+    var prev = TITLES[ti].at;
+    $("titleBar").style.width = Math.round((S.totalPerfect - prev) / (nx.at - prev) * 100) + "%";
+  } else {
+    $("titleNext").textContent = "（最高称号！）";
+    $("titleBar").style.width = "100%";
+  }
+}
+function renderAll() { renderHud(); renderDex(); renderStories(); renderScore(); }
+
+/* 订单票：只写玩家已选内容；新客首访写全单（TA 本人说全了） */
+function renderTickets() {
+  ticketsEl.innerHTML = "";
+  guests.forEach(function (gu) {
+    if (gu.done) return;
+    var t = document.createElement("div");
+    t.className = "ticket" + (gu.slot === activeSlot ? " active" : "") + (gu.fresh ? " printing" : "");
+    gu.fresh = false;
+    var head = document.createElement("div"); head.className = "tk-head";
+    var tt = document.createElement("span"); tt.className = "tk-title"; tt.textContent = "蕾塞的咖啡馆 · 订单";
+    var no = document.createElement("span"); no.className = "tk-no"; no.textContent = "No." + (S.servedTotal + 1 + gu.slot) + " " + NAMES[gu.id];
+    head.appendChild(tt); head.appendChild(no); t.appendChild(head);
+    [["饮品", "drink"], ["甜点", "dessert"], ["要求", "special"]].forEach(function (pair) {
+      var row = document.createElement("div"); row.className = "tk-row";
+      var k = document.createElement("span"); k.className = "tk-k"; k.textContent = pair[0];
+      var v = document.createElement("span");
+      /* 票面只回显玩家已点选的内容，任何时候都不印客人的真实订单 */
+      if (gu.sel[pair[1]]) { v.className = "tk-v"; v.textContent = gu.sel[pair[1]]; }
+      else { v.className = "tk-v wait"; v.textContent = gu.first ? "· · ·" : "老样子 · ？"; }
+      row.appendChild(k); row.appendChild(v); t.appendChild(row);
+    });
+    if (guests.filter(function (x) { return !x.done; }).length > 1) {
+      var tap = document.createElement("div"); tap.className = "tk-tap";
+      tap.textContent = gu.slot === activeSlot ? "● 正在配这单" : "点这张票切换到这单";
+      t.appendChild(tap);
+    }
+    onTap(t, function () { setActive(gu.slot); });
+    ticketsEl.appendChild(t);
+  });
+}
+function renderSummary() {
+  var gu = activeGuest(), el = $("selSummary");
+  if (!gu) { el.textContent = "暂无订单"; return; }
+  el.innerHTML = NAMES[gu.id] + "：饮品 <b>" + (gu.sel.drink || "—") + "</b> · 甜点 <b>" + (gu.sel.dessert || "—") + "</b> · 要求 <b>" + (gu.sel.special || "—") + "</b>";
+}
+function buildMenu() {
+  var dBox = $("optDrinks"), sBox = $("optDesserts"), pBox = $("optSpecials");
+  dBox.innerHTML = ""; sBox.innerHTML = ""; pBox.innerHTML = "";
+  var gu = activeGuest();
+  CAFE_DRINKS.forEach(function (n) {
+    var b = mkBtn(n, "opt" + (gu && gu.sel.drink === n ? " sel" : ""), function () { pick("drink", n); });
+    dBox.appendChild(b);
+  });
+  CAFE_DESSERTS.forEach(function (n) {
+    var b = mkBtn(n, "opt" + (gu && gu.sel.dessert === n ? " sel" : ""), function () { pick("dessert", n); });
+    sBox.appendChild(b);
+  });
+  CAFE_SPECIALS.forEach(function (n) {
+    var b = mkBtn(n, "opt" + (gu && gu.sel.special === n ? " sel" : ""), function () { pick("special", n); });
+    pBox.appendChild(b);
+  });
+}
+function pick(kind, name) {
+  var gu = activeGuest();
+  if (!gu || serving || evt) return;
+  gu.sel[kind] = name;
+  try{ SFX.select(); buzz(15); if(kind==="drink") SFX.pour(); }catch(e){}
+  buildMenu(); renderTickets(); renderSummary();
+}
+function setActive(slot) {
+  if (serving) return;
+  activeSlot = slot;
+  renderTickets(); buildMenu(); renderSummary(); renderSeats();
+}
+function renderSeats() {
+  for (var s = 0; s < 2; s++) {
+    var gu = null;
+    for (var i = 0; i < guests.length; i++) if (guests[i].slot === s && !guests[i].done) gu = guests[i];
+    var seat = seatEls[s], bub = bubEls[s];
+    if (rush && s === 1 && !gu) { /* rush guest sits at table two */ }
+    if (!gu) {
+      if (!(rush && s === 1)) { seat.hidden = true; bub.classList.remove("show"); }
+      continue;
+    }
+    seat.hidden = false;
+    seat.classList.toggle("active", gu.slot === activeSlot && guests.filter(function (x) { return !x.done; }).length > 1);
+    bub.classList.add("show");
+  }
+  if (rush) { seatEls[1].hidden = false; }
+}
+function bubbleLine(gu, text) {
+  var bub = bubEls[gu.slot];
+  bub.querySelector(".who").textContent = NAMES[gu.id] + (gu.first ? "（第一次来）" : "");
+  bub.querySelector(".what").textContent = "「" + text + "」";
+}
+function tipFx(slot, text) {
+  var fx = document.createElement("span");
+  fx.className = "tipfx"; fx.textContent = text;
+  fx.style.left = slot === 0 ? "12%" : "52%";
+  fx.style.bottom = "190px";
+  sceneEl.appendChild(fx);
+  setTimeout(function () { fx.remove(); }, 1200);
+}
+function petalsFx() {
+  var box = $("petals");
+  for (var i = 0; i < 10; i++) {
+    var p = document.createElement("i");
+    p.textContent = ["✿", "♥", "✿", "❀"][i % 4];
+    p.style.left = (8 + Math.random() * 84) + "%";
+    p.style.color = ["#e2543e", "#f2a0b5", "#ffd94d"][i % 3];
+    p.style.fontSize = (13 + Math.random() * 10) + "px";
+    p.style.animationDelay = (Math.random() * 0.35) + "s";
+    box.appendChild(p);
+    setTimeout(function (el) { el.remove(); }, 2200, p);
+  }
+  rezeEl.classList.remove("heartshow"); void rezeEl.offsetWidth; rezeEl.classList.add("heartshow");
+}
+</script>
+
+<script>
+"use strict";
+/* ================= 客人进场 ================= */
+function pickGuestId(exclude) {
+var ids = Object.keys(CAFE_GUESTS).filter(function (x) { return exclude.indexOf(x) === -1;});
+if (!ids.length) ids = Object.keys(CAFE_GUESTS);
+var knownIds = ids.filter(function (x) { return S.known[x];});
+/* 难度曲线：营业日越往后，老客比例越高（靠订单复杂度加压，不缩耐心） */
+var p = Math.min(0.85, 0.25 + cafeDay() * 0.07);
+var pool = (knownIds.length && Math.random() < p)? knownIds: ids;
+var id = pool[Math.floor(Math.random() * pool.length)];
+if (pool.length > 1 && id === lastId) id = pool[(pool.indexOf(id) + 1) % pool.length];
+return id;
+}
+function loadGuest(slot, id) {
+var g = CAFE_GUESTS[id];
+var total = isPeak()? CAFE_PEAK_SEC: CAFE_CALM_SEC;
+var gu = { slot: slot, id: id, first:!S.known[id], hinted: false,
+sel: { drink: null, dessert: null, special: null},
+total: total, remain: total, rate: id === "kobeni"? 1.6: 1, frozen: false, done: false, fresh: true};
+guests.push(gu);
+lastId = id;
+charEls[slot].innerHTML = spriteImg(id);
+charEls[slot].className = "char waiting" + (id === "kobeni"? " tremble": "");
+cupEls[slot].innerHTML = "";
+seatEls[slot].style.left = slot === 0? "13%": "55%";
+seatEls[slot].style.opacity = "1";
+bubbleLine(gu, gu.first? (g.first + "——" + (CAFE_SPEC_LINE[g.special] || "")): g.vague);
+return gu;
+}
+function nextRound() {
+if (spawning || serving || evt) return;
+spawning = true;
+guests = guests.filter(function (g) { return!g.done;});
+var dual = cafeDay() >= 3 && S.day.served <= 3 && Math.random() < 0.35 &&!rush;
+var id1 = pickGuestId([]);
+loadGuest(0, id1);
+activeSlot = 0;
+var prefix = "";
+if (dual) {
+var id2 = pickGuestId([id1]);
+loadGuest(1, id2);
+prefix = "" + NAMES[id1] + " 和 " + NAMES[id2] + " 同时入座——两张票并排，点票或点人切换，先配完先上单，两人耐心各算各的。";
+}
+try{ SFX.doorbell(); }catch(e){}
+renderSeats(); renderTickets(); buildMenu(); renderSummary(); renderHud();
+var gu = activeGuest(), g = CAFE_GUESTS[gu.id];
+msgEl.innerHTML = prefix + (gu.first
+? (NAMES[gu.id] + " 第一次来，把老样子说得很清楚——<b>三样都记住</b>，以后就得靠记忆了。选好后点「上菜」。")
+: (Math.random() < 0.3? CAFE_REZE_LINES[Math.floor(Math.random() * CAFE_REZE_LINES.length)]
+: NAMES[gu.id] + " 又来了，只说了「老样子」。三段都凭记忆配吧，拿不准可以向蕾塞打听饮品。"))
++ (isPeak()? " <b>本单限时 " + CAFE_PEAK_SEC + " 秒，出对小费翻倍！</b>": "");
+spawning = false;
+/* 高峰日：赶时间单在主客入座后进门（双单时不叠加） */
+if (isPeak() &&!dual && rushesToday < rushQuota()) {
+var wantId = id1;
+setTimeout(function () { spawnRush(wantId);}, 900);
+}
+}
+function rushQuota() { return cafeDay() >= 6? 2: 1;}
+
+/* ================= 赶时间单 ================= */
+function spawnRush(mainId) {
+if (rush || evt || serving) return;
+if (!guests.length || guests.every(function (g) { return g.done;})) return;
+var ids = Object.keys(CAFE_GUESTS).filter(function (x) { return x!== mainId &&!guests.some(function (g) { return g.id === x &&!g.done;});});
+if (!ids.length) return;
+var rid = ids[Math.floor(Math.random() * ids.length)];
+var drink = CAFE_DRINKS[Math.floor(Math.random() * CAFE_DRINKS.length)];
+rush = { id: rid, drink: drink, remain: 30, total: 30};
+rushesToday++;
+charEls[1].innerHTML = spriteImg(rid);
+charEls[1].className = "char waiting";
+seatEls[1].hidden = false;
+var rb = $("bubbleRush");
+rb.hidden = false; rb.classList.add("show");
+rb.querySelector(".who").textContent = NAMES[rid] + "（赶时间）";
+rb.querySelector(".what").textContent = "一杯「" + drink + "」，快快快！";
+$("rushName").textContent = NAMES[rid] + " · 赶时间单";
+$("rushWant").textContent = "二号桌 · 只要一杯「" + drink + "」，30 秒内送到，小费 +50 G。";
+var box = $("rushDrinks"); box.innerHTML = "";
+CAFE_DRINKS.forEach(function (dn) {
+box.appendChild(mkBtn(dn, "opt", function () { rushServe(dn);}));
+});
+try{ SFX.rushBell(); buzz([20,30,20]); }catch(e){}
+$("rushBox").hidden = false;
+$("rushPat").classList.remove("low");
+$("rushPat").querySelector("i").style.width = "100%";
+msgEl.innerHTML += " <b></b>" + NAMES[rid] + " 冲进门坐到二号桌：只要一杯「" + drink + "」，点对饮品直接上单——两桌可以交替处理。";
+}
+function clearRush() {
+rush = null;
+$("rushBox").hidden = true;
+var rb = $("bubbleRush"); rb.classList.remove("show"); rb.hidden = true;
+if (!guests.some(function (g) { return g.slot === 1 &&!g.done;})) seatEls[1].hidden = true;
+/* 高峰日后段：第一单处理完，第二单可能接着来 */
+if (isPeak() && rushesToday < rushQuota() && guests.length &&!evt) {
+setTimeout(function () {
+if (!rush && guests.length && guests.some(function (g) { return!g.done;}) && guests.length < 2) spawnRush(guests[0].id);
+}, 1600);
+}
+}
+function rushServe(drink) {
+if (!rush || serving) return;
+var want = rush.drink, nm = NAMES[rush.id];
+if (drink === want) {
+try{ SFX.good(); buzz(15); }catch(e){}
+addTip(50, false);
+tipFx(1, "小费 +50 G");
+msgEl.innerHTML = "赶时间的 " + nm + " 接过「" + want + "」一口灌下，拍下小费就冲出了门——<b>赶时间单小费 +50 G！</b>";
+clearRush();
+} else {
+msgEl.textContent = nm + " 看了一眼杯子——不是 TA 要的「" + want + "」。TA 摆摆手，赶时间先走了，这单没有小费。";
+clearRush();
+}
+save(); renderHud();
+}
+
+/* ================= 小费 / 故事 ================= */
+function addTip(n, countsDay) {
+S.earned += n;
+S.day.tips += n;
+var unlocked = null;
+while (S.stories < CAFE_STORIES.length && S.earned >= CAFE_STORIES[S.stories].at) {
+unlocked = CAFE_STORIES[S.stories]; S.stories++;
+}
+if (unlocked) {
+try{ SFX.harp(); }catch(e){}
+msgEl.innerHTML += " 累计小费达到里程碑，新解锁小故事「<b>" + unlocked.title + "</b>」，在下方可以读。";
+renderStories();
+}
+}
+
+/* ================= 提示 ================= */
+function hint() {
+var gu = activeGuest();
+if (!gu || gu.hinted || serving || evt) return;
+gu.hinted = true;
+try{ SFX.hintSfx(); }catch(e){}
+gu.remain = Math.min(gu.total + 30, gu.remain + 6);
+$("hintBtn").disabled = true;
+var g = CAFE_GUESTS[gu.id];
+msgEl.innerHTML = "蕾塞悄悄告诉你：" + NAMES[gu.id] + " 这一单的<b>饮品是「" + g.drink + "」</b>。甜点和特殊要求还得靠你自己的记性。她顺手跟客人聊了两句，帮你多争取了 <b>6 秒</b>。";
+rezeEl.classList.remove("heartshow"); void rezeEl.offsetWidth;
+rezeEl.classList.add("walking");
+rezeStartWalk();
+setTimeout(function () { rezeEl.classList.remove("walking"); rezeStopWalk();}, 620);
+}
+
+/* ================= 拉花小游戏 ================= */
+var latte = null;
+function startLatte(gu, done) {
+gu.frozen = true;
+var box = $("latteBox"); box.hidden = false;
+var zone = $("ltZone"), cursor = $("ltCursor");
+var zl = 12 + Math.random() * 58, zw = 22;
+zone.style.left = zl + "%"; zone.style.width = zw + "%";
+latte = { pos: 0, dir: 1, zl: zl, zw: zw, done: done, raf: 0, last: performance.now(), over: false, rustleAt: 0 };
+function step(now) {
+if (!latte || latte.over) return;
+var dt = Math.min(50, now - latte.last); latte.last = now;
+latte.pos += latte.dir * dt * 0.11;
+if (now - (latte.rustleAt||0) > 210) { latte.rustleAt = now; try{ SFX.latteRustle(); }catch(e){} }
+if (latte.pos >= 100) { latte.pos = 100; latte.dir = -1;}
+if (latte.pos <= 0) { latte.pos = 0; latte.dir = 1;}
+cursor.style.left = "calc(" + latte.pos + "% - 3px)";
+latte.raf = requestAnimationFrame(step);
+}
+latte.raf = requestAnimationFrame(step);
+msgEl.innerHTML = "给 " + NAMES[gu.id] + " 的「" + gu.sel.drink + "」拉花——<b>光标扫进金色区时按下「拉花！」</b>，拉出爱心额外 +10 G。";
+}
+function finishLatte() {
+if (!latte || latte.over) return;
+latte.over = true;
+cancelAnimationFrame(latte.raf);
+var ok = latte.pos >= latte.zl && latte.pos <= latte.zl + latte.zw;
+try{ if(ok){ SFX.latteOk(); buzz([20,30,60]); } else { SFX.latteFail(); buzz(40); } }catch(e){}
+var cb = latte.done;
+$("latteBox").hidden = true;
+latte = null;
+cb(ok);
+}
+onTap($("ltBtn"), finishLatte);
+onTap($("ltTrack"), finishLatte);
+
+/* ================= 上菜 ================= */
+function serve() {
+var gu = activeGuest();
+if (!gu || serving || evt || latte) return;
+if (!gu.sel.drink ||!gu.sel.dessert ||!gu.sel.special) {
+msgEl.textContent = "三样都选好再上菜。";
+return;
+}
+if (LATTE_DRINKS[gu.sel.drink]) {
+startLatte(gu, function (ok) { gu.frozen = false; resolveServe(gu, ok);});
+} else {
+resolveServe(gu, false);
+}
+}
+function resolveServe(gu, latteOK) {
+if (gu.done) return;
+try{ SFX.serve(); }catch(e){}
+var g = CAFE_GUESTS[gu.id], ord = g;
+var dOK = gu.sel.drink === ord.drink, sOK = gu.sel.dessert === ord.dessert, pOK = gu.sel.special === ord.special;
+var perfect = dOK && sOK && pOK;
+var tip = 0, notes = [];
+S.known[gu.id] = true;
+if (perfect) {
+S.streak++;
+if (S.streak > S.bestStreak) S.bestStreak = S.streak;
+if (S.streak > S.day.best) S.day.best = S.streak;
+tip = Math.min(50, 25 + S.streak * 5);
+if (S.streak % 3 === 0) { tip = Math.round(tip * 1.5); notes.push("连对加成 ×1.5");}
+if (isPeak()) { tip *= 2; notes.push("高峰翻倍");}
+if (latteOK) { tip += 10; notes.push("爱心拉花 +10");}
+if (gu.id === "kobeni" && gu.remain / gu.total > 0.4) { tip += 10; notes.push("小红安心加成 +10");}
+try{ SFX.perfect(); buzz([30,50,30]); if(S.streak%3===0){ setTimeout(function(){ try{SFX.streak();}catch(e){} },260); buzz([40,40,40,40,80]); } }catch(e){}
+S.totalPerfect++; S.day.perfect++;
+S.dex[gu.id] = (S.dex[gu.id] || 0) + 1;
+bubbleLine(gu, g.happy);
+charEls[gu.slot].className = "char happy";
+if (latteOK) cupEls[gu.slot].innerHTML = "☕<span class='lheart'>♥</span>"; else cupEls[gu.slot].innerHTML = "☕";
+} else {
+S.streak = 0;
+try{ SFX.wrong(); buzz(120); }catch(e){}
+tip = (dOK || sOK || pOK)? 8: 0;
+if (isPeak() && tip) tip *= 2;
+bubbleLine(gu, g.wrong);
+charEls[gu.slot].className = "char sad";
+var wrongBits = [];
+if (!dOK) wrongBits.push("饮品");
+if (!sOK) wrongBits.push("甜点");
+if (!pOK) wrongBits.push("特殊要求");
+notes.push("配错了（错在：" + wrongBits.join("、") + "）——这一单是「" + orderText(ord) + "」，这次记牢吧");
+}
+if (tip > 0) { addTip(tip, true); tipFx(gu.slot, "小费 +" + tip + " G");}
+if (perfect && S.streak % 3 === 0) petalsFx();
+var note = perfect
+? ("<b>完美配对！</b>" + NAMES[gu.id] + " 这一单三段全对，小费 +" + tip + " G（完美连对 ×" + S.streak + (notes.length? "，" + notes.join("，"): "") + "）。")
+: (notes.join("") + "。" + (tip? "看在心意的份上，小费 +" + tip + " G。": "这次没有小费。"));
+if (latteOK &&!perfect) note += " 拉花是拉得漂亮，可惜单配错了，拉花加成没拿到。";
+finishGuest(gu, note, perfect);
+}
+
+/* 蕾塞端托盘走到座位再回来，之后客人才离席 */
+function rezeWalkTo(slot, done) {
+var target = slot === 0? "calc(13% + 12px)": "calc(55% + 12px)";
+rezeEl.classList.add("walking"); rezeEl.classList.remove("idle");
+rezeStartWalk();
+rezeEl.style.left = target;
+setTimeout(function () {
+rezeEl.style.left = "calc(100% - 84px)";
+setTimeout(function () {
+rezeEl.classList.remove("walking"); rezeEl.classList.add("idle");
+rezeStopWalk();
+done();
+}, 340);
+}, 340);
+}
+function finishGuest(gu, note, wasPerfect) {
+try{ SFX.leave(); buzz([80,60,80]); }catch(e){}
+serving = true; servingSince = performance.now();
+gu.done = true;
+S.servedTotal++; S.day.served++;
+msgEl.innerHTML = note;
+save(); renderHud(); renderScore(); renderDex();
+rezeWalkTo(gu.slot, function () {
+/* 客人小事件：先处理事件，再真正离席 */
+maybeEvent(gu, wasPerfect, function () {
+seatEls[gu.slot].style.opacity = "0";
+bubEls[gu.slot].classList.remove("show");
+setTimeout(function () {
+seatEls[gu.slot].hidden = true;
+guests = guests.filter(function (x) { return x!== gu;});
+serving = false;
+afterGuestGone();
+}, 240);
+});
+});
+}
+function afterGuestGone() {
+if (S.day.served >= 5) { endDay(); return;}
+var alive = guests.filter(function (g) { return!g.done;});
+if (alive.length) {
+activeSlot = alive[0].slot;
+$("hintBtn").disabled =!!alive[0].hinted;
+renderSeats(); renderTickets(); buildMenu(); renderSummary();
+} else {
+$("hintBtn").disabled = false;
+nextRound();
+var gu = activeGuest();
+$("hintBtn").disabled = gu?!!gu.hinted: false;
+}
+}
+
+/* ================= 客人小事件 ================= */
+function showEvent(title, text, bolt) {
+$("eventTitle").textContent = title;
+$("eventText").textContent = text;
+$("eventBox").classList.toggle("bolt",!!bolt);
+$("eventBox").hidden = false;
+$("eventOpts").innerHTML = "";
+}
+function hideEvent() { evt = null; $("eventBox").hidden = true; $("eventPat").hidden = true;}
+function maybeEvent(gu, wasPerfect, done) {
+/* 帕瓦：偶尔想赊账开溜，点住她拦下 +20 G */
+if (gu.id === "power" && Math.random() < 0.4) {
+evt = { kind: "bolt", remain: 2.5, total: 2.5, done: done};
+seatEls[gu.slot].style.left = "76%";
+charEls[gu.slot].className = "char waiting";
+showEvent("帕瓦要开溜！", "「本大人先走一步！账——下次一定！」她端起杯子就往门口冲，点住她拦下来！", true);
+$("eventOpts").appendChild(mkBtn("拦住帕瓦！", "gbtn primary", function () { boltStop(gu);}));
+var pat = $("eventPat"); pat.hidden = false; pat.classList.remove("low"); pat.querySelector("i").style.width = "100%";
+msgEl.innerHTML += " <b>帕瓦想赊账开溜——快点住她！</b>";
+return;
+}
+/* 电次：吃完还想加一份甜点，限时小单 */
+if (gu.id === "denji" && wasPerfect && Math.random() < 0.35) {
+var ds = CAFE_DESSERTS.filter(function (x) { return x!== "不加甜点";});
+var want = ds[Math.floor(Math.random() * ds.length)];
+evt = { kind: "extra", dessert: want, remain: 20, total: 20, done: done};
+showEvent("电次的追加单", "「那个……刚才的太好吃了！再来一份「" + want + "」！趁热，拜托了！」点对甜点 +15 G。", false);
+CAFE_DESSERTS.forEach(function (dn) {
+$("eventOpts").appendChild(mkBtn(dn, "opt", function () { extraServe(dn);}));
+});
+var pat2 = $("eventPat"); pat2.hidden = false; pat2.classList.remove("low"); pat2.querySelector("i").style.width = "100%";
+return;
+}
+done();
+}
+function boltStop(gu) {
+if (!evt || evt.kind!== "bolt") return;
+try{ SFX.bolt(); buzz([50,30,50]); }catch(e){}
+var cb = evt.done;
+hideEvent();
+addTip(20, true);
+tipFx(gu.slot, "拦下 +20 G");
+seatEls[gu.slot].style.left = gu.slot === 0? "13%": "55%";
+msgEl.innerHTML = "你一把拽住帕瓦的袖子——「啧，被抓到了。……哼，这点小费拿去，本大人可不是付不起！」<b>小费 +20 G。</b>";
+save(); renderHud();
+cb();
+}
+function boltEscape(gu) {
+if (!evt || evt.kind!== "bolt") return;
+var cb = evt.done;
+hideEvent();
+msgEl.innerHTML = "帕瓦一个闪身窜出了门，只留下一句「记本大人账上——！」风铃被撞得叮当响。这次没拦住。";
+cb();
+}
+function extraServe(dn) {
+if (!evt || evt.kind!== "extra") return;
+var cb = evt.done, want = evt.dessert;
+hideEvent();
+if (dn === want) {
+try{ SFX.good(); buzz(15); }catch(e){}
+addTip(15, true);
+msgEl.innerHTML = "电次接过追加的「" + want + "」，三口下肚，眼睛都亮了——<b>追加单小费 +15 G！</b>";
+} else {
+msgEl.textContent = "电次挠挠头：「唔……我想吃的其实是「" + want + "」。算了算了，下次吧！」追加单黄了。";
+}
+save(); renderHud();
+cb();
+}
+function extraTimeout() {
+if (!evt || evt.kind!== "extra") return;
+var cb = evt.done;
+hideEvent();
+msgEl.textContent = "电次等得肚子咕咕叫，摆摆手：「算啦……我先回去睡了。」追加单超时了。";
+cb();
+}
+
+/* ================= 耐心耗尽 ================= */
+function guestTimeout(gu) {
+if (gu.done || serving) return;
+var g = CAFE_GUESTS[gu.id];
+S.streak = 0;
+bubbleLine(gu, g.wrong);
+charEls[gu.slot].className = "char sad";
+var note = NAMES[gu.id] + " 等太久啦——" + (isPeak()? "高峰日的单子要在 " + CAFE_PEAK_SEC + " 秒内出餐。": "耐心耗尽，客人先走了。") + "TA 这单是「" + orderText(g) + "」，这次没有小费。";
+if (latte) { latte.over = true; cancelAnimationFrame(latte.raf); $("latteBox").hidden = true; latte = null;}
+finishGuest(gu, note, false);
+}
+
+/* ================= 营业日结算 ================= */
+function endDay() {
+try{ SFX.printer(); buzz([15,20,15]); }catch(e){}
+if (rush) clearRush();
+var d = S.day;
+var grade = gradeOf(d.served? d.perfect / d.served: 0, d.served);
+$("rSub").textContent = "第 " + cafeDay() + " 天 · 营业结算" + (isPeak()? "（高峰日）": "");
+$("rServed").textContent = d.served + " 位";
+$("rPerfect").textContent = d.perfect + " 单";
+$("rBest").textContent = d.best + " 连";
+$("rTips").textContent = d.tips + " G";
+$("rTotal").textContent = S.earned + " G";
+$("rGrade").textContent = grade;
+S.daysDone++;
+S.day = { served: 0, perfect: 0, best: 0, tips: 0};
+rushesToday = 0;
+save(); renderAll();
+var ov = $("receiptOverlay");
+ov.hidden = false;
+var card = $("receiptCard");
+card.classList.remove("printing"); void card.offsetWidth; card.classList.add("printing");
+msgEl.innerHTML = "第 " + (cafeDay() - 1) + " 天营业结束，蕾塞：「辛苦啦。」——看看今天的结算小票吧。" + (cafeDay() % 3 === 0? "明天是<b>高峰日</b>，手脚要更麻利哦。": "");
+}
+onTap($("receiptBtn"), function () {
+/* 延迟关浮层：立刻隐藏的话，同一次点按的 click 会穿透到浮层
+   底下的菜单按钮，替下一单误选饮品 */
+$("receiptBtn").disabled = true;
+setTimeout(function () {
+$("receiptOverlay").hidden = true;
+$("receiptBtn").disabled = false;
+$("hintBtn").disabled = false;
+nextRound();
+}, 350);
+});
+
+/* ================= 主循环 + 看门狗 ================= */
+var lastTick = performance.now();
+setInterval(function () {
+var now = performance.now();
+var dt = Math.min(0.5, (now - lastTick) / 1000);
+lastTick = now;
+/* 客人耐心 */
+guests.slice().forEach(function (gu) {
+if (gu.done || gu.frozen) return;
+gu.remain -= dt * gu.rate;
+var bub = bubEls[gu.slot];
+var frac = Math.max(0, gu.remain / gu.total);
+var pat = bub.querySelector(".pat");
+pat.querySelector("i").style.width = (frac * 100).toFixed(1) + "%";
+pat.classList.toggle("low", frac < 0.25);
+bub.querySelector(".patsec").textContent = "耐心 " + Math.ceil(Math.max(0, gu.remain)) + " 秒" + (gu.id === "kobeni"? "（小红等得直抖腿，掉得更快）": "");
+if (gu.remain < 10 && gu.remain > 0) { var _sec = Math.ceil(gu.remain); if (gu._lastTickSec !== _sec) { gu._lastTickSec = _sec; try{ SFX.tick(); }catch(e){} } }
+if (gu.remain <= 0) guestTimeout(gu);
+});
+/* 赶时间单 */
+if (rush) {
+rush.remain -= dt;
+var rf = Math.max(0, rush.remain / rush.total);
+var rp = $("rushPat");
+rp.querySelector("i").style.width = (rf * 100).toFixed(1) + "%";
+rp.classList.toggle("low", rf < 0.25);
+if (rush.remain <= 0) {
+msgEl.textContent = NAMES[rush.id] + " 等不及了，起身冲出了门——赶时间单黄了，没有小费。";
+clearRush();
+}
+}
+/* 小事件计时 */
+if (evt) {
+evt.remain -= dt;
+var ef = Math.max(0, evt.remain / evt.total);
+var ep = $("eventPat");
+ep.querySelector("i").style.width = (ef * 100).toFixed(1) + "%";
+ep.classList.toggle("low", ef < 0.35);
+if (evt.remain <= 0) {
+if (evt.kind === "bolt") { var gu2 = guests.filter(function (x) { return x.id === "power";})[0]; if (gu2) boltEscape(gu2);}
+else extraTimeout();
+}
+}
+}, 120);
+/* 看门狗：上菜演出卡住超过 5 秒强制收尾；无客可服务时兜底放行 */
+setInterval(function () {
+if (serving && performance.now() - servingSince > 5000) {
+serving = false;
+guests = guests.filter(function (g) { return!g.done;});
+afterGuestGone();
+}
+if (started &&!serving &&!evt &&!latte && $("receiptOverlay").hidden) {
+var alive = guests.filter(function (g) { return!g.done;});
+if (!alive.length &&!spawning) {
+if (S.day.served >= 5) endDay();
+else { $("nextBtn").hidden = false;}
+} else {
+$("nextBtn").hidden = true;
+}
+}
+}, 1000);
+
+/* ================= 按钮 ================= */
+onTap($("serveBtn"), serve);
+onTap($("hintBtn"), hint);
+onTap($("nextBtn"), function () { $("nextBtn").hidden = true; nextRound();});
+for (var s2 = 0; s2 < 2; s2++) {
+(function (slot) {
+onTap(charEls[slot], function () {
+if (evt && evt.kind === "bolt") {
+var gu = guests.filter(function (x) { return x.id === "power";})[0];
+if (gu) { boltStop(gu); return;}
+}
+setActive(slot);
+});
+})(s2);
+}
+
+/* ================= 音效/震动开关 ================= */
+(function(){
+  var m=document.getElementById("muteBtn"), v=document.getElementById("vibeBtn");
+  function bind(el, fn){ if(!el) return; var last=0; function h(e){ var n=performance.now(); if(n-last<400) return; last=n; if(e&&e.cancelable) e.preventDefault(); fn(e); } el.addEventListener("pointerdown",h); el.addEventListener("touchstart",h,{passive:false}); el.addEventListener("click",h); }
+  bind(m, function(){ S.muted=!S.muted; save(); updateCtrlBtns(); if(!S.muted){ try{ ac(); SFX.select(); }catch(e){} } });
+  bind(v, function(){ S.vibeOn = S.vibeOn===false ? true : false; save(); updateCtrlBtns(); if(S.vibeOn) buzz(20); });
+  updateCtrlBtns();
+  /* first interaction unlocks AudioContext */
+  function unlock(){ try{ ac(); }catch(e){} }
+  document.addEventListener("pointerdown", unlock, {once:false});
+  document.addEventListener("touchstart", unlock, {passive:true});
+})();
+/* ================= 开店 ================= */
+renderAll();
+started = true;
+nextRound();
+var firstGu = activeGuest();
+$("hintBtn").disabled = firstGu?!!firstGu.hinted: false;
+</script>
+</body>
+</html>
