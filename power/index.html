@@ -2144,6 +2144,14 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
     var raw = localStorage.getItem(SKEY);
     if (raw) { var d = JSON.parse(raw); if (d && typeof d === "object") { for (var k in save) if (d[k] !== undefined) save[k] = d[k]; } }
   } catch (e) {}
+  /* 坏档自愈：字段类型不对就回落默认值，别让一份坏存档把主菜单渲染弄崩 */
+  if (!save.taunts || typeof save.taunts !== "object" || Array.isArray(save.taunts)) save.taunts = {};
+  Object.keys(save.taunts).forEach(function (tk) { var tn = +tk; if (!(tn >= 0 && tn < TAUNTS.length)) delete save.taunts[tk]; });
+  ["bestRound", "bestScore", "bestClassic", "plays"].forEach(function (nk) {
+    if (typeof save[nk] !== "number" || !isFinite(save[nk]) || save[nk] < 0) save[nk] = 0;
+  });
+  if (typeof save.classicDay !== "string") save.classicDay = "";
+  save.reward10 = !!save.reward10; save.reward20 = !!save.reward20;
   function persist() { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch (e) {} }
   function tauntCount() { return Object.keys(save.taunts).length; }
   function todayStr() { var n = new Date(); return n.getFullYear() + "-" + (n.getMonth() + 1) + "-" + n.getDate(); }
@@ -2203,8 +2211,17 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
   function easeIO(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function tween(obj, key, to, dur, ease) {
     return new Promise(function (res) {
+      /* 同一属性已有补间在跑时先顶掉它（并放行其等待者），避免两条补间互相覆写 */
+      for (var i = tweens.length - 1; i >= 0; i--) {
+        if (tweens[i].obj === obj && tweens[i].key === key) { var old = tweens.splice(i, 1)[0]; old.res(); }
+      }
       tweens.push({ obj: obj, key: key, from: obj[key], to: to, start: now(), dur: Math.max(1, dur), ease: ease || easeIO, res: res });
     });
+  }
+  /* 退出／重开时把所有未完成补间一次性结算并放行等待者，防止旧局动画串进新局 */
+  function flushTweens() {
+    var list = tweens; tweens = [];
+    list.forEach(function (tw) { tw.obj[tw.key] = tw.to; tw.res(); });
   }
   function stepTweens() {
     var t = now();
@@ -2253,7 +2270,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
     if (c.has || c.kind === "mini") {
       var f = frameOf(PAWA, "idle", t);
       var j = 0;
-      if (S.miniJumpT > 0 && c.has) { var p = (t - S.miniJumpT) / 900; if (p < 1) j = -Math.abs(Math.sin(p * Math.PI * 2)) * 30; }
+      if (S.miniJumpT > 0 && c.has) { var p = (t - S.miniJumpT) / 900; if (p >= 0 && p < 1) j = -Math.abs(Math.sin(p * Math.PI * 2)) * 30; }
       var sc = 1.78, w = 32 * sc, h = 44 * sc;
       g.drawImage(f, c.x - w / 2, BASE_Y - h + j, w, h);
     } else if (c.kind === "denji") {
@@ -2420,6 +2437,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
 
   function startRun(mode) {
     runToken++;
+    flushTweens();
     S.mode = mode; S.round = 1; S.lives = 3; S.score = 0; S.streak = 0;
     S.focus = false; S.focusArmed = false; S.over = false;
     S.dailyDouble = mode === "classic" && save.classicDay !== todayStr();
@@ -2432,7 +2450,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
     if (tok !== runToken) return;
     S.phase = "setup";
     S.dark = Math.min(0.42, 0.06 + (S.round - 1) * 0.028);
-    S.zoomS = 1; S.miniJumpT = -1; S.shadowCup = null; S.glanceDir = 0;
+    S.zoomS = 1; S.zoomX = 480; S.zoomY = 300; S.miniJumpT = -1; S.shadowCup = null; S.glanceDir = 0; S.glanceUntil = 0;
     S.pawaX = 816; S.pawaFlip = false; setPawa("idle"); setPoch("idle");
     S.focusArmed = S.focus; S.focus = false;
     updateHUD();
@@ -2482,7 +2500,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
       dust(ca.x, BASE_Y, 3); dust(cb.x, BASE_Y, 3);
       if (S.round >= 5 && !faked && k === Math.floor(swaps / 2)) {
         faked = true;
-        var fc = pick(S.cups);
+        var fc = pick(wrongCups());
         tween(fc, "lift", 1, 150); await sleep(300); tween(fc, "lift", 0, 170);
         await sleep(120);
       }
@@ -2554,6 +2572,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
       var xa = tc.x, xb = nb.x;
       ghosts.push({ x: xa, lift: 0, life: 1 }); ghosts.push({ x: xb, lift: 0, life: 1 });
       await Promise.all([tween(tc, "x", xb, 240), tween(nb, "x", xa, 240)]);
+      if (tok !== runToken) return "none";
       msgEl.innerHTML = "……刚才是不是有什么动静？算了，凭你的眼力认吧。";
       setPawa("idle"); S.pawaFlip = false;
       tween(S, "pawaX", 816, 420);
@@ -2592,6 +2611,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
     if (tok !== runToken) return;
     if (cup.has) {
       await tween(cup, "lift", 1, reduced ? 80 : 560);
+      if (tok !== runToken) return;
       S.miniJumpT = now();
       var gain = 100 + S.round * 10 + (S.streak >= 1 ? S.streak * 10 : 0);
       S.score += gain;
@@ -2603,6 +2623,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
       msgEl.innerHTML = "<b>找到了！</b>真帕瓦跳了出来，+" + gain + " 分。帕瓦本人气得直跺脚。" + focusMsg;
       updateHUD();
       await sleep(1500);
+      if (tok !== runToken) return;
       setPawa("idle"); setPoch("idle");
       await zoomReset();
       if (tok !== runToken) return;
@@ -2613,6 +2634,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
       if (isDenji) cup.kind = "denji";
       else { cup.kind = "gag"; cup.gag = pick(GAGS); }
       await tween(cup, "lift", 1, reduced ? 80 : 560);
+      if (tok !== runToken) return;
       tween(tc, "lift", 1, 380);
       S.lives--; S.streak = 0;
       setPawa("laugh"); setPoch("sleep");
@@ -2643,11 +2665,12 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
       msgEl.innerHTML += "<br>帕瓦从真杯里探出头：「" + TAUNTS[tix] + "」<b>（语录 " + cnt + " / 20" + (isNew ? " · 新收录" : "") + "）</b>" + rewardMsg;
       updateHUD();
       await sleep(2300);
+      if (tok !== runToken) return;
       setPawa("idle"); setPoch("idle");
       await zoomReset();
       if (tok !== runToken) return;
       if (S.lives <= 0) endRun();
-      else { S.round = S.round; nextRound(tok); }
+      else nextRound(tok);
     }
   }
   function endRun() {
@@ -2799,7 +2822,8 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
       persist();
     }
     runToken++;
-    S.phase = "idle"; S.cups = []; S.mode = null; hideBubble();
+    flushTweens();
+    S.phase = "idle"; S.cups = []; S.mode = null; S.cheatResolve = null; hideBubble();
     renderMenu(); showView("menu");
   });
   $("btnReplayClose").addEventListener("click", closeReplay);

@@ -7230,8 +7230,15 @@ function stepAnimators(dt) {
     a.t += dt * 1000 * a.speed;
     var fr = anim.frames[a.idx];
     if (fr && a.t >= (fr.dur || 300)) {
-      a.t = 0; a.idx++;
-      if (a.idx >= anim.frames.length) a.idx = anim.loop ? 0 : anim.frames.length - 1;
+      a.t -= (fr.dur || 300); a.idx++;
+      if (a.idx >= anim.frames.length) { a.idx = anim.loop ? 0 : anim.frames.length - 1; if (!anim.loop) a.t = 0; }
+      /* 同帧补步：帧率抖动时把欠的帧追回来，动画不再整体偏慢 */
+      var fr2 = anim.frames[a.idx], guard = 0;
+      while (anim.loop && fr2 && a.t >= (fr2.dur || 300) && guard++ < 3) {
+        a.t -= (fr2.dur || 300); a.idx++;
+        if (a.idx >= anim.frames.length) a.idx = 0;
+        fr2 = anim.frames[a.idx];
+      }
     }
     a.draw();
   }
@@ -7252,6 +7259,9 @@ var sayEl = $("sayLine"), ringWrap = $("ringWrap"), ringCtx = $("ringCanvas").ge
 var eyeBand = $("eyeBand"), eyeCtx = $("eyeCanvas").getContext("2d");
 var gazePad = $("gazePad"), gazeFill = $("gazeFill"), gazePadTxt = $("gazePadTxt");
 var floatEl = $("floatScore");
+var actBtns = document.querySelectorAll(".actBtn");
+var btnByAct = {};
+actBtns.forEach(function (b) { btnByAct[b.getAttribute("data-act")] = b; });
 var makimaAnim = makeAnimator($("makimaSpr"), 6);
 var denjiAnim = makeAnimator($("denjiSpr"), 5);
 var homeAnim = makeAnimator($("homeMakima"), 6);
@@ -7303,6 +7313,9 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 /* ---------------- 游戏状态 ---------------- */
 var G = null;
+/* 物理按压真相：与判定解耦——宽限期/切轮时手指还按着就是还按着，
+   由主循环同步进 pressedAct/padHeld，不再出现「没松手却判松手」 */
+var physAct = {}, physPad = false;
 function newGame(mode) {
   return {
     mode: mode, playing: true, paused: true, inter: false,
@@ -7371,10 +7384,10 @@ function renderBubble() {
   } else bubPips.hidden = true;
   /* 注视垫：只有「看着我」时出现 */
   gazePad.classList.toggle("show", o.type === "gaze");
-  gazePadTxt.textContent = o.fake ? "别 按 · 这 是 假 令" : "按 住 · 看 着 她";
+  gazePadTxt.textContent = o.fake && !o.impostor ? "别 按 · 这 是 假 令" : "按 住 · 看 着 她";
   gazeFill.style.width = "0%";
   /* 动作键高亮（长按/连点目标） */
-  document.querySelectorAll(".actBtn").forEach(function (b) {
+  actBtns.forEach(function (b) {
     var act = b.getAttribute("data-act");
     b.classList.toggle("target", (o.type === "hold" || o.type === "multi") && !o.fake && act === o.act);
     var f = b.querySelector(".holdfill"); if (f) f.style.width = "0%";
@@ -7384,7 +7397,7 @@ function renderBubble() {
   setButtons(true);
 }
 function setButtons(on) {
-  document.querySelectorAll(".actBtn").forEach(function (b) { b.disabled = !on; });
+  actBtns.forEach(function (b) { b.disabled = !on; });
   $("ignoreBtn").disabled = !on;
 }
 function showPeeker(charId, side) {
@@ -7404,18 +7417,20 @@ function floatScore(txt, color) {
 
 /* ---------------- 电次表演（原帧动作组 + 呈现变换） ---------------- */
 var denjiEl = $("denjiSpr");
+var denjiFxToken = 0;
 function denjiPerform(act) {
+  var tk = ++denjiFxToken;
   denjiEl.classList.remove("sit", "spin", "clap", "hurt");
   denjiEl.querySelector("canvas").style.transform = "";
   if (act === "left") { denjiAnim.temp("cord", 620, "idle", 1.15); denjiEl.querySelector("canvas").style.transform = "scaleX(-1)"; }
   else if (act === "right") denjiAnim.temp("cord", 620, "idle", 1.15);
-  else if (act === "sit") { denjiEl.classList.add("sit"); denjiAnim.set("denji", "idle"); setTimeout(function () { denjiEl.classList.remove("sit"); }, 700); }
+  else if (act === "sit") { denjiEl.classList.add("sit"); denjiAnim.set("denji", "idle"); setTimeout(function () { if (tk === denjiFxToken) denjiEl.classList.remove("sit"); }, 700); }
   else if (act === "stand") denjiAnim.temp("walk", 380, "idle", 1.4);
-  else if (act === "spin") { denjiEl.classList.add("spin"); denjiAnim.temp("walk", 460, "idle", 1.6); setTimeout(function () { denjiEl.classList.remove("spin"); }, 480); }
-  else if (act === "clap") { denjiEl.classList.add("clap"); denjiAnim.temp("tie", 560, "idle", 1.8); setTimeout(function () { denjiEl.classList.remove("clap"); }, 560); }
+  else if (act === "spin") { denjiEl.classList.add("spin"); denjiAnim.temp("walk", 460, "idle", 1.6); setTimeout(function () { if (tk === denjiFxToken) denjiEl.classList.remove("spin"); }, 480); }
+  else if (act === "clap") { denjiEl.classList.add("clap"); denjiAnim.temp("tie", 560, "idle", 1.8); setTimeout(function () { if (tk === denjiFxToken) denjiEl.classList.remove("clap"); }, 560); }
 }
 function flashBtn(act) {
-  var b = document.querySelector('[data-act="' + act + '"]') || (act === "ignore" ? $("ignoreBtn") : null);
+  var b = btnByAct[act] || (act === "ignore" ? $("ignoreBtn") : null);
   if (b) { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); }
 }
 
@@ -7587,9 +7602,9 @@ function loopBody(ts, gen) {
   if (frac < G.tickAt && frac > 0) { G.tickAt -= 0.12; beep(1250, 0.03, "square", 0.03); }
   /* 长按蓄力 */
   if (o.type === "hold" && !o.fake) {
-    var hb = document.querySelector('[data-act="' + o.act + '"]');
+    var hb = btnByAct[o.act];
     var hf = hb ? hb.querySelector(".holdfill") : null;
-    if (G.pressedAct === o.act) {
+    if (G.pressedAct === o.act || physAct[o.act]) {
       G.holdProg += dt;
       if (hf) hf.style.width = Math.min(100, G.holdProg / o.holdNeed * 100) + "%";
       if (G.holdProg >= o.holdNeed) { succeed(); scheduleNext(gen); return; }
@@ -7598,8 +7613,15 @@ function loopBody(ts, gen) {
       if (hf) hf.style.width = (G.holdProg / o.holdNeed * 100) + "%";
     }
   }
-  /* 注视垫蓄满显示 */
-  if (o.type === "gaze" && !o.fake) gazeFill.style.width = G.padHeld ? Math.min(100, (1 - frac) * 100) + "%" : "0%";
+  /* 注视垫：物理按压同步进 padHeld（宽限期内抢先按住的不吞）；
+     假令时还按着垫＝听了假令，宽限一过立刻判 */
+  if (o.type === "gaze") {
+    if (o.fake) { if (physPad) { fail("obeyedFake"); scheduleNext(gen); return; } }
+    else {
+      if (physPad) G.padHeld = true;
+      gazeFill.style.width = G.padHeld ? Math.min(100, (1 - frac) * 100) + "%" : "0%";
+    }
+  }
   if (o.left <= 0) {
     if (o.type === "still") { if (o.fake) { fail("timeoutFake"); } else succeed(); }
     else if (o.type === "gaze") { if (!o.fake && G.padHeld) succeed(); else fail(o.fake ? "timeoutFake" : "released"); }
@@ -7629,7 +7651,7 @@ function succeed() {
   floatScore("+" + (pts + bonus) + (bonus ? " 识破!" : ""), bonus ? "#9ed69a" : "#ffd98a");
   /* 表演：照做的动作 / 无视时电次不动 */
   if (!o.fake) {
-    if (o.type === "combo") { denjiPerform(o.effSeq[0]); var s2 = o.effSeq[1]; setTimeout(function () { denjiPerform(s2); }, 430); }
+    if (o.type === "combo") { denjiPerform(o.effSeq[0]); var s2 = o.effSeq[1], gC = G; setTimeout(function () { if (G === gC && G.playing) denjiPerform(s2); }, 430); }
     else if (o.type === "tap" || o.type === "hold" || o.type === "multi") denjiPerform(o.effSeq[0]);
     else if (o.type === "still" || o.type === "gaze") denjiAnim.temp("idle", 10, "idle");
   }
@@ -7655,6 +7677,7 @@ function succeed() {
 function fail(reason) {
   if (!G || !G.playing || G.inter) return;
   G.inter = true;
+  G.pressedAct = null; G.padHeld = false;
   G.lives--;
   G.combo = 0;
   G.gaze = Math.floor(G.gaze / 2);
@@ -7670,6 +7693,7 @@ function fail(reason) {
   renderHud();
   if (G.lives <= 0) {
     G.order = null;
+    setButtons(false);
     sayEl.innerHTML = "<b>失误。</b><span class=\"her\">玛奇玛：「" + line + "」</span>";
     setTimeout(function () { finishGame(false, reason); }, 900);
     return;
@@ -7707,7 +7731,7 @@ function answer(act) {
     o.tapCount++;
     beep(880 + o.tapCount * 70, 0.04, "square", 0.04);
     flashBtn(act);
-    var bd = document.querySelector('[data-act="' + o.act + '"] .tapbadge');
+    var bd = btnByAct[o.act] ? btnByAct[o.act].querySelector(".tapbadge") : null;
     if (bd) bd.textContent = o.tapCount + "/" + o.tapNeed;
     renderBubble();
     if (o.tapCount >= o.tapNeed) succeed();
@@ -7736,6 +7760,7 @@ function swipeInput(dir) {
   if (dir === o.dir) succeed(); else fail("wrong");
 }
 function padDown() {
+  physPad = true; /* 先记物理按压：宽限期内抢先按住的，主循环会同步成 padHeld */
   if (!G || !G.playing || G.paused || G.inter || !G.order || G.grace > 0) return;
   var o = G.order;
   if (o.type !== "gaze") return;
@@ -7743,6 +7768,7 @@ function padDown() {
   G.padHeld = true;
 }
 function padUp() {
+  physPad = false;
   if (!G || !G.playing || !G.order) return;
   var o = G.order;
   if (o.type === "gaze" && !o.fake && G.padHeld && o.left > 0.15 && !G.inter && !G.paused) fail("released");
@@ -7837,16 +7863,19 @@ var lastCountAt = {}, lastDownAt = {};
 function downEvent(act) {
   var n = performance.now();
   lastDownAt[act] = n;
+  physAct[act] = true;
   if (G) G.pressedAct = act;
   if (n - (lastCountAt[act] || 0) > 110) { lastCountAt[act] = n; answer(act); }
 }
-function upEvent(act) { if (G && G.pressedAct === act) G.pressedAct = null; }
+function upEvent(act) { physAct[act] = false; if (G && G.pressedAct === act) G.pressedAct = null; }
 function clickEvent(act) {
   var n = performance.now();
-  if (n - (lastDownAt[act] || 0) < 350) return;
-  if (n - (lastCountAt[act] || 0) > 110) { lastCountAt[act] = n; answer(act); }
+  /* 慢 WebView 的合成 click 可能迟到 350ms 以上：800ms 内有过真实 down
+     就绝不当第二次输入（防组合令被迟到的 click 误触成错动作） */
+  if (n - (lastDownAt[act] || 0) < 800) return;
+  if (n - (lastCountAt[act] || 0) > 300) { lastCountAt[act] = n; answer(act); }
 }
-document.querySelectorAll(".actBtn").forEach(function (b) {
+actBtns.forEach(function (b) {
   var act = b.getAttribute("data-act");
   var f = document.createElement("span"); f.className = "holdfill"; b.appendChild(f);
   var bd = document.createElement("span"); bd.className = "tapbadge"; bd.hidden = true; b.appendChild(bd);
