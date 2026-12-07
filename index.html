@@ -17934,7 +17934,11 @@ __diagLayer("手记层", true, "已加载");
    Manual season/weather switching is a second-year reward: in
    year 1 the buttons explain themselves instead of switching.
    Only the click handlers are gated — the day cycle keeps calling
-   setSeason/setWeather itself, so seasons still turn on schedule. */
+   setSeason/setWeather itself, so seasons still turn on schedule.
+   2026-12-07: while locked, the two switcher bars collapse into a
+   single read-only status line under the scene (current season +
+   weather + the one unlock note); on reaching year 2 the strip
+   hides and the full bars come back, behaviour unchanged. */
 (function () {
   "use strict";
   try { if (typeof window.__diagLayer === "function") window.__diagLayer("季节天气锁", true, "已加载"); } catch (e) {}
@@ -17955,6 +17959,38 @@ __diagLayer("手记层", true, "已加载");
     toast("季节和天气调度是第二年的奖励——先把第一年过完吧。");
     return true;
   };
+  var envCss = document.createElement("style");
+  envCss.textContent = ".season-bar.env-locked-hide{display:none!important}" +
+    ".env-status{display:flex;align-items:center;margin:14px 0 0;padding:9px 16px;border-radius:999px;background:linear-gradient(180deg,rgba(30,22,10,.62),rgba(30,22,10,.48));border:1.5px solid rgba(255,238,194,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.28);color:#ffeec2;font-size:.9rem;font-weight:700;letter-spacing:.04em}";
+  document.head.appendChild(envCss);
+  var statusEl = null;
+  function ensureStatus() {
+    if (statusEl) return statusEl;
+    var bar = document.querySelector(".season-bar");
+    if (!bar || !bar.parentNode) return null;
+    statusEl = document.createElement("div");
+    statusEl.className = "env-status";
+    statusEl.id = "envStatus";
+    statusEl.setAttribute("role", "status");
+    bar.parentNode.insertBefore(statusEl, bar);
+    return statusEl;
+  }
+  function syncStrip(locked) {
+    document.querySelectorAll(".season-bar").forEach(function (bar) { bar.classList.toggle("env-locked-hide", locked); });
+    var st = ensureStatus();
+    if (!st) return;
+    st.style.display = locked ? "" : "none";
+    if (locked) {
+      var seasonName = { spring: "春天", summer: "夏天", autumn: "秋天", winter: "冬天" }[document.body.getAttribute("data-season")] || "";
+      if (!seasonName) {
+        var dl = document.getElementById("dateLabel");
+        if (dl) { var parts = dl.textContent.split("·"); seasonName = (parts[1] || "").trim(); }
+      }
+      var wl = document.getElementById("weatherLabel");
+      var wxName = wl ? wl.textContent.trim() : "";
+      st.textContent = seasonName + (wxName ? " · " + wxName : "") + "（第 2 年起可调度）";
+    }
+  }
   function markBars() {
     var locked = (window.__farmYear || 1) < 2;
     document.querySelectorAll(".season-bar").forEach(function (bar) {
@@ -17966,6 +18002,7 @@ __diagLayer("手记层", true, "已加载");
         bar.appendChild(hint);
       } else if (!locked && hint) hint.remove();
     });
+    syncStrip(locked);
   }
   function markSnowBtn() {
     var winter = document.body.getAttribute("data-season") === "winter";
@@ -20027,7 +20064,12 @@ __diagLayer("手记层", true, "已加载");
    its heading — state remembered per panel. Achievements and
    the chronicle start folded on a first visit; everything else
    starts open. Contracts keep their own folding and are not
-   touched here. */
+   touched here.
+   2026-12-07: the farmer file, Erico chat and the playground
+   join the default-folded set (one-time migration below, so
+   returning players get the slimmer first screen too; manual
+   toggles afterwards always win). The nav stays a single
+   horizontally scrolling row at every width. */
 (function () {
   "use strict";
   var FKEY = "erico-farm-folds-v1";
@@ -20040,6 +20082,15 @@ __diagLayer("手记层", true, "已加载");
     var payload = JSON.stringify(folds);
     if (typeof window.__storeWrite === "function") window.__storeWrite(FKEY, payload);
     else try { localStorage.setItem(FKEY, payload); } catch (e) {}
+  }
+  /* 2026-12-07 one-time default migration: low-frequency panels
+     start folded even for players whose saved fold state predates
+     the change. Only these three keys are touched; every other
+     saved preference (and every game save) is left exactly as-is. */
+  if (!folds.__foldV2) {
+    folds.char = true; folds.ericoChat = true; folds.playground = true;
+    folds.__foldV2 = 1;
+    fSave();
   }
   var css = document.createElement("style");
   css.textContent = ".topnav{position:sticky;top:0;z-index:95;display:flex;gap:6px;overflow-x:auto;padding:8px 4px;background:rgba(253,246,224,.92);backdrop-filter:blur(3px);border-bottom:1.5px solid rgba(122,74,33,.3);scrollbar-width:none}" +
@@ -20059,10 +20110,10 @@ __diagLayer("手记层", true, "已加载");
   }
   var DEFS = [
     { key: "quests", h2: "今日委托", nav: "今日委托" },
-    { key: "char", h2: "农夫档案", nav: "农夫档案" },
+    { key: "char", h2: "农夫档案", nav: "农夫档案", defFold: true },
     { key: "villagers", h2: "公安对魔特异4课", nav: "村民档案" },
-    { key: "ericoChat", h2: "跟 Erico 聊聊", nav: null },
-    { key: "playground", h2: "小镇游乐场", nav: "游乐场" },
+    { key: "ericoChat", h2: "跟 Erico 聊聊", nav: null, defFold: true },
+    { key: "playground", h2: "小镇游乐场", nav: "游乐场", defFold: true },
     { key: "ach", h2: "成就墙", nav: "成就墙", defFold: true },
     { key: "chron", h2: "农场手记", nav: "农场手记", defFold: true },
     { key: "chat", h2: "找大家聊聊", nav: "聊一聊" }
@@ -21723,10 +21774,13 @@ __diagLayer("手记层", true, "已加载");
     return null;
   }
   if (!folds.__lfInit) { folds.album = false; folds.well = false; folds.moments = false; folds.__lfInit = 1; fSave(); }
+  /* 2026-12-07 one-time default migration: album / well / moments
+     join the default-folded set, same as the main fold layer. */
+  if (!folds.__lfFoldV2) { folds.album = true; folds.well = true; folds.moments = true; folds.__lfFoldV2 = 1; fSave(); }
   var DEFS = [
-    { key: "album", h2: "合影相册", nav: "相册", defFold: false },
-    { key: "well", h2: "许愿井", nav: null, defFold: false },
-    { key: "moments", h2: "村民朋友圈", nav: null, defFold: false }
+    { key: "album", h2: "合影相册", nav: "相册", defFold: true },
+    { key: "well", h2: "许愿井", nav: null, defFold: true },
+    { key: "moments", h2: "村民朋友圈", nav: null, defFold: true }
   ];
   var nav = document.querySelector(".topnav");
   DEFS.forEach(function (def) {
@@ -21810,6 +21864,35 @@ __diagLayer("手记层", true, "已加载");
 })();
 </script>
 <script>
+/* ================= floating buttons drift （悬浮钮避让） =================
+   The time fab and back-to-top ride the bottom-right corner,
+   over whatever text scrolls beneath them. So at rest they now
+   sit at ghost strength — body text stays readable straight
+   through them — while scrolling they fade further still, and
+   only a hover, focus or press brings them back to full
+   strength. Buttons, positions and the time popover are
+   untouched. */
+(function () {
+  "use strict";
+  try { if (typeof window.__diagLayer === "function") window.__diagLayer("悬浮钮避让", true, "已加载"); } catch (e) {}
+  var css = document.createElement("style");
+  css.textContent = "#timeFab,#backTop{transition:bottom .28s ease,opacity .25s ease}" +
+    "body #timeFab,body #backTop{opacity:.45}" +
+    "body.fab-drift #timeFab,body.fab-drift #backTop{opacity:.22}" +
+    "body #timeFab:hover,body #timeFab:focus-visible,body #timeFab:active,body #backTop:hover,body #backTop:focus-visible,body #backTop:active{opacity:1}" +
+    "@media (prefers-reduced-motion: reduce){#timeFab,#backTop{transition:none}}";
+  document.head.appendChild(css);
+  var driftTimer = null;
+  window.addEventListener("scroll", function () {
+    var pop = document.getElementById("timePop");
+    if (pop && !pop.hidden) return;
+    document.body.classList.add("fab-drift");
+    clearTimeout(driftTimer);
+    driftTimer = setTimeout(function () { document.body.classList.remove("fab-drift"); }, 650);
+  }, { passive: true });
+})();
+</script>
+<script>
 /* chronicle/book refresh bridge: the book module loads before
    renderChron exists, so its intended wrap never installs.
    Install it here, once everything is defined. */
@@ -21841,11 +21924,9 @@ __diagLayer("手记层", true, "已加载");
      scroll auto-hide transform is neutralised for the same reason.
    - small-radius rectangle, no blur, no floating shadow.
    - compact buttons (min-height overridden from the global 2.5rem).
-   - desktop / wide: the original single row (nowrap, side-scrolls if
-     it ever overflows). Phones (<=560px): a fixed 5-column grid, so
-     the 10 buttons always land in exactly 2 rows — total height
-     6+30+5+30+6 padding/rows/gap + border = ~80px, vs ~150px before —
-     with every entry visible and nothing clipped or covered.
+   - desktop / wide and phones alike: a single row (nowrap, side-scrolls
+     when it overflows) — the 10 buttons stay on one line at every width
+     and the bar is one button tall, never a two-row grid.
    Nav click / jump behaviour is untouched. */
 (function () {
   "use strict";
@@ -21856,8 +21937,8 @@ __diagLayer("手记层", true, "已加载");
     ".topnav.nav-hidden{transform:none;opacity:1;pointer-events:auto}" +
     ".topnav button{flex:none;min-height:32px;padding:4px 10px;font-size:.8rem;line-height:1.25}" +
     "@media (max-width:560px){" +
-      ".topnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;padding:6px}" +
-      ".topnav button{width:100%;min-height:30px;padding:3px 2px;font-size:.76rem;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".topnav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;align-items:center;gap:5px;padding:6px}" +
+      ".topnav button{flex:none;width:auto;min-height:30px;padding:3px 10px;font-size:.76rem;letter-spacing:0;white-space:nowrap}" +
     "}";
   document.head.appendChild(css);
 })();
