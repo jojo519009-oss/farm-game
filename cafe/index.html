@@ -36,7 +36,7 @@
       .hud .tag.peak { background: linear-gradient(180deg, #e2543e, #b23e28); color: #fff3d6; }
 
       /* scene */
-      .scene { position: relative; height: 202px; border: 3px solid var(--wood-dark); border-radius: 14px;
+      .scene { position: relative; height: 256px; border: 3px solid var(--wood-dark); border-radius: 14px;
         overflow: hidden; background: linear-gradient(180deg, #f3dfba 0 62%, #caa26a 62% 100%);
         box-shadow: inset 0 0 0 2px rgba(255,244,214,.5), 0 4px 10px rgba(0,0,0,.35); }
       .scene .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
@@ -54,7 +54,7 @@
       .win::after { content: ""; position: absolute; inset: 0; z-index: 3; background:
         linear-gradient(90deg, transparent 48%, var(--wood) 48% 54%, transparent 54%),
         linear-gradient(0deg, transparent 46%, var(--wood) 46% 52%, transparent 52%); opacity: .85; }
-      .door { position: absolute; right: 12px; top: 10px; width: 62px; height: 110px; background: linear-gradient(180deg, #8a5a2b, #6e421c);
+      .door { position: absolute; right: 12px; top: 10px; width: 62px; height: 156px; background: linear-gradient(180deg, #8a5a2b, #6e421c);
         border: 3px solid var(--wood-dark); border-radius: 8px 8px 0 0; z-index: 1; }
       .door::before { content: ""; position: absolute; left: 8px; top: 10px; right: 8px; height: 44px; background: rgba(190,230,250,.5); border: 2px solid var(--wood-dark); border-radius: 4px; }
       .door::after { content: ""; position: absolute; right: 7px; top: 74px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
@@ -92,8 +92,8 @@
       .reze .heartfx { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); font-size: 20px; color: #e2543e; opacity: 0; pointer-events: none; }
       .reze.heartshow .heartfx { animation: heartPop 1.4s ease-out forwards; }
       @keyframes heartPop { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.6); } 25% { opacity: 1; transform: translate(-50%, 0) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -30px) scale(1); } }
-      .seat { position: absolute; bottom: 48px; width: 86px; text-align: center; z-index: 6; transition: left .3s ease, opacity .25s ease; }
-      .seat .char { width: 76px; height: 92px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+      .seat { position: absolute; bottom: 35px; width: 86px; text-align: center; z-index: 6; transition: left .3s ease, opacity .25s ease; }
+      .seat .char { width: 76px; height: 74px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
       .seat .char img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; image-rendering: pixelated; filter: drop-shadow(0 3px 2px rgba(0,0,0,.4)); pointer-events: none; }
       .seat .char.waiting img { animation: bob 1.6s ease-in-out infinite; }
       .seat .char.happy img { animation: jumpHappy .5s ease 2; }
@@ -105,11 +105,13 @@
       .seat .tbl { margin: 1px auto 0; width: 76px; height: 10px; background: linear-gradient(180deg, #a06a35, #7a4a21); border: 2px solid var(--wood-dark); border-radius: 5px; position: relative; }
       .seat .cup { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-size: 13px; }
       .seat .cup .lheart { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); font-size: 11px; color: #e2543e; }
-      .seatA { left: 13%; } .seatB { left: 55%; }
+      .seatA { left: 10%; } .seatB { left: 60%; }
       .seat.active .tbl { box-shadow: 0 0 0 3px var(--gold); }
-      /* 气泡从场景顶部锚定：无论台词多长，顶部都不会被场景上沿裁切；
-         超长时由 JS 加 .compact 降字号收高，气泡向下罩住客人头顶少许（尾巴仍指向客人） */
-      .bubble { position: absolute; top: 6px; transform: translateX(-50%); width: 228px; max-width: 62vw; z-index: 8;
+      /* 气泡带与客人彻底纵向错开：气泡只占场景顶部横带（top 6 起，
+         JS 紧凑阈值保证含尾巴不超过约 128px），客人头顶在 132px 以下，
+         无论台词多长、单双单，气泡都压不到任一座位上的客人；
+         顶行仍由 top 锚定保证不溢出场景上沿。双单时两气泡各占 45% 分踞左右。 */
+      .bubble { position: absolute; top: 6px; transform: translateX(-50%); width: min(216px, 62vw); z-index: 8;
         background: #fffdf4; border: 2px solid var(--wood-dark); border-radius: 12px; padding: 5px 8px;
         font-size: .75rem; line-height: 1.32; box-shadow: 0 3px 6px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s; }
       .bubble .what { display: block; }
@@ -120,12 +122,16 @@
       .bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 13px; height: 13px; transform: translateX(-50%) rotate(45deg);
         background: #fffdf4; border-right: 2px solid var(--wood-dark); border-bottom: 2px solid var(--wood-dark); }
       .bubble .who { font-weight: 800; color: var(--wood-dark); display: block; font-size: .8rem; }
-      .bubble .pat { height: 7px; margin-top: 5px; border: 1.5px solid var(--wood-dark); border-radius: 99px; background: var(--bar-bg); overflow: hidden; }
+      .bubble .patrow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; margin-top: 5px; }
+      .bubble .pat { flex: 1 1 auto; height: 7px; border: 1.5px solid var(--wood-dark); border-radius: 99px; background: var(--bar-bg); overflow: hidden; }
       .bubble .pat i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); }
       .bubble .pat.low i { background: linear-gradient(90deg, #b23e28, #e2543e); }
-      .bubble .patsec { font-size: .72rem; color: var(--ink-soft); font-weight: 700; }
-      .bubbleA { left: max(106px, calc(13% + 30px)); width: 204px; } .bubbleB { left: min(calc(100% - 118px), calc(55% + 43px)); }
-      .bubble.rushb { background: #ffe3c2; border-color: #8a3b12; width: 150px; left: min(calc(100% - 82px), calc(55% + 43px)); }
+      .bubble .patsec { flex: none; font-size: .72rem; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+      .bubbleA { left: max(110px, calc(10% + 43px)); } .bubbleB { left: min(calc(100% - 110px), calc(60% + 43px)); }
+      .scene.dual .bubble { width: 45%; }
+      .scene.dual .bubbleA { left: max(96px, calc(10% + 43px)); }
+      .scene.dual .bubbleB { left: min(calc(100% - 96px), calc(60% + 43px)); }
+      .bubble.rushb { background: #ffe3c2; border-color: #8a3b12; width: 150px; left: min(calc(100% - 82px), calc(60% + 43px)); }
       .bubble.rushb::after { background: #ffe3c2; border-color: #8a3b12; }
       .queue { position: absolute; right: 86px; bottom: 50px; z-index: 3; display: none; gap: 3px; }
       .scene.peak .queue { display: flex; }
@@ -167,16 +173,16 @@
       .ticket .tk-v.good { color: #4c7a3f; }
 
       /* menu boards */
-      .menu { margin-top: 4px; background: #33291f; border: 3px solid var(--wood-dark); border-radius: 12px; padding: 6px 10px 6px;
+      .menu { margin-top: 4px; background: #33291f; border: 3px solid var(--wood-dark); border-radius: 12px; padding: 4px 10px 5px;
         box-shadow: inset 0 0 0 2px rgba(255,233,184,.15); scroll-margin-bottom: calc(var(--abarH, 120px) + 16px); }
-      .menu h4 { margin: 1px 0 2px; font-size: .83rem; color: #ffe9b8; letter-spacing: .1em; }
+      .menu h4 { margin: 0 0 1px; font-size: .8rem; color: #ffe9b8; letter-spacing: .1em; }
       .menu h4:first-child { margin-top: 0; }
-      .opts { display: flex; gap: 6px; flex-wrap: wrap; }
-      .opts5 .opt { flex: 1 1 0; padding: 6px 1px; font-size: .85rem; white-space: nowrap; gap: 3px; }
+      .opts { display: flex; gap: 5px; flex-wrap: wrap; }
+      .opts5 .opt { flex: 1 1 0; padding: 4px 1px; font-size: .85rem; white-space: nowrap; gap: 3px; }
       .opts5 .odot { display: none; }
-      .opt { flex: 1 1 30%; min-height: 37px; border: 2px solid #8a6a42; border-radius: 8px; cursor: pointer;
+      .opt { flex: 1 1 30%; min-height: 36px; border: 2px solid #8a6a42; border-radius: 8px; cursor: pointer;
         background: linear-gradient(180deg, #fdf6df, #f0dfba); color: var(--ink); font-size: .92rem; font-weight: 700;
-        font-family: inherit; padding: 6px 4px; box-shadow: 0 3px 0 rgba(0,0,0,.35); transition: transform .06s, box-shadow .06s; touch-action: manipulation; }
+        font-family: inherit; padding: 4px; box-shadow: 0 3px 0 rgba(0,0,0,.35); transition: transform .06s, box-shadow .06s; touch-action: manipulation; }
       .opt:active { transform: translateY(2px) scale(.97); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
       .opt.sel { background: linear-gradient(180deg, #a5d68a, #7cc653); color: #224d12; border-color: #4c7a3f; }
 
@@ -326,9 +332,9 @@
           <div class="tbl"><span class="cup" id="cupB"></span></div>
         </div>
         <div class="bubble bubbleA" id="bubbleA"><span class="who"></span><span class="what"></span>
-          <div class="pat"><i></i></div><span class="patsec"></span></div>
+          <div class="patrow"><div class="pat"><i></i></div><span class="patsec"></span></div></div>
         <div class="bubble bubbleB" id="bubbleB"><span class="who"></span><span class="what"></span>
-          <div class="pat"><i></i></div><span class="patsec"></span></div>
+          <div class="patrow"><div class="pat"><i></i></div><span class="patsec"></span></div></div>
         <div class="bubble rushb" id="bubbleRush" hidden><span class="who"></span><span class="what"></span></div>
         <div class="counter"></div>
         <div class="cuprow">☕🥛🍵</div>
@@ -853,6 +859,9 @@ function setActive(slot) {
   renderTickets(); buildMenu(); renderSummary(); renderSeats();
 }
 function renderSeats() {
+  /* 双单：场景加 .dual，两气泡各收窄到 45% 分踞左右，切换后按新宽度重测紧凑档 */
+  var aliveN = guests.filter(function (x) { return !x.done; }).length;
+  sceneEl.classList.toggle("dual", aliveN >= 2);
   for (var s = 0; s < 2; s++) {
     var gu = null;
     for (var i = 0; i < guests.length; i++) if (guests[i].slot === s && !guests[i].done) gu = guests[i];
@@ -865,22 +874,27 @@ function renderSeats() {
     seat.hidden = false;
     seat.classList.toggle("active", gu.slot === activeSlot && guests.filter(function (x) { return !x.done; }).length > 1);
     bub.classList.add("show");
+    fitBubble(gu);
   }
   if (rush) { seatEls[1].hidden = false; }
+}
+/* 气泡高度红线 112px：顶部横带（6 + 112 + 尾巴约 10 = 128）始终在客人头顶（132）之上 */
+function fitBubble(gu) {
+  var bub = bubEls[gu.slot];
+  bub.classList.remove("compact");
+  if (bub.offsetHeight > 112) bub.classList.add("compact");
 }
 function bubbleLine(gu, text) {
   var bub = bubEls[gu.slot];
   bub.querySelector(".who").textContent = NAMES[gu.id] + (gu.first ? "（第一次来）" : "");
   bub.querySelector(".what").textContent = "「" + text + "」";
-  /* 气泡已改为顶部锚定；台词过长时降一档字号收高，避免整块罩住客人 */
-  bub.classList.remove("compact");
-  if (bub.offsetHeight > 148) bub.classList.add("compact");
+  fitBubble(gu);
 }
 function tipFx(slot, text) {
   var fx = document.createElement("span");
   fx.className = "tipfx"; fx.textContent = text;
-  fx.style.left = slot === 0 ? "12%" : "52%";
-  fx.style.bottom = "190px";
+  fx.style.left = slot === 0 ? "10%" : "58%";
+  fx.style.bottom = "124px";
   sceneEl.appendChild(fx);
   setTimeout(function () { fx.remove(); }, 1200);
 }
@@ -925,7 +939,7 @@ lastId = id;
 charEls[slot].innerHTML = spriteImg(id);
 charEls[slot].className = "char waiting" + (id === "kobeni"? " tremble": "");
 cupEls[slot].innerHTML = "";
-seatEls[slot].style.left = slot === 0? "13%": "55%";
+seatEls[slot].style.left = slot === 0? "10%": "60%";
 seatEls[slot].style.opacity = "1";
 bubbleLine(gu, gu.first? (g.first + "——" + (CAFE_SPEC_LINE[g.special] || "")): g.vague);
 return gu;
@@ -1148,7 +1162,7 @@ finishGuest(gu, note, perfect);
 
 /* 蕾塞端托盘走到座位再回来，之后客人才离席 */
 function rezeWalkTo(slot, done) {
-var target = slot === 0? "calc(13% + 12px)": "calc(55% + 12px)";
+var target = slot === 0? "calc(10% + 12px)": "calc(60% + 12px)";
 rezeEl.classList.add("walking"); rezeEl.classList.remove("idle");
 rezeStartWalk();
 rezeEl.style.left = target;
@@ -1240,7 +1254,7 @@ var cb = evt.done;
 hideEvent();
 addTip(20, true);
 tipFx(gu.slot, "拦下 +20 G");
-seatEls[gu.slot].style.left = gu.slot === 0? "13%": "55%";
+seatEls[gu.slot].style.left = gu.slot === 0? "10%": "60%";
 msgEl.innerHTML = "你一把拽住帕瓦的袖子——「啧，被抓到了。……哼，这点小费拿去，本大人可不是付不起！」<b>小费 +20 G。</b>";
 save(); renderHud();
 cb();
