@@ -24,19 +24,19 @@
         background: var(--page-bg); color: var(--ink);
         -webkit-tap-highlight-color: transparent;
       }
-      .wrap { max-width: 430px; margin: 0 auto; padding: 8px 8px calc(var(--abarH, 120px) + 84px); }
+      .wrap { max-width: 430px; margin: 0 auto; padding: 4px 8px calc(var(--abarH, 120px) + 84px); }
 
       /* HUD */
-      .hud { display: flex; gap: 5px; margin-bottom: 3px; }
+      .hud { display: flex; gap: 5px; margin-bottom: 2px; }
       .hud .tag { flex: 1 1 0; text-align: center; background: linear-gradient(180deg, #8a5a2b, #6e421c);
         color: #ffe9b8; border: 2px solid var(--wood-dark); border-radius: 10px;
-        font-size: .7rem; font-weight: 700; padding: 4px 1px; line-height: 1.35; white-space: nowrap; }
+        font-size: .72rem; font-weight: 700; padding: 3px 1px; line-height: 1.3; white-space: nowrap; }
       .hud .tag.wide { flex: 1.7 1 0; }
       .hud .tag b { color: #fff; font-size: .85rem; }
       .hud .tag.peak { background: linear-gradient(180deg, #e2543e, #b23e28); color: #fff3d6; }
 
       /* scene */
-      .scene { position: relative; height: 232px; border: 3px solid var(--wood-dark); border-radius: 14px;
+      .scene { position: relative; height: 202px; border: 3px solid var(--wood-dark); border-radius: 14px;
         overflow: hidden; background: linear-gradient(180deg, #f3dfba 0 62%, #caa26a 62% 100%);
         box-shadow: inset 0 0 0 2px rgba(255,244,214,.5), 0 4px 10px rgba(0,0,0,.35); }
       .scene .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
@@ -68,9 +68,11 @@
       .lamp b { display: block; margin: 0 auto; width: 34px; height: 20px; background: radial-gradient(ellipse at 50% 30%, #fff3b0, #f0a832 75%);
         border-radius: 4px 4px 16px 16px; border: 2px solid #8a5a14; box-shadow: 0 6px 18px 6px rgba(255,190,60,.32); }
       .lamp.l1 { left: 150px; } .lamp.l2 { left: 240px; }
-      .board { position: absolute; left: 148px; top: 40px; width: 110px; padding: 6px 9px; background: #2e2a26; color: #f5eeda;
-        border: 3px solid var(--wood); border-radius: 6px; font-size: .62rem; line-height: 1.75; box-shadow: 0 2px 0 rgba(0,0,0,.25); z-index: 1; }
-      .board b { color: var(--gold); display: block; font-size: .68rem; letter-spacing: .15em; }
+      /* 菜单牌改挂柜台前脸：气泡带（场景上部）之外，点单时整块可读 */
+      .board { position: absolute; left: 50%; transform: translateX(-50%); bottom: 3px; width: 264px; padding: 5px 8px; background: #2e2a26; color: #f5eeda;
+        border: 3px solid var(--wood); border-radius: 6px; font-size: .72rem; line-height: 1.5; box-shadow: 0 2px 0 rgba(0,0,0,.25); z-index: 6; text-align: center; }
+      .board b { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: #2e2a26; color: var(--gold);
+        border: 3px solid var(--wood); border-bottom: 0; border-radius: 7px 7px 0 0; padding: 1px 10px; font-size: .72rem; letter-spacing: .15em; white-space: nowrap; }
       .counter { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; z-index: 5;
         background: linear-gradient(180deg, #a06a35 0 13px, #7a4a21 13px); border-top: 3px solid var(--wood-dark); }
       .counter::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; bottom: 0;
@@ -80,7 +82,7 @@
         filter: blur(1px); opacity: 0; animation: steamUp 2.8s ease-in-out infinite; }
       .steam i:nth-child(1) { left: 4px; } .steam i:nth-child(2) { left: 17px; animation-delay: .9s; } .steam i:nth-child(3) { left: 30px; animation-delay: 1.8s; }
       @keyframes steamUp { 0% { opacity: 0; transform: translateY(4px) scale(.7); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-15px) scale(1.25); } }
-      .cuprow { position: absolute; bottom: 36px; left: 12px; font-size: 14px; letter-spacing: 3px; z-index: 6; }
+      .cuprow { position: absolute; bottom: 43px; left: 8px; font-size: 13px; letter-spacing: 3px; z-index: 6; }
       .reze { position: absolute; bottom: 30px; left: calc(100% - 84px); width: 67px; height: 92px; z-index: 6; transition: left .32s ease; }
       .reze img { width: 100%; height: 100%; image-rendering: pixelated; display: block; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
       .reze.walking img { animation: bob .24s ease-in-out infinite; }
@@ -107,13 +109,13 @@
       .seat.active .tbl { box-shadow: 0 0 0 3px var(--gold); }
       /* 气泡从场景顶部锚定：无论台词多长，顶部都不会被场景上沿裁切；
          超长时由 JS 加 .compact 降字号收高，气泡向下罩住客人头顶少许（尾巴仍指向客人） */
-      .bubble { position: absolute; top: 6px; transform: translateX(-50%); width: 236px; max-width: 62vw; z-index: 8;
+      .bubble { position: absolute; top: 6px; transform: translateX(-50%); width: 228px; max-width: 62vw; z-index: 8;
         background: #fffdf4; border: 2px solid var(--wood-dark); border-radius: 12px; padding: 5px 8px;
-        font-size: .68rem; line-height: 1.3; box-shadow: 0 3px 6px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s; }
+        font-size: .75rem; line-height: 1.32; box-shadow: 0 3px 6px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s; }
       .bubble .what { display: block; }
-      .bubble.compact { font-size: .6rem; line-height: 1.22; padding: 4px 7px; }
-      .bubble.compact .who { font-size: .72rem; }
-      .bubble.compact .patsec { font-size: .62rem; }
+      .bubble.compact { font-size: .7rem; line-height: 1.25; padding: 4px 7px; }
+      .bubble.compact .who { font-size: .78rem; }
+      .bubble.compact .patsec { font-size: .7rem; }
       .bubble.show { opacity: 1; }
       .bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 13px; height: 13px; transform: translateX(-50%) rotate(45deg);
         background: #fffdf4; border-right: 2px solid var(--wood-dark); border-bottom: 2px solid var(--wood-dark); }
@@ -121,8 +123,8 @@
       .bubble .pat { height: 7px; margin-top: 5px; border: 1.5px solid var(--wood-dark); border-radius: 99px; background: var(--bar-bg); overflow: hidden; }
       .bubble .pat i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); }
       .bubble .pat.low i { background: linear-gradient(90deg, #b23e28, #e2543e); }
-      .bubble .patsec { font-size: .68rem; color: var(--ink-soft); font-weight: 700; }
-      .bubbleA { left: max(124px, calc(13% + 43px)); } .bubbleB { left: min(calc(100% - 124px), calc(55% + 43px)); }
+      .bubble .patsec { font-size: .72rem; color: var(--ink-soft); font-weight: 700; }
+      .bubbleA { left: max(106px, calc(13% + 30px)); width: 204px; } .bubbleB { left: min(calc(100% - 118px), calc(55% + 43px)); }
       .bubble.rushb { background: #ffe3c2; border-color: #8a3b12; width: 150px; left: min(calc(100% - 82px), calc(55% + 43px)); }
       .bubble.rushb::after { background: #ffe3c2; border-color: #8a3b12; }
       .queue { position: absolute; right: 86px; bottom: 50px; z-index: 3; display: none; gap: 3px; }
@@ -137,15 +139,15 @@
       @keyframes tipFloat { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 18% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-42px) scale(1); } }
 
       /* message */
-      .msg { margin: 3px 0 0; background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px;
-        font-size: .86rem; line-height: 1.5; min-height: 2.2em; }
+      .msg { margin: 2px 0 0; background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px;
+        font-size: .86rem; line-height: 1.5; min-height: 1.9em; }
       .msg b { color: var(--accent); }
 
       /* tickets: real receipt slips that print out */
-      .tickets { display: flex; gap: 8px; margin-top: 3px; }
+      .tickets { display: flex; gap: 8px; margin-top: 2px; }
       .ticket { flex: 1 1 0; min-width: 0; background: var(--paper); color: var(--ink);
-        border: 1.5px solid #cbb183; border-radius: 4px; padding: 6px 10px 8px; cursor: pointer;
-        font-family: "Courier New", ui-monospace, monospace; font-size: .78rem; line-height: 1.45;
+        border: 1.5px solid #cbb183; border-radius: 4px; padding: 4px 10px 6px; cursor: pointer;
+        font-family: "Courier New", ui-monospace, monospace; font-size: .76rem; line-height: 1.32;
         box-shadow: 0 3px 6px rgba(0,0,0,.18); position: relative; overflow: hidden;
         background-image: repeating-linear-gradient(0deg, transparent 0 21px, rgba(160,120,60,.07) 21px 22px); }
       .ticket.printing { animation: ticketPrint .55s ease-out; }
@@ -153,23 +155,26 @@
       .ticket::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
         background: linear-gradient(45deg, transparent 33.3%, var(--paper) 33.3% 66.6%, transparent 66.6%) 0 0 / 10px 10px repeat-x; }
       .ticket.active { outline: 3px solid var(--gold); }
-      .ticket .tk-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px dashed rgba(122,74,33,.5); padding-bottom: 4px; margin-bottom: 5px; }
+      .ticket .tk-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px dashed rgba(122,74,33,.5); padding-bottom: 3px; margin-bottom: 4px; }
       .ticket .tk-title { font-weight: 800; letter-spacing: .08em; color: var(--wood-dark); font-family: inherit; }
       .ticket .tk-no { font-size: .72rem; color: var(--ink-soft); }
       .ticket .tk-row { display: flex; gap: 6px; }
       .ticket .tk-k { flex: none; width: 3.4em; color: var(--ink-soft); font-weight: 700; }
       .ticket .tk-v { font-weight: 700; color: var(--wood-dark); word-break: break-all; }
       .ticket .tk-v.wait { color: #b09a72; font-weight: 400; }
-      .ticket .tk-tap { font-size: .68rem; color: var(--ink-soft); text-align: right; }
+      .ticket .tk-tap { font-size: .72rem; color: var(--ink-soft); text-align: right; }
+      .ticket .tk-v.bad { color: #b23e28; }
+      .ticket .tk-v.good { color: #4c7a3f; }
 
       /* menu boards */
-      .menu { margin-top: 4px; background: #33291f; border: 3px solid var(--wood-dark); border-radius: 12px; padding: 8px 10px 12px;
+      .menu { margin-top: 4px; background: #33291f; border: 3px solid var(--wood-dark); border-radius: 12px; padding: 6px 10px 6px;
         box-shadow: inset 0 0 0 2px rgba(255,233,184,.15); scroll-margin-bottom: calc(var(--abarH, 120px) + 16px); }
-      .menu h4 { margin: 3px 0 4px; font-size: .83rem; color: #ffe9b8; letter-spacing: .1em; }
+      .menu h4 { margin: 1px 0 2px; font-size: .83rem; color: #ffe9b8; letter-spacing: .1em; }
       .menu h4:first-child { margin-top: 0; }
       .opts { display: flex; gap: 6px; flex-wrap: wrap; }
-      .opts5 .opt { flex: 1 1 17%; }
-      .opt { flex: 1 1 30%; min-height: 42px; border: 2px solid #8a6a42; border-radius: 8px; cursor: pointer;
+      .opts5 .opt { flex: 1 1 0; padding: 6px 1px; font-size: .85rem; white-space: nowrap; gap: 3px; }
+      .opts5 .odot { display: none; }
+      .opt { flex: 1 1 30%; min-height: 37px; border: 2px solid #8a6a42; border-radius: 8px; cursor: pointer;
         background: linear-gradient(180deg, #fdf6df, #f0dfba); color: var(--ink); font-size: .92rem; font-weight: 700;
         font-family: inherit; padding: 6px 4px; box-shadow: 0 3px 0 rgba(0,0,0,.35); transition: transform .06s, box-shadow .06s; touch-action: manipulation; }
       .opt:active { transform: translateY(2px) scale(.97); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
@@ -214,7 +219,7 @@
       .actionbar .gbtn { flex: none; }
 
       /* sections below */
-      .sec { margin-top: 14px; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
+      .sec { margin-top: 10px; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
       .sec h3 { margin: 0 0 10px; font-size: 1rem; color: var(--wood-dark); }
       .sec h3 .sub { font-size: .78rem; color: var(--ink-soft); font-weight: 400; }
       .dex { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -236,6 +241,30 @@
       .titlebar .bar { height: 10px; border: 2px solid var(--wood-dark); border-radius: 99px; background: var(--bar-bg); overflow: hidden; margin-top: 4px; }
       .titlebar .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f0a832, var(--gold)); }
 
+      /* option buttons: per-item icon + category color dot */
+      .opt { display: flex; align-items: center; justify-content: center; gap: 5px; }
+      .odot { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(60,35,10,.35); }
+      .oico { line-height: 1; font-size: .95em; }
+      .sel-summary .sdots { letter-spacing: 2px; color: var(--gold); }
+      /* collapsible drawers: dex / stories / score live below the play loop */
+      .tabrow { display: flex; gap: 6px; margin-top: 8px; }
+      .tab { flex: 1 1 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px;
+        background: var(--panel); border: 2px solid var(--line); border-radius: 12px; font-family: inherit;
+        font-size: .92rem; font-weight: 800; color: var(--wood-dark); cursor: pointer; padding: 6px 4px;
+        touch-action: manipulation; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+      .tab .dh-badge { background: var(--wood); color: #ffe9b8; font-size: .7rem; font-weight: 800;
+        border-radius: 99px; padding: 2px 7px; border: 1.5px solid var(--wood-dark); white-space: nowrap; }
+      .tab.on { background: #ffe9b8; border-color: var(--wood-dark); }
+      .sec.drawer { padding: 0; overflow: hidden; margin-top: 0; }
+      .sec.drawer.open { margin-top: 8px; }
+      .dh-note { font-size: .8rem; color: var(--ink-soft); font-weight: 700; margin-bottom: 8px; }
+      .drawer-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s ease; }
+      .drawer.open .drawer-body { grid-template-rows: 1fr; }
+      .drawer-in { overflow: hidden; min-height: 0; padding: 0 12px; transition: padding-bottom .38s ease; }
+      .drawer.open .drawer-in { padding: 10px 12px 12px; }
+      .ticket:focus-visible, .seat .char:focus-visible, .tab:focus-visible, .opt:focus-visible, .gbtn:focus-visible, .ctrl-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) { .drawer-body, .drawer-in { transition: none !important; } }
+
       /* day receipt overlay */
       .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(20,10,4,.62); display: flex; align-items: center; justify-content: center; padding: 18px; }
       .overlay[hidden] { display: none; }
@@ -250,8 +279,10 @@
       .receipt .gbtn { margin-top: 12px; width: 100%; font-family: inherit; }
 
       /* sound / vibe controls */
-      .ctrls { display:flex; gap:6px; justify-content:flex-end; margin-bottom:2px; }
-      .ctrl-btn { width:32px; height:32px; min-height:32px; border-radius:999px; border:2px solid var(--wood-dark); background:#fff8e6; font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.25); transition:transform .18s cubic-bezier(.34,1.8,.64,1), box-shadow .12s, opacity .15s; touch-action:manipulation; }
+      .ctrls { display:flex; gap:6px; justify-content:flex-end; margin-bottom:1px; }
+      .ctrl-btn { height:40px; min-height:40px; padding:0 12px; border-radius:999px; border:2px solid var(--wood-dark); background:#fff8e6; line-height:1; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.25); transition:transform .18s cubic-bezier(.34,1.8,.64,1), box-shadow .12s, opacity .15s; touch-action:manipulation; font-family:inherit; }
+      .ctrl-btn .ci { font-size:18px; line-height:1; }
+      .ctrl-btn .cl { font-size:.72rem; font-weight:800; color:var(--wood-dark); }
       .ctrl-btn:active { transform:scale(.92); box-shadow:0 1px 0 rgba(0,0,0,.25); }
       .ctrl-btn.off { opacity:.48; filter:grayscale(.7); background:#e8d9b8; }
       /* press bounce for all tappable buttons - tactile compensation */
@@ -268,7 +299,7 @@
   </head>
   <body>
     <div class="wrap">
-      <div class="ctrls"><button class="ctrl-btn" id="muteBtn" type="button" aria-label="音效开关">🔊</button><button class="ctrl-btn" id="vibeBtn" type="button" aria-label="震动开关">📳</button></div>
+      <div class="ctrls"><button class="ctrl-btn" id="muteBtn" type="button" title="音效开 / 关" aria-label="音效开关"><span class="ci" id="muteIco" aria-hidden="true">🔊</span><span class="cl">音效</span></button><button class="ctrl-btn" id="vibeBtn" type="button" title="震动开 / 关" aria-label="震动开关"><span class="ci" id="vibeIco" aria-hidden="true">📳</span><span class="cl">震动</span></button></div>
       <div class="hud">
         <span class="tag" id="hudDay">第 <b>1</b> 天</span>
         <span class="tag">已服务 <b id="hudServed">0</b></span>
@@ -284,7 +315,7 @@
         <div class="chime"><i></i><b></b><em></em></div>
         <div class="lamp l1"><i></i><b></b></div>
         <div class="lamp l2"><i></i><b></b></div>
-        <div class="board"><b>今日菜单</b>黑咖啡 · 拿铁 · 红茶<br>橙汁 · 热牛奶 · 可乐<br>甜点看黑板下沿 →</div>
+        <div class="board"><b>今日菜单</b>黑咖啡·拿铁·红茶·橙汁·热牛奶·可乐<br>布丁·芝士蛋糕·冰淇淋·华夫饼·黄油曲奇</div>
         <div class="queue"><i></i><i></i><i></i></div>
         <div class="seat seatA" id="seatA" hidden>
           <div class="char waiting" id="charA"></div>
@@ -334,33 +365,45 @@
         <h4>特殊要求</h4><div class="opts opts5" id="optSpecials"></div>
       </div>
 
-      <div class="sec">
-        <h3>常客图鉴 <span class="sub">每人完美出单满 3 次，解锁 TA 的老样子</span></h3>
-        <div class="dex" id="dex"></div>
+      <div class="tabrow" role="group" aria-label="咖啡馆收藏">
+        <button class="tab" id="tabDex" type="button" data-panel="drawerDex" aria-expanded="false">图鉴 <span class="dh-badge" id="dexBadge">0 / 11</span></button>
+        <button class="tab" id="tabStories" type="button" data-panel="drawerStories" aria-expanded="false">故事 <span class="dh-badge" id="storiesN">0 / 5</span></button>
+        <button class="tab" id="tabScore" type="button" data-panel="drawerScore" aria-expanded="false">称号 <span class="dh-badge" id="scoreBadge">咖啡馆新人</span></button>
       </div>
 
-      <div class="sec">
-        <h3>咖啡馆小故事 <span class="sub" id="storiesN">0 / 5</span></h3>
-        <div id="stories"></div>
+      <div class="sec drawer" id="drawerDex">
+        <div class="drawer-body"><div class="drawer-in">
+          <div class="dh-note">常客图鉴 · 每人完美出单满 3 次，解锁 TA 的老样子</div>
+          <div class="dex" id="dex"></div>
+        </div></div>
       </div>
 
-      <div class="sec">
-        <h3>总成绩单</h3>
-        <div class="score">
-          <div class="sc">累计服务<b id="scServed">0 位</b></div>
-          <div class="sc">累计完美<b id="scPerfect">0 单</b></div>
-          <div class="sc">最佳连胜<b id="scBest">0 连</b></div>
-          <div class="sc">综合评级<b class="grade" id="scGrade">—</b></div>
-        </div>
-        <div class="titlebar">当前称号：<b id="titleName">咖啡馆新人</b><span id="titleNext"></span>
-          <div class="bar"><i id="titleBar" style="width:0%"></i></div>
-        </div>
+      <div class="sec drawer" id="drawerStories">
+        <div class="drawer-body"><div class="drawer-in">
+          <div class="dh-note">咖啡馆小故事 · 累计小费达标解锁</div>
+          <div id="stories"></div>
+        </div></div>
+      </div>
+
+      <div class="sec drawer" id="drawerScore">
+        <div class="drawer-body"><div class="drawer-in">
+          <div class="dh-note">总成绩单 · 战绩与称号进度</div>
+          <div class="score">
+            <div class="sc">累计服务<b id="scServed">0 位</b></div>
+            <div class="sc">累计完美<b id="scPerfect">0 单</b></div>
+            <div class="sc">最佳连胜<b id="scBest">0 连</b></div>
+            <div class="sc">综合评级<b class="grade" id="scGrade">—</b></div>
+          </div>
+          <div class="titlebar">当前称号：<b id="titleName">咖啡馆新人</b><span id="titleNext"></span>
+            <div class="bar"><i id="titleBar" style="width:0%"></i></div>
+          </div>
+        </div></div>
       </div>
     </div>
 
     <div class="actionbar" id="actionbar">
       <div class="in">
-        <div class="sel-summary" id="selSummary">饮品 — · 甜点 — · 要求 —</div>
+        <div class="sel-summary" id="selSummary">已选 0/3 ○○○</div>
         <button class="gbtn ghost" id="hintBtn" type="button">问蕾塞</button>
         <button class="gbtn primary" id="serveBtn" type="button">上菜</button>
         <button class="gbtn green" id="nextBtn" type="button" hidden>下一位</button>
@@ -458,6 +501,15 @@ var CAFE_REZE_LINES = [
   "蕾塞小声哼着歌，心情很好的样子：「今天的客人，应该都会很温柔。」"
 ];
 var CAFE_SPECIALS = ["正常", "少糖", "去冰", "多糖", "打包"];
+/* 选项按钮的小图标与品类色点（纯展示，不参与判定） */
+var OPT_META = {
+  "黑咖啡": { i: "☕", c: "#4a2c12" }, "拿铁": { i: "🥛", c: "#d9a05a" }, "红茶": { i: "🍵", c: "#b5502a" },
+  "橙汁": { i: "🍊", c: "#f08a1d" }, "热牛奶": { i: "♨️", c: "#f3e3c0" }, "可乐": { i: "🥤", c: "#7a1f1f" },
+  "布丁": { i: "🍮", c: "#f0b23e" }, "芝士蛋糕": { i: "🍰", c: "#e8c96a" }, "冰淇淋": { i: "🍦", c: "#f2a7c3" },
+  "华夫饼": { i: "🧇", c: "#c07f3a" }, "黄油曲奇": { i: "🍪", c: "#d9a05a" }, "不加甜点": { i: "✕", c: "#9a8a72" },
+  "正常": { i: "✓", c: "#8a9a5b" }, "少糖": { i: "🍬", c: "#d9a05a" }, "去冰": { i: "🧊", c: "#7ab5d9" },
+  "多糖": { i: "🍭", c: "#e2543e" }, "打包": { i: "🛍️", c: "#8a5a2b" }
+};
 var CAFE_SPEC_LINE = { "正常": "正常做就行，什么都不用改。", "少糖": "少放点糖。", "去冰": "不要冰。", "多糖": "糖要多多的！", "打包": "打包带走。" };
 var NAMES = { denji: "电次", makimaV: "玛奇玛", power: "帕瓦", aki: "秋", himeno: "姬野", kobeni: "小红", angel: "天使", beam: "比姆", violence: "暴力魔人", pochita: "波奇塔", kishibe: "岸边" };
 var TITLES = [
@@ -471,7 +523,7 @@ var LATTE_DRINKS = { "拿铁": 1, "热牛奶": 1 };
 var SPRITES = {"denji":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABbUlEQVR42u2YMW5CMQyGOUIHZlQVhgoQHRhZeoCeoHfo0BsgsbH0EnSnEgdAnICVAXEDhqq7kR+YhrxnxwkJIBRLvx7PcewvTvQeUKvdsq0mb3BujCYHO3G7+AApgStGk4NNbEsTo5F65UQeW6qVpwD4/nwpFNT+i0FctXhqCAJQdQCD7nYLggFgMy9kfubug8+AVHz83iqJikpjUbYAE3XqDyVREW4syhn4/RntCx1s+treF0Cj1gMUPhw72jkA5p6eyDTHWFVxunq9XlmYzfy/O4LMvOoHEQtwaLV0lQCCvhfYCUUAoQNe9rddA2q1nIHpc7WbRPNRxeqXs5N7bwAzoQRixyUDIDWfno/iYu4XQFM8GYC2eDQAG8Jn9UEAOIEUC8DOp3r4VHXFBNC0X8qpBuh1+5WHMBmAbY+NFiCEj3BOtB+pGYCDQB/nj/5fQQbIABkgA4BlLn8ygMWgVwIgX1KAr/EQTLn8WtsBO5ovKHmUeMUAAAAASUVORK5CYII=","w":32,"h":44},"makimaV":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAuCAYAAABJcBuEAAABcElEQVR42u2XPU4DMRCFU3EAWgRCKVbiR1BQhIoDpKGhp6OmpEAcgIaeXIArkJoeKRW0KaAGidroGV5kJvb+2OMshUd62l2PZ97n0SbSDgYlOsTz+MS0UW/GWUDYbH55brVyiNjTZwMwb7Pgs8ypAqD5y+TKika4uqYyrwpQra/9Ec0pmc8yAYRtfru1BCBzWQDe739Oh6sEkLk8E/g1Wjq9J5cMgOKH0cGi0efjnZU0lWvclwzgmhOAJk8Xp8EpECLLBFwTQFBZAGheB9F0etRGmX99zA30OpsuALhWB4Ec97kA6MP1ZACuQ9Vwz8o1cAFoqA5AEcCXQ+3N7jAdAE16B/CNuACs/B3wQYQAsBc10QD8mWkCUK0A+MeC++3NHQN1BWCdr2dngMP94yhFA7ihBRAdIQCOmApBqHyc+AzqzLHGF7A3ANVvw38L0DZfAApAASgABUAlugKoml+PKyN1drRh2uaTAo3q1LSnqf83bx7GtdFAav0AAAAASUVORK5CYII=","w":32,"h":46},"power":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABwUlEQVR42u2Xv0oEMRDG9yksBUVsPDjB7rCwEStrwfp8A59C8Gorax/gWjsRbGyEAwsbK7ESFG2EyAQ+yI7J3GQygsoNfOyFzJ9fspvk0nUKm41Goas0S0zP3q5Pw+fjNIp+U0KI2jnlfB7ODqKaintIDeFZtBoCI/8pgLkQtcnC/WVUbZwJAMW0cgFAsvXVjW/iBSUfF4Cn8SCcDJfiMxofdQg9H1eA94vtmBiiNgeQfFwAwt1+TEzPEkDJRw0gQeT0Mp1E1XyMql2wdQWUiot7wN54ErT6eH2OwteO9rw4AkjbIgCIS8VzADkIykG5TAC0LaM93D3qFSoB3NzOoi/isLWrARDMZ8AKkM4A1Un7FgBVq8AKIEkNgHVdA4AYNQCHwbR5zED6ClT2KwD4mm0BQC518RYAUglABTFv/9cASOdC1Wvg7zFXKKfcGWK6HWET2drcMevqeGi/olEwQViLrywPfAAkiPPDNbH4AuBvA2AVSADkVwKguGYAJLEANBVPIaSlVgJI+5sMo6dDhisFkPrdjF88tH3/AwAHDV2904NH2+8GwIto+92K838/NT6uAPjSa3zMlltiPLnGJ2dfEGL+9VKl7U4AAAAASUVORK5CYII=","w":32,"h":44},"aki":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABnUlEQVR42u2XMUsDQRCF7ycI5ggJBEKiByro1WksAoIiWJraxt7KKj8jnZWNvY0/wlbQ1j4iYj8yBy+Mc7t3u3ebHMotPC6bnXnvyyxXJIpqrN2DCUFREytYeDJK6fHuhhoD4HCGcB23i4JNgM3OZrcrrQ1ET6FusDcIpoCGkOFQp5dQ6QRChclQKa8phA4vBQg9BW+AxieAKdgM6e2pMLDs3AnAdAUwlgGmz6Y6bwDdzPvBKM2Jv5ey1WivSgB1VAlANvPz+GSWkw6y1egf4QSwtd371fzx+U2T63vixU/eawBbDTzgWRh+eXpEpgnAnE2k+fJhngPQNd4TyN6E5JBY3e4ge5rudnF1vpLt/rmX/eCDvTfAfCfNNJ1e0Nfy3RrIZ1yD/mAAEEA4iNWJ+5mw1+HBATRIYwCAAACmslEAeQWYiKlubQCQ/NUmkEoAuFOWhIGKgCQE12o/JwD9LvtKQmg/LwB5HVUhTJ7eK477NB7veYl7gv0HbAE0hMm87LwFaAFagBbg7wMMh/uk5XL2fwBeX55Jy+WsbP0Ai6JjlwyTq1UAAAAASUVORK5CYII=","w":32,"h":44},"himeno":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABnUlEQVR42mNgIAGoGev9h2G92pL/yHxkzEBtADPYPSMGjHFZjO4wqloOcwC6hSKyUngdRFUHEGMhzR0Awt8vb8FwEA8fLxiD5JDlqeoAW2cPuEUgNswxMipKKJjqDkC2GNkBMN+Khwb8BwEuBfX//ke20iYE0B2B7oCdbx6BLQexaeIAkKEwRyBbjgtT3QGPVjbjtfBAVQacDVJLk0RIyGJ031PdAYRCAd33VC8NkcWQHQNio6unWj2grKbzHx2bWDr///T+BQoGiWFTS1XL0S0WEBQBY0IOIctiETEpMEZ3wNXzB3A6ACSH7gCQGSAzYWaNOmBoOQBXIlwxfxLJiZAsB6DnBHy5AOYodAfAzKS6A0AWEhMCNHMAcgjAfE93B2DDVHEAzDBkjdgwLARwycM8gW4mQYBcu+FzALasis0ByOaR5ABYLYcrW+KzGDm4kWtOkhyAr0YkBuMzk+IqmVQHUL1NQFcHgACuMh5bTgGppXoPedQBow4YdcCoA0a2A/LcDP6D8IkV7f9hbBAmVp5ioCUl8B8bJlZ+UAMA8MP0ZgTPgkYAAAAASUVORK5CYII=","w":32,"h":44},"kobeni":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABqElEQVR42u2Yv0oDQRDG09mFJEUUA0EweBDEVJaCtYKIvT5AnsBnsUqZ0jKlhU9glbyClYrYjnyrc0wme+fdzl7+SBY+btnZne/H3maze7XappTD3jFBsfqVNv8aPznlJS/ab/MB8lQZQIiimF+fJmTRSs3NEDHMB90WLc18en7ipOtBs7B2ALdnvTnRbOLa8YSy4sGvQZsjYX+/kYqNWTqGMabFKAemRkQ0e7iii357AQBtiP10mszNQFSAXmsnEwCxPIBSED6Az/dXJ2ki4dJ4ZTNQUqbNSA7+GI1cQn5Cj8O7hTpege7LuUwA2ty9619jCcKSfc3bsG5/G99nTjli0f6CNQAvMJYEQV3HowHoxI1mO1caIhhKrgEM5kOGBtKS/ZBn+vJsA8A+ngWQXN445QHIWQgGkMcsNs2S70hmAvCdCbWZz7xygCJtZgAeZD0VBwFg9UKo7+51S5tjjC9X4SK3UusMBG3LVnMfxNJuRNFuSGsBgMVkUbQ7YhmY6B8ouBwlA2LJnxnqMlbZZ5otwBZgpQCdzgFpFYn9H4B6vUlaRWJ/lW8P8kU3LVB+KAAAAABJRU5ErkJggg==","w":32,"h":44},"angel":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAB5ElEQVR42uWYv0oDQRDG09mLRyCQKhKw0TyAYJXSJmWavIBYWohPkNIHOH2EYO0DGNBeW4VUp4iIiCgjczAymds/s3e7GHThg1tm8n2//XNXpNVSjPnlFOqo1XSgCRQ5wN1+PRV5PJBf2QEcN6cTqKNowQ+zk1J1QWrB8OCm4cEgsVZt0vnBLqgBYocHAWg0HQ/+IECIWV0A52VMce5JAGAxL2WbJwOgIBuADyIYgBsfjwZLkgCmug3KGP7+8elc8ddbAYd7XdhcXyufJYCpbgPArEq4D4BWKY19PTaAJQgtgNTsaFzK1+cEoIkE6Pe3VRA+YUa73S39yJNnegHoWRtIQTyQA/A8KwD/Mb46NB8OR/DyeP+jjaxTiuZYlwDXtws3gOkOcAA+J9kAZB9KHkEl3AdgMiUIDmDrCwIgCA0AigBcPSoAuQvUzM8/NoDxS0gA/KK5zDVCb+7nBcBVm14rXAUpFID7OQHwlUHxj0iMHeCe+OwFQPFalnWg19sKEv6Ge3BvI4CESAVgDecAsikGgM1btQMSQppr6kE7YKo1BSCI1QZwQcQ4Am84AaTaATXA/96B1JdQ9SeFibQpgGr1NM4urirNO5McUE/Pr0DPmprLM2iQMZemFm3g6qQ0tZUH+AZQclLvs/WrFQAAAABJRU5ErkJggg==","w":32,"h":44},"beam":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABj0lEQVR42u2WPU7EQAyFcwnoEB0SEgUl3SLKrVaiWIrlCOwREA0XQJwBUXEDjsABuAT9VkEv0iBjPDO2x0OEhKWn/Dl+3zhOlGFoiOXN4wgNc0QynwWCm0Nnq21/iKPTxSiZUyGni7HGnEKEgaDQxeVWbZ6Ee5ohvOZhEJa2S0MJuQHoc987OP4qTPe5pDz3PFjNaxAm84/X++mmnLkEUspFLdQ0AezeX8IeAWqZABAUwPsIKIB7EHEzVQ2A5ze/hrQY2qhRNwAuybBbB9aH+yON0jH2XQCl1SQDun1eXk3i5xG1zpnMIe3qeQfUEDmAGph3RtQApcKl6Q/rQC+FAHhW3jSIvMDbw2pSc/t/+zGEAWD1WkMXQGpxq9wAs3cgqgvqGbAOk7YDkkIANN+B3PUsQLohbRebu2+6vn36ca6kXF3VDODYYpYDUA8hTa6Zn5xvxH0JgNdV/ZxoVmbJM0dt9SmvtPp/gL8NUCqsBaB5zVF7l03veiuAVLx2PXT1kpH699sT0recf9M1OVJ8As1Sp63HN0tQAAAAAElFTkSuQmCC","w":32,"h":44},"violence":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABgElEQVR42u2YsUsDMRTGb1dQwXbo4FCwKIJ/wCHqJgiOzq6Cm+Dm6uTexcG1f0g3cXKxu6OIHIpj5Au88hqTa8x7dwVN4OOueXnv+zW5S2iLIrF9fb4ZrqKt5hq3BoLiz0/jGbPyoLTifTSmMfPb4c1UBMD71CFC5gTg9qlCuOaT0Z5VaAZ4XAWCF+GF6d4156DqAFR40N8ILgHFVADom1aPF1Z86uc9A25eEgSSRtd9W4CuPgAfBM/BVRXg/eVhKpjzz5AqANYQBSDcn1+d/QBwITDGzRMB8F1uc+fQikA4APooLt4ZfeZc3d62V6HxordhsLVrJBLthFJzEQQS1zs9b8Fy/8h8VK8zQl8IgOqoAbgQdeZ/FyAm3jgAtLS8sjiAVmYA68s1D8AdD+UlSAKgV0xjJ6RavwKoxneGJDHndZIAJveXIgDkiwDqDqXVtW7UIZQEEHMqxgKI28IBfBAwp5gPRP3XcQbIABkgA/xvgOOTU+NTbLyxf0dj43XtGyaAuEQTyGPNAAAAAElFTkSuQmCC","w":32,"h":44},"pochita":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABSklEQVR42u2WOwoCMRCG9ww2grB4AwsLb7DVgqWlJ/AMFl7Dbhsv4AHsPIOFpZ1gZR1JYGAZJ5NMXhZm4Iclm83/ZXbyaJoaNWoExHqzVffHU53OFyP9rNuKQmCAIqaL5Upp2TIA77OagzAAfp8NwFUDRQC4GqgZqBn4jwzcdpMvAN1WBOB9mLPKAqBnJwWAjCQxd5naFA2hB6DCZkhFMASY40NGi4Lg+oohIO0wKIQvwLg/9BVB/BRgXHSpfoGoKDkAPCsKgPomGMBW2ZJVIF6W1Lr3MffpGwyQSlEAEjBuDK+TznfAfdsa+UKQAGAsBdDGr743oiBEAPgItX2M2wHA1c/r/7sAihSgD4QaOqWuR1pDF3csuwBYcwZCdBBxECEAUZcSVy2AafZbUShAknuhdBfE+0ASY1sm2tnUyDbzJCAcFABkMSsVH4s5L6qzWSfvAAAAAElFTkSuQmCC","w":32,"h":44},"kishibe":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAABtUlEQVR42u2Wv0rEQBDG8wgW/oVTQTSNoJ0cooXCgRyS1nuGKywsRV9AsBZsYiGWvoSVlZUHFvZiIb5B5MvxhbnJXP7cRq9wBz4ymc3O/HZ2L5cgKLHnx8sE+ni9T+jz/uGqN3aMfuBiSGAVYezrKU5V9lxjAPQpCaCLyuedAJiUxfSKrY5ActwJgCuRyQfxWQ4AMUgCcDsa7cDxYTuVBLLijXVAApz3e1kh+CxmxZ0B9H6zECxcW8kB6Lg+FxMBYE/1FqAIJFuv4/KM8Fw4d4CJ5GGjT0XtMJNzB14G7yOn/PZi2AVe7/rRiBhHR+DLM4Bczi8jDVB2dX4JaQC5LShCyXvZbieA5dWNZHe/kwnJZOz78y3VwmIrFe85jmcxR+ZArBYANDu3lNCvC6CFXM4AhCgCsIp7AA/gBNCNTiYGkHP9FvgzUAuACa2VSAAtqwMcqwwgPzRPO2Gh8D8PjRvXuSp9hMhJsn17B0e1hDk6T2lxGFfVBIDejlIAqakCXN/EuZ+QVWRzeyfVr3TgzwGs94AH8AD/F8CyugBB0+YBpgrQ3WollqqOO9v6/Exiqep4kf0AbwIgSuYhdtIAAAAASUVORK5CYII=","w":32,"h":44},"reze":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAB8ElEQVR42u2XPUsDQRCG8xMEReHQ2PiNpkhnSkksUlgINhZinc7C0j+gWFtaWAXFTrAMWllYWYmlbUCJYCWszOEs49ze3ezdbKpbeLnLzt68z+7OfaRWq5qwtVYPjY/GbqgK5ErQ27u08jVfjLbkENozRwARRAhzL4iQAKJ6KJrQvA2cSluFUuau5BLzcgDNtrk4u7OiBmiYiDfb/ndD1qzjhFR8RVjcewvyAKAdPJ2b/scgPnIAGoubDwBfIhcAGjS6rVQAiFkIKYBrj7hGV9dxwvefYSxXDfA4XKMGgAnR6PPmxELw6qfjVACct9hfkeX1cQg1gLSqlz6MvIswD0ZimvkYDvXopaaiNyHv4wbfX8NYtBDpOcZxDFWhryKaAEwg8dTkbKYQgAKqANDZvb48JmYIfXQMX4XC34Z09hRgbnnznzgAXIurUOrj1AUAAtPu/rEF4HG6DSoAdIZojn0IQldIHYAmRoD+7X0CgIKqAfAik65A6QJEAJ7YteeuFcDrVf6azUzPGy7YAlc/SP2/ISTtdHbN0kIjUzAmGAAaZJnDMShAlmAM7HkQANe7Ia8/LMDzgzWC87EA8DdfXr96q9dXDAiKjQNAH8YrgAogiPnR9ro57e1YwW9JTBWguxEZepTE1NpaNGG4JLG89gu/St2l9LnC1wAAAABJRU5ErkJggg==","w":32,"h":44},"rezeWalk":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAB6ElEQVR42u2Wv0sDMRTH+ycIisKhdfE32qGbHaV1uMFBcHEQ524Ojv4DirOjg1NR3ATHopODk5M4uhYUBSch8oIvvL7L5ZLeS0Fs4Mtdk9z7fvLyLr1KZdT+Smss76sQDd1QFMgWoL1zbhRqPp9s+ENIrxwBvCBimAdBxATwqodBA6qXrlV5WShlbgvuY14OoN5UZyc3RtQADTPj9Wb42+BatQ5IxTPCxoO3oAgA2t7Dqeq8dfWVA9Ax3UIAeIpsAGhQSxu5ADBmIHwBbHvE9XFxqQO+fve0bDXAx+EZMQAMiEbvV0cGglc/nScCYH3FfousqI9DiAHkVb3vYRRchEUwPqbOYzjW0UtNvf4Jbf3c5Ouz11eI9B7GUPy5gb+MaBAwmhifdgoBKKAYAAZ/frrPrBD6aAZ4Fkp9H+LqKcDM4nqfOAA8h1ko/YHKAUBgmu4eGgC+eroN4gBojqtGEJqhKAAYGAE617cZALoVogC0CH0zIFKACEAD2/bclgExAGhTk7Oq1dpWC3M1p2AOzKXwYgBo4DKHKwUQawjgEsyBFUcBsB3LRf1xAR7vjBHcDwWA//EU9Yu3anVJgaDYOAD04fgI4P8BHGyuquP2lhH8Fjd3mcB9upYoeo0CkGeykowpLnGAWCY/kZisBa1dRdMAAAAASUVORK5CYII=","w":32,"h":44},"rezeWalk2":{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAB5klEQVR42u2XPUsDQRCG8xMEReHQ2PiNpkhnSkksUlgINhZinc7C0j+gWFtaWAXFTrAMWllYWYmlbUCJYCWszOEs49zefuRmD5QsvOxldzPvs5O5vUulMmp/pTWW91WISjcUBTIF6Oyca4Wazycb/hDSO0cAL4gY5kEQMQG86mHYgOqlZ1ReFgqZm4L7mBcDqDfV2cmNFjVAw8x8vRl+N9h2nQak4hlh88E/gQsA2t7Dqeq+9dKeA9C5tIUA8BSZANCg1m7kAsCchvAFMP1GXIOLyzTg61c/lakG+Dx8RwwAA6LR+9WRhuDVT9eJABhvsZ8ic41xCDGAvKr3PYyCi9AF42NqPYZjHb3U1OtJyMe4wedHPxUtRHpN56mGfiuiQcAEgk+MT1sFayicGADuDvT8dJ/ZJYzRNSIACIG7pwAzi+u/xAEwC4VfTk0AIDBt7x5qAD4vDkB3iOY4hiA0Q1EygIYI0L2+zQDgGlEAXmQ+GRApQArAM2CqCboG7wQRAOinJmdVq7WtFuZqVsEaWCv+3xCCooHNHPqoADbBGshYFADT0ewajwvweKeN4LoUAP7gcY2Lt2p1SYGg2DgAjOH8COB/AhxsrqrjzpYWfC4doL2WKNr7wIm1lWRMcfnAldJscK72DSSUrw2dxw+OAAAAAElFTkSuQmCC","w":32,"h":44}};
 function spriteImg(id) {
   var s = SPRITES[id]; if (!s) return "";
-  return '<img src="' + s.img + '" alt="" draggable="false">';
+  return '<img src="' + s.img + '" alt="' + (NAMES[id] || (id.indexOf("reze") === 0 ? "蕾塞" : "")) + '" draggable="false">';
 }
 /* ================= 音效 (WebAudio 合成) + 触感 ================= */
 var _ac = null, _master = null;
@@ -538,9 +590,12 @@ var SFX = {
   hintSfx: function(){ tone(988,0.12,"sine",0.28,0); tone(1318,0.14,"sine",0.24,0.08); }
 };
 function updateCtrlBtns(){
-  var m=document.getElementById("muteBtn"), v=document.getElementById("vibeBtn");
-  if(m){ m.textContent = S.muted ? "🔇" : "🔊"; m.classList.toggle("off", !!S.muted); }
-  if(v){ v.textContent = S.vibeOn===false ? "🔕" : "📳"; v.classList.toggle("off", S.vibeOn===false); }
+  var mi=document.getElementById("muteIco"), vi=document.getElementById("vibeIco");
+  var mb=document.getElementById("muteBtn"), vb=document.getElementById("vibeBtn");
+  if(mi){ mi.textContent = S.muted ? "🔇" : "🔊"; }
+  if(mb){ mb.classList.toggle("off", !!S.muted); }
+  if(vi){ vi.textContent = S.vibeOn===false ? "🔕" : "📳"; }
+  if(vb){ vb.classList.toggle("off", S.vibeOn===false); }
 }
 
 /* ================= 存档（损坏自愈） ================= */
@@ -612,7 +667,10 @@ function onTap(el, fn) {
 }
 function mkBtn(text, cls, fn) {
   var b = document.createElement("button");
-  b.type = "button"; b.className = cls; b.textContent = text;
+  b.type = "button"; b.className = cls;
+  var meta = OPT_META[text];
+  if (meta) b.innerHTML = '<span class="odot" style="background:' + meta.c + '"></span><span class="oico" aria-hidden="true">' + meta.i + "</span>" + text;
+  else b.textContent = text;
   onTap(b, fn);
   return b;
 }
@@ -652,6 +710,9 @@ function renderHud() {
 }
 function renderDex() {
   var box = $("dex"); box.innerHTML = "";
+  var openN = 0, allIds = Object.keys(CAFE_GUESTS);
+  allIds.forEach(function (id) { if ((S.dex[id] || 0) >= 3) openN++; });
+  var db = $("dexBadge"); if (db) db.textContent = openN + " / " + allIds.length;
   Object.keys(CAFE_GUESTS).forEach(function (id) {
     var g = CAFE_GUESTS[id], c = S.dex[id] || 0, open = c >= 3;
     var card = document.createElement("div"); card.className = "dexcard";
@@ -693,6 +754,7 @@ function renderScore() {
   $("scGrade").textContent = gradeOf(S.servedTotal ? S.totalPerfect / S.servedTotal : 0, S.servedTotal);
   var ti = titleIdx();
   $("titleName").textContent = TITLES[ti].n;
+  var scb = $("scoreBadge"); if (scb) scb.textContent = TITLES[ti].n;
   if (ti < TITLES.length - 1) {
     var nx = TITLES[ti + 1];
     $("titleNext").textContent = "（再完美 " + (nx.at - S.totalPerfect) + " 单升「" + nx.n + "」）";
@@ -709,7 +771,7 @@ function renderAll() { renderHud(); renderDex(); renderStories(); renderScore();
 function renderTickets() {
   ticketsEl.innerHTML = "";
   guests.forEach(function (gu) {
-    if (gu.done) return;
+    if (gu.done && !gu.showResult) return;
     var t = document.createElement("div");
     t.className = "ticket" + (gu.slot === activeSlot ? " active" : "") + (gu.fresh ? " printing" : "");
     gu.fresh = false;
@@ -722,8 +784,13 @@ function renderTickets() {
       var k = document.createElement("span"); k.className = "tk-k"; k.textContent = pair[0];
       var v = document.createElement("span");
       /* 票面只回显玩家已点选的内容，任何时候都不印客人的真实订单 */
-      if (gu.sel[pair[1]]) { v.className = "tk-v"; v.textContent = gu.sel[pair[1]]; }
-      else { v.className = "tk-v wait"; v.textContent = gu.first ? "· · ·" : "老样子 · ？"; }
+      if (gu.showResult && gu.sel[pair[1]]) {
+        var bad = !!(gu.wrongMap && gu.wrongMap[pair[1]]);
+        v.className = "tk-v " + (bad ? "bad" : "good");
+        v.textContent = gu.sel[pair[1]] + (bad ? " ✗ 配错了" : " ✓");
+      }
+      else if (gu.sel[pair[1]]) { v.className = "tk-v"; v.textContent = gu.sel[pair[1]]; }
+      else { v.className = "tk-v wait"; v.textContent = gu.first ? (pair[0] + "？") : ("老样子 · " + pair[0] + "？"); }
       row.appendChild(k); row.appendChild(v); t.appendChild(row);
     });
     if (guests.filter(function (x) { return !x.done; }).length > 1) {
@@ -731,6 +798,9 @@ function renderTickets() {
       tap.textContent = gu.slot === activeSlot ? "● 正在配这单" : "点这张票切换到这单";
       t.appendChild(tap);
     }
+    t.setAttribute("role", "button"); t.setAttribute("tabindex", "0");
+    t.setAttribute("aria-label", NAMES[gu.id] + "的订单票，点按切换到这单");
+    t.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActive(gu.slot); } });
     onTap(t, function () { setActive(gu.slot); });
     ticketsEl.appendChild(t);
   });
@@ -745,9 +815,12 @@ function fitBarSpace() {
 }
 window.addEventListener("resize", fitBarSpace);
 function renderSummary() {
-  var gu = activeGuest(), el = $("selSummary");
-  if (!gu) { el.textContent = "暂无订单"; fitBarSpace(); return; }
-  el.innerHTML = NAMES[gu.id] + "：饮品 <b>" + (gu.sel.drink || "—") + "</b> · 甜点 <b>" + (gu.sel.dessert || "—") + "</b> · 要求 <b>" + (gu.sel.special || "—") + "</b>";
+  var gu = activeGuest(), el = $("selSummary"), sb = $("serveBtn");
+  if (!gu) { el.textContent = "暂无订单"; if (sb) sb.disabled = true; fitBarSpace(); return; }
+  var n = 0, dots = "";
+  ["drink", "dessert", "special"].forEach(function (k) { if (gu.sel[k]) { n++; dots += "●"; } else dots += "○"; });
+  el.innerHTML = NAMES[gu.id] + " · 已选 <b>" + n + "/3</b> <span class=\"sdots\">" + dots + "</span>";
+  if (sb) sb.disabled = n < 3;
   fitBarSpace();
 }
 function buildMenu() {
@@ -955,8 +1028,9 @@ unlocked = CAFE_STORIES[S.stories]; S.stories++;
 }
 if (unlocked) {
 try{ SFX.harp(); }catch(e){}
-msgEl.innerHTML += " 累计小费达到里程碑，新解锁小故事「<b>" + unlocked.title + "</b>」，在下方可以读。";
+msgEl.innerHTML += " 累计小费达到里程碑，新解锁小故事「<b>" + unlocked.title + "</b>」，已在下方展开，可以读了。";
 renderStories();
+setPanel("drawerStories", true);
 }
 }
 
@@ -1032,6 +1106,7 @@ try{ SFX.serve(); }catch(e){}
 var g = CAFE_GUESTS[gu.id], ord = g;
 var dOK = gu.sel.drink === ord.drink, sOK = gu.sel.dessert === ord.dessert, pOK = gu.sel.special === ord.special;
 var perfect = dOK && sOK && pOK;
+gu.wrongMap = { drink: !dOK, dessert: !sOK, special: !pOK };
 var tip = 0, notes = [];
 S.known[gu.id] = true;
 if (perfect) {
@@ -1092,7 +1167,8 @@ serving = true; servingSince = performance.now();
 gu.done = true;
 S.servedTotal++; S.day.served++;
 msgEl.innerHTML = note;
-save(); renderHud(); renderScore(); renderDex();
+gu.showResult = true;
+save(); renderHud(); renderScore(); renderDex(); renderTickets();
 rezeWalkTo(gu.slot, function () {
 /* 客人小事件：先处理事件，再真正离席 */
 maybeEvent(gu, wasPerfect, function () {
@@ -1335,6 +1411,32 @@ setActive(slot);
   document.addEventListener("pointerdown", unlock, {once:false});
   document.addEventListener("touchstart", unlock, {passive:true});
 })();
+/* ================= 收藏页签（图鉴 / 故事 / 成绩单，纯 UI 状态，手风琴式） ================= */
+function setPanel(id, open) {
+  var d = document.getElementById(id);
+  if (!d) return;
+  d.classList.toggle("open", !!open);
+  var t = document.querySelector('.tab[data-panel="' + id + '"]');
+  if (t) { t.classList.toggle("on", !!open); t.setAttribute("aria-expanded", open ? "true" : "false"); }
+}
+Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+  onTap(t, function () {
+    var id = t.getAttribute("data-panel");
+    var d = document.getElementById(id);
+    var willOpen = !(d && d.classList.contains("open"));
+    ["drawerDex", "drawerStories", "drawerScore"].forEach(function (x) { setPanel(x, false); });
+    if (willOpen) setPanel(id, true);
+  });
+});
+/* 座位键盘可达：回车 / 空格等同点按 */
+for (var s3 = 0; s3 < 2; s3++) {
+  (function (el) {
+    el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", "这位客人的座位，点按切换订单或处理事件");
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); } });
+  })(charEls[s3]);
+}
+
 /* ================= 开店 ================= */
 renderAll();
 fitBarSpace();
