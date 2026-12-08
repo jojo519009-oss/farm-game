@@ -1,0 +1,2008 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>看穿她们</title>
+    <style>
+      button, [role="button"] { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#f4ece1; --panel:#fffaf2; --panel2:#f8efe0; --ink:#33241d; --ink2:#7a5f4c;
+        --line:#e3d2ba; --accent:#c4502e; --accent2:#8a5a2b; --gold:#e9a13b;
+        --good:#2e8b57; --bad:#c23b2e; --card:#fffdf8;
+        --shadow:0 6px 18px rgba(90,50,20,.14);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#1d141f; --panel:#2b1d2a; --panel2:#332333; --ink:#f6e8da; --ink2:#c9a68d;
+          --line:#4c3547; --accent:#e0703f; --accent2:#e0a05a; --gold:#f0b95a;
+          --good:#57c98a; --bad:#ff7a66; --card:#2e2030;
+          --shadow:0 6px 18px rgba(0,0,0,.4);
+        }
+      }
+      *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+      html,body{margin:0;padding:0;}
+      body{
+        background:var(--bg); color:var(--ink);
+        font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+        display:flex; justify-content:center;
+      }
+      .wrap{width:100%; max-width:480px; min-height:100dvh; display:flex; flex-direction:column; padding:10px 12px 14px; gap:10px;}
+
+      /* ---------- HUD ---------- */
+      .hud{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+      .hud .pill{
+        background:var(--panel); border:1.5px solid var(--line); border-radius:999px;
+        padding:5px 11px; font-size:13px; font-weight:700; box-shadow:var(--shadow);
+        display:inline-flex; align-items:center; gap:5px; min-height:34px;
+      }
+      .hearts{color:#d84a35; letter-spacing:2px; font-size:15px;}
+      .hearts .off{color:var(--line);}
+      .streak{color:var(--accent);}
+      .hud .sp{flex:1;}
+      .icon-btn{
+        width:40px; height:40px; border-radius:50%; border:1.5px solid var(--line);
+        background:var(--panel); color:var(--ink); font-size:17px; cursor:pointer;
+        box-shadow:var(--shadow); display:inline-flex; align-items:center; justify-content:center;
+      }
+      .icon-btn:active{transform:scale(.92);}
+      .who-tag{font-size:12px; font-weight:800; color:var(--accent2); letter-spacing:.5px;}
+
+      /* ---------- Stage ---------- */
+      .stage{
+        position:relative; border-radius:18px; overflow:hidden; flex:none;
+        aspect-ratio: 4 / 3.55; max-height:52dvh;
+        border:2px solid rgba(60,30,20,.35);
+        box-shadow:0 10px 26px rgba(60,25,10,.28);
+        background:#3a2438;
+      }
+      .stage canvas.bg{position:absolute; inset:0; width:100%; height:100%;}
+      .stage canvas.spr{
+        position:absolute; left:50%; bottom:1%; width:35%; max-width:165px;
+        transform:translateX(-50%);
+        image-rendering:pixelated; image-rendering:crisp-edges;
+      }
+      .stage canvas.spr.shake{animation:shk .09s linear infinite;}
+      @keyframes shk{0%{margin-left:-3px}50%{margin-left:3px}100%{margin-left:-3px}}
+      .stage canvas.spr.hop{animation:hop .5s ease;}
+      @keyframes hop{0%{bottom:1%}35%{bottom:6.5%}100%{bottom:1%}}
+      .bubble{
+        position:absolute; top:8px; left:10px; right:10px; max-height:138px; overflow:hidden;
+        background:rgba(255,250,240,.97); color:#33241d;
+        border:2px solid #8a5a2b; border-radius:14px; padding:9px 12px 8px;
+        box-shadow:0 4px 0 rgba(90,50,20,.35);
+        font-size:15.5px; line-height:1.45; font-weight:600;
+      }
+      .bubble .nm{font-size:11.5px; font-weight:900; color:#c4502e; letter-spacing:1px; margin-bottom:2px;}
+      .bubble .ctx{
+        display:block; margin-top:6px; font-size:12.5px; font-weight:600; color:#7a5f4c;
+        border-top:1.5px dashed #d9c39a; padding-top:5px;
+      }
+      .bubble:after{
+        content:""; position:absolute; left:50%; bottom:-11px; width:16px; height:16px;
+        background:rgba(255,250,240,.97); border-right:2px solid #8a5a2b; border-bottom:2px solid #8a5a2b;
+        transform:translateX(-50%) rotate(45deg);
+      }
+      .fx{position:absolute; pointer-events:none;}
+      .sweat{
+        width:9px; height:13px; background:#7cc4ff; border-radius:50% 50% 60% 60%/40% 40% 70% 70%;
+        box-shadow:inset -2px -3px 0 rgba(30,90,160,.45);
+        animation:swt 1s ease-in infinite;
+      }
+      @keyframes swt{0%{transform:translateY(0); opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translateY(16px); opacity:0}}
+      .spark{
+        width:9px; height:9px; background:#ffd34d; transform:rotate(45deg);
+        box-shadow:0 0 8px 2px rgba(255,211,77,.8);
+        animation:spk .55s ease-out infinite;
+      }
+      @keyframes spk{0%{transform:rotate(45deg) scale(.4); opacity:0}40%{opacity:1}100%{transform:rotate(45deg) scale(1.25); opacity:0}}
+      .qmark{
+        font-size:24px; font-weight:900; color:#ffd9a0; text-shadow:0 2px 0 rgba(60,20,0,.5);
+        animation:qfl 1.2s ease-in-out infinite;
+      }
+      @keyframes qfl{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+      .verdict{
+        position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(.6);
+        font-size:30px; font-weight:900; letter-spacing:2px; padding:8px 20px; border-radius:12px;
+        opacity:0; pointer-events:none; white-space:nowrap; z-index:5;
+      }
+      .verdict.show{animation:vrd .9s ease forwards;}
+      .verdict.good{background:#2e8b57; color:#fff; box-shadow:0 6px 0 #1c5c39;}
+      .verdict.bad{background:#c23b2e; color:#fff; box-shadow:0 6px 0 #7e2318;}
+      @keyframes vrd{0%{opacity:0; transform:translate(-50%,-50%) scale(.6) rotate(-4deg)}25%{opacity:1; transform:translate(-50%,-50%) scale(1.08) rotate(1deg)}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0; transform:translate(-50%,-56%) scale(1)}}
+
+      /* ---------- Controls ---------- */
+      .ctrl{flex:1; display:flex; flex-direction:column; gap:9px;}
+      .prompt{font-size:13.5px; color:var(--ink2); font-weight:700; text-align:center; min-height:18px;}
+      .btn{
+        border:2px solid var(--line); background:var(--panel); color:var(--ink);
+        border-radius:14px; padding:13px 14px; font-size:16.5px; font-weight:800; cursor:pointer;
+        box-shadow:0 4px 0 var(--line); font-family:inherit; text-align:center;
+        transition:transform .05s, box-shadow .05s;
+      }
+      .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--line);}
+      .btn:disabled{opacity:.45; cursor:default;}
+      .btn.big-truth{border-color:#7fb894; box-shadow:0 4px 0 #7fb894;}
+      .btn.big-lie{border-color:#e08a7a; box-shadow:0 4px 0 #e08a7a;}
+      .btn.opt{text-align:left; font-size:15.5px; font-weight:700; line-height:1.45; padding:12px 14px;}
+      .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 4px 0 #8f3016;}
+      .btn.primary:active{box-shadow:0 1px 0 #8f3016;}
+      .duo{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+      .result{
+        background:var(--panel); border:1.5px solid var(--line); border-radius:14px;
+        padding:12px 14px; box-shadow:var(--shadow);
+      }
+      .result .rt{font-size:16px; font-weight:900; margin-bottom:5px;}
+      .result .rt.good{color:var(--good);} .result .rt.bad{color:var(--bad);}
+      .result .rw{font-size:14px; line-height:1.6; color:var(--ink);}
+      .result .rw b{color:var(--accent);}
+      .result .pts{margin-top:6px; font-size:13px; font-weight:800; color:var(--accent2);}
+      .timerbar{height:5px; border-radius:3px; background:var(--line); overflow:hidden; display:none;}
+      .timerbar i{display:block; height:100%; background:var(--gold); width:100%;}
+
+      /* ---------- Overlays ---------- */
+      .ov{
+        position:fixed; inset:0; background:rgba(24,12,20,.62); z-index:20;
+        display:none; align-items:center; justify-content:center; padding:16px;
+      }
+      .ov.open{display:flex;}
+      .sheet{
+        background:var(--panel); color:var(--ink); border-radius:18px; width:100%; max-width:440px;
+        max-height:88dvh; overflow-y:auto; padding:20px 18px; box-shadow:0 16px 40px rgba(0,0,0,.35);
+        border:2px solid var(--line);
+      }
+      .sheet h2{margin:0 0 4px; font-size:22px; letter-spacing:1px;}
+      .sheet .sub{font-size:13px; color:var(--ink2); margin-bottom:12px; line-height:1.55;}
+      .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0;}
+      .stat{background:var(--panel2); border:1.5px solid var(--line); border-radius:12px; padding:9px 12px;}
+      .stat .k{font-size:11.5px; color:var(--ink2); font-weight:700;}
+      .stat .v{font-size:19px; font-weight:900;}
+      .grade{
+        font-size:64px; font-weight:900; text-align:center; line-height:1.1; color:var(--gold);
+        text-shadow:0 3px 0 rgba(120,60,0,.25);
+      }
+      .codex-list{display:flex; flex-direction:column; gap:8px;}
+      .ccard{
+        display:flex; gap:10px; background:var(--card); border:1.5px solid var(--line);
+        border-radius:12px; padding:10px 12px; align-items:flex-start;
+      }
+      .ccard .face{
+        flex:none; width:44px; height:60px; border-radius:8px; overflow:hidden;
+        background:linear-gradient(180deg,#6b4257,#3a2438); display:flex; align-items:flex-end; justify-content:center;
+      }
+      .ccard .face canvas{image-rendering:pixelated;}
+      .ccard .tt{font-size:14.5px; font-weight:900;}
+      .ccard .own{font-size:11px; font-weight:800; color:var(--accent); margin-left:6px;}
+      .ccard .ds{font-size:12.5px; color:var(--ink2); line-height:1.5; margin-top:2px;}
+      .ccard.locked{opacity:.55;}
+      .ccard.locked .tt{color:var(--ink2);}
+      .sheet .btn{width:100%; margin-top:12px;}
+      #codexClose{position:sticky; bottom:0; z-index:2;}
+      .title-chip{
+        display:inline-block; background:var(--gold); color:#4a2c00; font-weight:900;
+        border-radius:999px; padding:4px 12px; font-size:13px;
+      }
+      @media (prefers-reduced-motion: reduce){
+        .stage canvas.spr.shake,.sweat,.spark,.qmark{animation:none;}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="hud">
+        <span class="pill hearts" id="hearts" aria-label="信心"></span>
+        <span class="pill">得分 <span id="score">0</span></span>
+        <span class="pill streak" id="streak">连对 ×0</span>
+        <span class="sp"></span>
+        <button class="icon-btn" id="codexBtn" aria-label="破绽图鉴">册</button>
+        <button class="icon-btn" id="muteBtn" aria-label="静音开关">♪</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas class="bg" id="bgCv" width="480" height="426"></canvas>
+        <div class="bubble" id="bubble"><div class="nm" id="bubName">帕瓦</div><span id="bubText"></span><span class="ctx" id="bubCtx" style="display:none"></span></div>
+        <canvas class="spr" id="sprCv" width="32" height="44"></canvas>
+        <div class="fx" id="fxLayer"></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+
+      <div class="who-tag" id="whoTag">帕瓦 · 抓谎 — 她开口之前，先看她的破绽</div>
+      <div class="timerbar" id="timerbar"><i id="timerFill"></i></div>
+
+      <div class="ctrl" id="ctrl">
+        <div class="prompt" id="prompt"></div>
+        <div id="ctrlBody"></div>
+      </div>
+    </div>
+
+    <!-- 开始 -->
+    <div class="ov open" id="startOv">
+      <div class="sheet">
+        <h2>看穿她们</h2>
+        <div class="sub">看破绽，判真假、读真心，连对有奖，错判掉信心。</div>
+        <div style="text-align:center"><span class="title-chip" id="myTitle">见习观察员</span></div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">历史最佳得分</div><div class="v" id="stBest">0</div></div>
+          <div class="stat"><div class="k">历史最长连对</div><div class="v" id="stStreak">0</div></div>
+          <div class="stat"><div class="k">累计看穿</div><div class="v" id="stTotal">0</div></div>
+          <div class="stat"><div class="k">图鉴收集</div><div class="v" id="stCodex">0 / 17</div></div>
+        </div>
+        <button class="btn primary" id="startBtn">开始看穿</button>
+        <button class="btn" id="startCodexBtn">破绽图鉴</button>
+      </div>
+    </div>
+
+    <!-- 成绩单 -->
+    <div class="ov" id="overOv">
+      <div class="sheet">
+        <h2 style="text-align:center">成绩单</h2>
+        <div class="grade" id="ovGrade">S</div>
+        <div style="text-align:center"><span class="title-chip" id="ovTitle">看穿者</span></div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">本局得分</div><div class="v" id="ovScore">0</div></div>
+          <div class="stat"><div class="k">撑过关数</div><div class="v" id="ovRound">0</div></div>
+          <div class="stat"><div class="k">看穿 / 总判</div><div class="v" id="ovAcc">0 / 0</div></div>
+          <div class="stat"><div class="k">最长连对</div><div class="v" id="ovStreak">0</div></div>
+        </div>
+        <div class="sub" id="ovLine" style="text-align:center"></div>
+        <button class="btn primary" id="againBtn">再来一局</button>
+        <button class="btn" id="overCodexBtn">看看图鉴</button>
+      </div>
+    </div>
+
+    <!-- 图鉴 -->
+    <div class="ov" id="codexOv">
+      <div class="sheet">
+        <h2>破绽图鉴</h2>
+        <div class="sub">每种花招都有破绽。亲手看穿过一次，对应的卡才会翻开。</div>
+        <div class="codex-list" id="codexList"></div>
+        <button class="btn primary" id="codexClose">合上图鉴</button>
+      </div>
+    </div>
+
+<script>
+"use strict";
+var SPR_PAWA = (function () {
+var PW = 32, PH = 44;
+    var PAL = {
+      R: "#d63a3a", r: "#9e2723",
+      H: "#f4c68d", h: "#dd9857", i: "#fce2b4",
+      S: "#ffd9bd", s: "#f0b48e",
+      Y: "#f6a83c", K: "#26222b",
+      W: "#f7f3ea", w: "#c9ced6",
+      J: "#47648e", j: "#2f4565",
+      P: "#333040", p: "#211e2c",
+      B: "#3a3230", t: "#ffffff",
+      O: "#e8642c",
+      X: "#c4742f", x: "#9e5a24",
+      y: "#ffd34d", e: "#8a2f16",
+      D: "#7a5230",
+      C: "#f1e6cf", c: "#d9c39a"
+    };
+    function normRows(rows, w) {
+      var pad = ""; while (pad.length < w) pad += ".";
+      return rows.map(function (r) { return (r + pad).slice(0, w); });
+    }
+    function mirrorRows(rows) {
+      return rows.map(function (r) { return r.split("").reverse().join(""); });
+    }
+    function segCanvas(rows, w, pal) {
+      var c = document.createElement("canvas");
+      c.width = w; c.height = rows.length;
+      var g = c.getContext("2d");
+      for (var y = 0; y < rows.length; y++) {
+        var row = rows[y];
+        for (var x = 0; x < row.length; x++) {
+          var col = pal[row[x]];
+          if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      return c;
+    }
+    /* 部件注册表：name -> {img, dy}（dy 为部件在 24×32 画布上的起始行） */
+    var SEG = {};
+    function defSeg(name, dy, rows, w) {
+      w = w || PW;
+      SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
+    }
+    function defMirror(name, src) {
+      var s = SEG[src];
+      var c = document.createElement("canvas");
+      c.width = s.img.width; c.height = s.img.height;
+      var g = c.getContext("2d");
+      g.translate(s.img.width, 0); g.scale(-1, 1);
+      g.drawImage(s.img, 0, 0);
+      SEG[name] = { img: c, dy: s.dy };
+    }
+
+    /* ---- 后层长发：浅草莓金长直发，贴身收窄过腰，发尾分 4 束尖角收尾 ---- */
+    defSeg("hairBack", 1, [
+      "......HiiHHHHHHHHHHHHHHHhh......",
+      ".....HiiiHHHHHHHHHHHHHHHHhh.....",
+      "....HiiiiHHHHHHHHHHHHHHHHHhh....",
+      "....HiHHHHHHHHHHHHHHHHHHHHhh....",
+      "...HiHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "...HHHHHHxHHHHHHHHHHHHHHHHHhh...",
+      "....HHHHHxHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHxHHHHHHHHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHHHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHxHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHxHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHxHHHHHhHHHhh....",
+      "....HHHHHxHHHHHHxHHHHHhHHHhh....",
+      ".....HHHHxHHHHHHxHHHHHhHHhh.....",
+      ".....HHHHxHHHHHHxHHHHHhHHhh.....",
+      ".....hHHHxHHHHHHxHHHHHhHHhh.....",
+      ".....hHHHxHHHHHHxHHHHHhHHhh.....",
+      ".....hHHHxHHHHHHxHHHHHhHHhh.....",
+      "......hHHxHHHHHHxHHHHHHHhh......",
+      "......hHHxHHHHHHxHHHHHHHhX......",
+      "......hHHxHHHHHHxHHHHHHHhX......",
+      "......hHHxHHHHHHxHHHHhhhhX......",
+      "......hHHxHHHHHHxHHHHhhhhX......",
+      "......hHHxHHHHHHxHHHHhhhXX......",
+      ".......hHxHHHHHHxHHHhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......XhhhhhHHHxHHhhhhXX.......",
+      ".......hHhX.hHhX.hHhX.hhX.......",
+      ".......hhX..hhX..hhX..hX........",
+      "........hX...X...hhX...X........",
+      "........X.........X............."
+    ]);
+
+    /* ---- 头：四种表情（角 / 发型共用，脸不同） ---- */
+    var HEAD_TOP = [
+      ".........R............R.........",
+      "..........RRR......RRR..........",
+      "......iiHHHHHHHHHHHHHHHHHH......",
+      "....iHHHHHHHHHHHHHHHHHHHHHHh....",
+      "...HiHHHHHHHHHHHHHHHHHHHHHHHh...",
+      "...HHHHHHHHHHHHSSHHHHHHHHHHHH...",
+      "...HHHHHHHSSSSSSSSSSSSHHHHHHH..."
+    ];
+    var HEAD_CHIN = [".....HHHHSSSSSSSSSSSSSSHHHH....."];
+    defSeg("headN", 0, HEAD_TOP.concat([
+      "...HHHHSSKKKKKSSSSKKKKKSSHHHH...",
+      "...HHHHSSKOeOtSSSStOeOKSSHHHH...",
+      "...HHHHSSYeeeYSSSSYeeeYSSHHHH...",
+      "...HHHHSSYyeyYSSSSYyeyYSSHHHH...",
+      "....HHHHSSSSSSSssSSSSSSSHHHH...."
+    ], HEAD_CHIN));
+    defSeg("headL", 0, HEAD_TOP.concat([
+      "...HHHHSSSSSSSSSSSSSSSSSSHHHH...",
+      "...HHHHSSSSSKSSSSSSKSSSSSHHHH...",
+      "...HHHHSSSSKSKSSSSKSKSSSSHHHH...",
+      "...HHHHSSSSSSSSSSSSSSSSSSHHHH...",
+      "....HHHHSSSKttttttttKSSSHHHH....",
+      ".....HHHHSSSStSSSStSSSSHHHH....."
+    ]));
+    defSeg("headP", 0, HEAD_TOP.concat([
+      "...HHHHSSKKKKKSSSSKKKKKSSHHHH...",
+      "...HHHHSSKOeOtSSSStOeOKSSHHHH...",
+      "...HHHHSSYeeeYSSSSYeeeYSSHHHH...",
+      "...HHHHSSYyeyYSSSSYyeyYSSHHHH...",
+      "....HHHHSSSSKtttttttSSSSHHHH....",
+      ".....HHHHSSSSStSSSSSSSSHHHH....."
+    ]));
+    defSeg("headS", 0, HEAD_TOP.concat([
+      "...HHHHSSSSSSSSSSSSSSSSSSHHHH...",
+      "...HHHHSSSSSKSSSSSSKSSSSSHHHH...",
+      "...HHHHSSSSKSKSSSSKSKSSSSHHHH...",
+      "...HHHHSSSSSSSSSSSSSSSSSSHHHH...",
+      "....HHHHSSSSSSSKKSSSSSSSHHHH...."
+    ], HEAD_CHIN));
+
+    /* ---- 躯干：蓝外套敞开 + 白衬衫 + 黑领带 ---- */
+    defSeg("torso", 13, [
+      ".....JJJJJJJJWWKKWWJJJJJJJJ.....",
+      ".....JJJJJJJWWWKKWWWJJJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      ".....JJJJJjWWWWKKWWWwjJJJJJ.....",
+      "....JJJJJJjWWWWKKWWWWjJJJJJJ....",
+      "....JJJJJJWWWWWKKWWWWWJJJJJJ....",
+      "......JJJJ.WWWWWWWWWW.JJJJ......"
+    ]);
+
+    /* ---- 胸前鬓发：脸两侧各一缕，垂到胸前，尖尾收束 ---- */
+    defSeg("locks", 14, [
+      "......Hh................hH......",
+      "......Hi................iH......",
+      "......Hh................hH......",
+      "......Hh................hH......",
+      "......Hh................hH......",
+      "......Hh................hH......",
+      "......Hh................hH......",
+      "......H..................H......",
+      "......H..................H......",
+      "......h..................h......",
+      "......h..................h......"
+    ]);
+
+    /* ---- 手臂（左）+ 镜像（右）：蓝外套长袖 ---- */
+    defSeg("armHipsL", 13, [
+      "..JJJ...........................",
+      "..JJJ...........................",
+      "..JJJ...........................",
+      "..JJj...........................",
+      "..JJj...........................",
+      "..JJj...........................",
+      "..JJJJJJJ.......................",
+      "..JJJJJJJSS....................."
+    ]);
+    defSeg("armDownL", 13, [
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJ...........................",
+      "..JJJ...........................",
+      "..JJJ...........................",
+      "...SS...........................",
+      "...SS...........................",
+      "...S............................"
+    ]);
+    defSeg("armFwdL", 13, [
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "...JJJJ.........................",
+      "...JJJj.........................",
+      "...JJJj.........................",
+      "....JJJj........................",
+      "....JJJ.........................",
+      "....JJJ.........................",
+      ".....SS.........................",
+      ".....SS........................."
+    ]);
+    defSeg("armBackL", 13, [
+      "...JJJJ.........................",
+      "...JJJJ.........................",
+      "...JJJj.........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJ...........................",
+      ".JJJ............................",
+      ".SS.............................",
+      ".SS............................."
+    ]);
+    defSeg("armUpL", 2, [
+      "...SS...........................",
+      "...SS...........................",
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      "...JJJ..........................",
+      "...JJJ..........................",
+      "...JJJJ.........................",
+      "...JJJJ........................."
+    ]);
+    defSeg("armReachL", 13, [
+      "..JJJJ..........................",
+      "..JJJJ..........................",
+      "..JJJj..........................",
+      "..JJJj..........................",
+      ".JJJj...........................",
+      ".JJJ............................",
+      ".JJJ............................",
+      ".JJ.............................",
+      "SS..............................",
+      "SS.............................."
+    ]);
+    defSeg("armSwingR2", 10, [
+      "...................JJJJ.......",
+      "...................JJJJ.......",
+      "....................JJJj......",
+      "....................JJJj......",
+      ".....................JJJ......",
+      ".....................SS......."
+    ]);
+    ["armHipsL","armDownL","armFwdL","armBackL","armUpL","armReachL"].forEach(function (n) {
+      defMirror(n.replace(/L$/, "R"), n);
+    });
+
+    /* ---- 血之锤：三种姿态 ---- */
+    defSeg("hammerUp", 0, [
+      ".RRRRRRR........................",
+      ".RRRRRRRr.......................",
+      ".RrRRRRRr.......................",
+      ".RRRRRRR........................",
+      "...RRRR.........................",
+      "....DD..........................",
+      "....DD..........................",
+      "....DD..........................",
+      "....D...........................",
+      "....D..........................."
+    ]);
+    defSeg("hammerSwing", 8, [
+      "........................RRRRRRRR",
+      "........................RRRRRRRr",
+      "........................RrRRRRRr",
+      "........................RRRRRRRR",
+      "........................RRRRRR..",
+      "......................DD........",
+      ".....................DD.........",
+      "....................D..........."
+    ]);
+    defSeg("hammerDown", 16, [
+      ".....................DD.........",
+      ".....................DD.........",
+      "......................DD........",
+      "......................DD........",
+      ".......................DD.......",
+      ".......................DD.......",
+      ".......................D........",
+      ".......................D........",
+      "........................D.......",
+      "........................D.......",
+      "........................D.......",
+      "........................D.......",
+      ".........................D......",
+      ".........................D......",
+      ".........................D......",
+      ".........................D......",
+      "..........................D.....",
+      "..........................D.....",
+      "..........................D.....",
+      "..........................D.....",
+      "........................RRRRRRRR",
+      "........................RRRRRRRr",
+      "........................RrRRRRRr",
+      "........................RRRRRRRR",
+      "........................RRRRRR.."
+    ]);
+
+    /* ---- 腿：黑七分裤 + 卷边 + 脚踝 + 白运动鞋（橙红鞋带） ---- */
+    defSeg("legsStand", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      ".........PPPPPPP.PPPPPPP........",
+      ".........PwwwwwP.PwwwwwP........",
+      "...........SSSS...SSSS..........",
+      "...........SSSS...SSSS..........",
+      "..........WWOWWW..WWOWWW........",
+      "..........WWWOWW..WWWOWW........",
+      ".........WWWWWWw..WWWWWWw.......",
+      ".........WWWWWww..WWWWWww.......",
+      ".........wwwwwww..wwwwwww......."
+    ]);
+    defSeg("legsTap", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      "..........PPPPPP.PPPPPp.........",
+      ".........PPPPPPP.PPPPPPP........",
+      ".........PwwwwwP.PwwwwwP........",
+      "...........SSSS...SSSS..........",
+      "...........SSSS..WWOWWWW........",
+      "..........WWOWWW.WWWOWW.........",
+      "..........WWWOWW.WWWWWWWw.......",
+      ".........WWWWWWw...wwww.........",
+      ".........WWWWWww................",
+      ".........wwwwwww................"
+    ]);
+    defSeg("legsWalkA", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      ".........PPPPPPPPPPPP...........",
+      "........PPPPPP..PPPPPP..........",
+      "........PPPPPP..PPPPPP..........",
+      ".......PPPPPP...PPPPPP..........",
+      ".......PPPPPP...PPPPPP..........",
+      ".......PPPPPP...PPPPPP..........",
+      "......PPPPPPP...PPPPPPP.........",
+      "......PwwwwwP...PwwwwwP.........",
+      "........SSSS.....SSSS...........",
+      "........SSSS.....SSSS...........",
+      "......WWOWWWW...WWOWWWW.........",
+      "......WWWOWWW...WWWOWWW.........",
+      "......WWWWW....WWWWWWWw.........",
+      "......wwww.....WWWWWWww.........",
+      "...............wwwwwwww........."
+    ]);
+    defMirror("legsWalkC", "legsWalkA");
+    defSeg("legsWalkB", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      "...........PPPPPPPPPPP..........",
+      "...........PPPPPpPPPPP..........",
+      "...........PPPPPpPPPPP..........",
+      "...........PPPPPPPPPPP..........",
+      "...........PPPPPPPPPPP..........",
+      "...........PPPPPPPPPPP..........",
+      "..........PPPPPPPPPPPPP.........",
+      "..........PwwwwwPPwwwwwP........",
+      "............SSSS..SSSS..........",
+      "............SSSS..SSSS..........",
+      "...........WWOWWW..WWOWWW.......",
+      "...........WWWOWW..WWWOWW.......",
+      "..........WWWWWWw..WWWWWWw......",
+      "..........WWWWWww..WWWWWww......",
+      "..........wwwwwww..wwwwwww......"
+    ]);
+    defSeg("legsRunA", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      ".........PPPPPPPPPPPP...........",
+      ".......PPPPPP....PPPPPP.........",
+      ".......PPPPPP....PPPPPP.........",
+      ".....PPPPPP......PPPPPP.........",
+      ".....PPPPPP......PPPPPP.........",
+      ".....PPPPPP......PPPPPP.........",
+      "....PPPPPPP......PPPPPPP........",
+      "....PwwwwwP......PwwwwwP........",
+      "......SSSS........SSSS..........",
+      ".....WWOWWWW......SSSS..........",
+      ".....WWWOWWW.....WWOWWWW........",
+      ".....WWWWww......WWWOWWW........",
+      "................WWWWWWWw........",
+      "................WWWWWWww........",
+      ""
+    ]);
+    defSeg("legsRunB", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      "..........PPPPPPPPPPPP..........",
+      "..........PPPPPPPPPPPP..........",
+      "..........PPPPPP.PPPPPP.........",
+      ".........PPPPPP..PPPPPP.........",
+      ".........PPPPPP..PPPPPP.........",
+      ".........PPPPPP..PPPPPP.........",
+      "........PPPPPPP..PPPPPPP........",
+      "........PwwwwwP..PwwwwwP........",
+      "..........SSSS....SSSS..........",
+      "..........SSSS....SSSS..........",
+      ".........WWOWWWW.WWOWWWW........",
+      ".........WWWOWWW.WWWOWWW........",
+      "........WWWWWWWw.WWWWWWWw.......",
+      "........WWWWWWww.WWWWWWWw.......",
+      ""
+    ]);
+    defSeg("legsBrace", 27, [
+      "........PPPPPPPPPPPPPPPPP.......",
+      "........PPPPPPPPPPPPPPPPp.......",
+      "........PPPPPP.....PPPPPP.......",
+      ".......PPPPPP.......PPPPPP......",
+      ".......PPPPPP.......PPPPPP......",
+      ".......PPPPPP.......PPPPPP......",
+      ".......PPPPPP.......PPPPPP......",
+      ".......PPPPPP.......PPPPPP......",
+      "......PPPPPPP.......PPPPPPP.....",
+      "......PwwwwwP.......PwwwwwP.....",
+      "........SSSS.........SSSS.......",
+      "........SSSS.........SSSS.......",
+      ".......WWOWWWW......WWOWWWW.....",
+      ".......WWWOWWW......WWWOWWW.....",
+      "......WWWWWWWw......WWWWWWWw....",
+      "......WWWWWWww......WWWWWWww....",
+      "......wwwwwwww......wwwwwwww...."
+    ]);
+    defSeg("legsSit", 27, [
+      ".........PPPPPPPPPPPPPPP........",
+      ".........PPPPPPPPPPPPPPp........",
+      ".......PPPPPPPP...PPPPPPPP......",
+      "......PPPPPPPP.....PPPPPPPP.....",
+      "......PPPPPPPP.....PPPPPPPP.....",
+      "......PPPPPP.........PPPPPP.....",
+      "......PPPPPP.........PPPPPP.....",
+      "......PPPPPP.........PPPPPP.....",
+      ".....PPPPPPP.........PPPPPPP....",
+      ".....PwwwwwP.........PwwwwwP....",
+      ".......SSSS...........SSSS......",
+      ".......SSSS...........SSSS......",
+      "......WWOWWWW.......WWOWWWW.....",
+      "......WWWOWWW.......WWWOWWW.....",
+      ".....WWWWWWWw........WWWWWWWw...",
+      ".....WWWWWWww........WWWWWWww...",
+      ".....wwwwwwww........wwwwwwww..."
+    ]);
+
+    /* ---- 喵子（猫）：14×10 ---- */
+    var CATW = 14;
+    defSeg("catBody", 0, [
+      ".CC........CC.",
+      ".CCC......CCC.",
+      "..CCCCCCCCCC..",
+      "..CCCCCCCCCC..",
+      "..CKCCCCCCKC..",
+      "..CCCRRccCCC..",
+      "...CCCCCCCC...",
+      "..CCCCCCCCCC..",
+      ".CCCCCCCCCCCC.",
+      ".CCCCCCCCCCCC."
+    ], CATW);
+    defSeg("catTailA", 0, [
+      "", "", "",
+      "C.............",
+      "CC............",
+      "C.............",
+      "C.............",
+      "CC............",
+      "", ""
+    ], CATW);
+    defSeg("catTailB", 0, [
+      "", "", "", "", "", "",
+      "C.............",
+      "CC............",
+      "CCC...........",
+      "CCCC.........."
+    ], CATW);
+    defSeg("catLegsA", 0, [
+      "", "", "", "", "", "", "", "", "",
+      ".c..c....c..c."
+    ], CATW);
+    defSeg("catLegsB", 0, [
+      "", "", "", "", "", "", "", "", "",
+      "..c..c..c..c.."
+    ], CATW);
+
+
+
+/* ============ 姿势合成：一帧 = 若干部件按层叠放 ============ */
+function L(name, dx, dy) { return { n: name, x: dx || 0, y: dy || 0 }; }
+function pose(o) {
+  var b = o.bodyDy || 0, ls = [];
+  ls.push(L("hairBack", o.hairDx || 0, b));
+  if (o.legs) ls.push(L(o.legs, 0, 0));
+  ls.push(L("torso", 0, b));
+  if (o.locks !== false) ls.push(L("locks", o.locksDx || 0, b));
+  if (o.armL) ls.push(L(o.armL, 0, b + (o.armLDy || 0)));
+  if (o.armR) ls.push(L(o.armR, 0, b + (o.armRDy || 0)));
+  ls.push(L("head" + (o.head || "N"), o.headDx || 0, b + (o.headDy || 0)));
+  if (o.hammer) ls.push(L(o.hammer, 0, b));
+  return ls;
+}
+var composeCache = {};
+function compose(layers) {
+  var key = layers.map(function (l) { return l.n + ":" + l.x + "," + l.y; }).join("|");
+  if (composeCache[key]) return composeCache[key];
+  var c = document.createElement("canvas");
+  c.width = PW; c.height = PH;
+  var g = c.getContext("2d");
+  layers.forEach(function (l) {
+    var s = SEG[l.n];
+    if (s) g.drawImage(s.img, l.x, s.dy + l.y);
+  });
+  composeCache[key] = c;
+  return c;
+}
+function composeCat(tail, legs, dy) {
+  var c = document.createElement("canvas");
+  c.width = CATW; c.height = 10;
+  var g = c.getContext("2d");
+  g.drawImage(SEG[tail].img, 0, dy || 0);
+  g.drawImage(SEG.catBody.img, 0, dy || 0);
+  if (legs) g.drawImage(SEG[legs].img, 0, dy || 0);
+  return c;
+}
+var CAT_FRAMES = {
+  sitA: composeCat("catTailA", null, 0),
+  sitB: composeCat("catTailB", null, 0),
+  walkA: composeCat("catTailA", "catLegsA", 0),
+  walkB: composeCat("catTailB", "catLegsB", -1)
+};
+
+/* ============ 六组动作（帧表） ============ */
+var ANIMS = {
+  idle: { label: "待机", loop: true, line: "本大爷就是帕瓦！", frames: [
+    { layers: pose({ head: "N", armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 900 },
+    { layers: pose({ head: "N", armL: "armHipsL", armR: "armHipsR", legs: "legsStand", bodyDy: 1 }), dur: 450 },
+    { layers: pose({ head: "P", armL: "armHipsL", armR: "armHipsR", legs: "legsTap" }), dur: 550 },
+    { layers: pose({ head: "N", armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 500 }
+  ]},
+  walk: { label: "行走", loop: true, line: "喵子，跟紧本大爷！", frames: [
+    { layers: pose({ head: "N", armL: "armFwdL", armR: "armBackR", legs: "legsWalkA", hairDx: -1 }), dur: 130 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsWalkB", headDy: 1 }), dur: 130 },
+    { layers: pose({ head: "N", armL: "armBackL", armR: "armFwdR", legs: "legsWalkC", hairDx: 1 }), dur: 130 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsWalkB", headDy: 1 }), dur: 130 }
+  ]},
+  run: { label: "奔跑", loop: true, line: "冲啊——！血的味道！", frames: [
+    { layers: pose({ head: "N", armL: "armFwdL", armR: "armBackR", legs: "legsRunA", hairDx: -2 }), dur: 95 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsRunB", hairDx: -1, bodyDy: -1 }), dur: 95 },
+    { layers: pose({ head: "N", armL: "armBackL", armR: "armFwdR", legs: "legsRunA", hairDx: -2 }), dur: 95 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsRunB", hairDx: -1, bodyDy: -1 }), dur: 95 }
+  ]},
+  laugh: { label: "大笑", loop: true, line: "哇哈哈哈！颤抖吧，凡人！", frames: [
+    { layers: pose({ head: "L", headDy: -1, armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 150 },
+    { layers: pose({ head: "L", headDx: 1, armL: "armHipsL", armR: "armHipsR", legs: "legsTap" }), dur: 150 },
+    { layers: pose({ head: "L", headDy: -1, armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 150 },
+    { layers: pose({ head: "L", headDx: -1, armL: "armHipsL", armR: "armHipsR", legs: "legsTap" }), dur: 150 }
+  ]},
+  attack: { label: "血之锤", loop: false, line: "血之锤！！", frames: [
+    { layers: pose({ head: "P", armL: "armUpL", armR: "armUpR", legs: "legsBrace", hammer: "hammerUp" }), dur: 210 },
+    { layers: pose({ head: "N", armL: "armBackL", armR: "armSwingR2", legs: "legsBrace", hammer: "hammerSwing", bodyDy: 1 }), dur: 90 },
+    { layers: pose({ head: "N", armL: "armBackL", armR: "armSwingR2", legs: "legsBrace", hammer: "hammerDown", bodyDy: 1 }), dur: 250 },
+    { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 330 }
+  ]},
+  sit: { label: "撸猫", loop: true, line: "喵子……嘿嘿，本大爷的猫。", frames: [
+    { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false }), dur: 620 },
+    { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false, armRDy: 1 }), dur: 620 }
+  ]}
+};
+var IDLE_LINES = ["本大爷就是帕瓦！", "哼，凡人，看好了。", "肚子饿了……血，我要喝血！", "本大爷的智商可是很高的！"];
+return { compose: compose, ANIMS: ANIMS, pose: pose, L: L, SEG: SEG };
+})();
+var SPR_REZE = (function () {
+var PW = 32, PH = 44;
+    var PAL = {
+      H: "#3a2960", i: "#6a559f", h: "#251a42",
+      v: "#7d4f9e", q: "#c07fc4",
+      S: "#ffdbc0", s: "#f0ac7d", d: "#978bb5", w: "#f0cdc2",
+      E: "#9fd8ae", e: "#f2faf5", k: "#14131c", y: "#3a3244", W: "#ffffff",
+      g: "#5ec98d", n: "#a9efc0", u: "#2e4a3a", z: "#e3fcec",
+      m: "#b06a5e", M: "#d35f74", o: "#f6a48f", R: "#f2a3ab", A: "#e9edf3",
+      C: "#f6f3ec", c: "#d9d3c3",
+      P: "#26242e", p: "#17161f",
+      K: "#1e1e28", L: "#454552", G: "#a9aeb8",
+      B: "#71462c", b: "#4a2d1a",
+      j: "#1d2739", J: "#4a5a75", x: "#2a1a10",
+      T: "#8a6a4e", t: "#5f4630",
+      U: "#fbfaf6", f: "#7a4a26"
+    };
+    function normRows(rows, w) {
+      var pad = ""; while (pad.length < w) pad += ".";
+      return rows.map(function (r) { return (r + pad).slice(0, w); });
+    }
+    function segCanvas(rows, w, pal) {
+      var c = document.createElement("canvas");
+      c.width = w; c.height = rows.length;
+      var g = c.getContext("2d");
+      for (var yy = 0; yy < rows.length; yy++) {
+        var row = rows[yy];
+        for (var xx = 0; xx < row.length; xx++) {
+          var col = pal[row[xx]];
+          if (col) { g.fillStyle = col; g.fillRect(xx, yy, 1, 1); }
+        }
+      }
+      return c;
+    }
+    var SEG = {};
+    function defSeg(name, dy, rows, w) {
+      w = w || PW;
+      SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
+    }
+    function defMirror(name, src) {
+      var s = SEG[src];
+      var c = document.createElement("canvas");
+      c.width = s.img.width; c.height = s.img.height;
+      var g = c.getContext("2d");
+      g.translate(s.img.width, 0); g.scale(-1, 1);
+      g.drawImage(s.img, 0, 0);
+      SEG[name] = { img: c, dy: s.dy };
+    }
+
+    /* ---- 脑后发（本轮按新参考图收服帖）：顺滑贴服的波波头后层轮廓，发色纯深蓝紫一色，发束并拢、边缘平滑。
+       高光只剩第 4 行一条 3px 细弧（第 10–12 列 i），其余行不再有零星高光色斑；阴影 h 只压在右侧边缘一列。
+       头侧后方、耳朵高度挂着一个圆丸子（第 13–18 行第 0–2 列、上下收窄成圆形），丸子与发团之间留第 3 列深色 h 分界，轮廓收干净；
+       发尾不再四处支棱：第 19 行是一条并拢的平滑底边，丸子下方第 20 行只留第 2 列 1 根整齐收尖，左右不再有分离的碎尖 ---- */
+    defSeg("hairBack", 0, [
+      "",
+      "",
+      "..........HHHHHHHHHHHH..........",
+      "......HHHHHHHHHHHHHHHHHHHH......",
+      ".....HHHHHiiiHHHHHHHHHHHHHH.....",
+      "....HHHHHHHHHHHHHHHHHHHHHHHH....",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHHH...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHHH...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHHh...",
+      "..HHHHHHHHHHHHHHHHHHHHHHHHHHh...",
+      "..HHHHHHHHHHHHHHHHHHHHHHHHHHH...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHHh...",
+      "...HHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      ".HHhHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "HHHhHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "HHHhHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "HHHhHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      "HHHhHHHHHHHHHHHHHHHHHHHHHHHhh...",
+      ".HHhHHHHHHHHHHHHHHHHHHHHHhh.....",
+      ".HHHHHHHHHHHHHHHHHHHHHHHH.......",
+      "..H.....HHHHHHHHHHHHHH..........",
+      ".........HHHHHHHHHHHH..........."
+    ]);
+
+    /* ---- 头（本轮按新参考图改眼睛，行列均为 0 起）：肤色暖（S #ffdbc0 带粉感、阴影 s #f0ac7d）。
+       正中发丝是标志性的一大束宽楔形：第 8–9 行 3 列宽（第 14–16 列）自发际正中垂下、越过两眼之间，第 10–13 行收成 2 列，
+       第 14–15 行收成 1 列尖、垂到嘴上方一行才收尾。刘海斜扫分束、束间留细缝；两侧发束顺脸垂到下巴以下，
+       本轮收服帖：第 18 行改成并拢的 2 列收尾（旧版 .H.H. 分离碎尖已去掉），第 19 行每侧只留 1 根整齐收尖。
+       眉毛：第 10 行两段淡紫灰细眉 d（#978bb5），高高在眼睛上方、额头留白多。
+       眼睛本轮改成玛奇玛定版那种分层环纹圆眼的绿色版：每眼 4 列 × 4 行（第 11–14 行，左眼第 10–13 列、右眼第 18–21 列），大小与圆睁形状不变，睫毛线保留——
+       第 10 行眉毛外侧各 1 个 y，是外眼角微微上翘 1px 的睫毛翘角；第 11 行整行睫毛线 y（深灰紫 #3a3244）是上弧；
+       环纹结构：外圈中绿 g（#5ec98d）、内圈明亮浅绿 n（#a9efc0）、第 14 行底部一道近白淡绿月牙 z（#e3fcec，两角收肤色 S 成圆底）、
+       瞳孔只有 1 个深绿灰小点 u（#2e4a3a）、左上 1 个白色高光 W。整体色调浅而亮，不许回深薄荷绿。
+       腮红按细排线感：第 14 行每颊外侧 1 个淡粉点 R、第 15 行错开再 1 个，斜排小点，不成片。
+       嘴是一条细而平缓的深色小线：第 17 行第 14–17 列 y 共 4 列、1 行高，嘴角只靠第 16 行两端各 1 个 y 极轻微上扬，几乎是平的。
+       鼻尖第 15 行第 13 列 1 个阴影 s（在发丝尖左侧）。下巴第 18–19 行收窄。
+       颈圈第 21 行第 12–19 列整段黑 k，干净一圈、正中下方什么都不挂——金环已整删，全图无金色像素。
+       四种表情共用 HEAD_TOP（第 0–9 行），发团轮廓、宽楔形发丝完全一致；眉毛与眼睛画在各表情自己的第 10–14 行里，嘴角在第 16–17 行。 ---- */
+    var HEAD_TOP = [
+      "................................",
+      "................................",
+      "...........HHHHHHHHHH...........",
+      "........HHHHHHHHHHHHHHHH........",
+      "......HHHHiiiHHHHHHHHHHHHh......",
+      ".....HHHHHHHHHHHHHHHHHHHHhh.....",
+      "....HHHHHHHHHHHHHHHHHHHHHHhh....",
+      "....HHHHHHHHHHHHHHHHHHHHHHHH....",
+      "....HHHHHHHHHHHHHSSSSSSHHHHh....",
+      "....HHHHHHHHSSHHHSSSSSHHHHHh...."
+    ];
+    /* 待机：浅绿分层环纹圆眼平视，温柔平静 */
+    defSeg("headN", 0, HEAD_TOP.concat([
+      "....HHHHHydddSHHSSdddSyHHHHh....",
+      "....HHHHHSyyyyHHSSyyyySHHHHh....",
+      "....HHHHHSWgngHHSSgngWSHHHHh....",
+      "....HHHHHSgnugHHSSgungSHHHHh....",
+      "....HHHHHRSzzSHHSSSzzSRHHHHh....",
+      "....HHHHHSRSSsSHSSSSRSSHHHHh....",
+      "....HHHHSSSSSySSSSySSSSSHHHh....",
+      "....HHH.SSSSSSyyyySSSSSS.HHH....",
+      "....HH.....SSSSSSSSSS.....HH....",
+      ".....H.......SSSSSS.......H.....",
+      "..............sSSs..............",
+      "............kkkkkkkk............"
+    ]));
+    /* 待机头：和 headN 用同一双浅绿环纹圆眼，待机的变化只靠呼吸沉降与眨眼帧；其余行与 headN 完全一致（颈圈干净、无金环） */
+    defSeg("headIdle", 0, HEAD_TOP.concat([
+      "....HHHHHydddSHHSSdddSyHHHHh....",
+      "....HHHHHSyyyyHHSSyyyySHHHHh....",
+      "....HHHHHSWgngHHSSgngWSHHHHh....",
+      "....HHHHHSgnugHHSSgungSHHHHh....",
+      "....HHHHHRSzzSHHSSSzzSRHHHHh....",
+      "....HHHHHSRSSsSHSSSSRSSHHHHh....",
+      "....HHHHSSSSSySSSSySSSSSHHHh....",
+      "....HHH.SSSSSSyyyySSSSSS.HHH....",
+      "....HH.....SSSSSSSSSS.....HH....",
+      ".....H.......SSSSSS.......H.....",
+      "..............sSSs..............",
+      "............kkkkkkkk............"
+    ]));
+    /* 眨眼：闭眼线落在第 13 行（和大圆眼同宽 4 列），其余同待机 */
+    defSeg("headBlink", 0, HEAD_TOP.concat([
+      "....HHHHHSdddSHHSSdddSSHHHHh....",
+      "....HHHHHSSSSSHHSSSSSSSHHHHh....",
+      "....HHHHHSSSSSHHSSSSSSSHHHHh....",
+      "....HHHHHSyyyyHHSSyyyySHHHHh....",
+      "....HHHHHRSSSSSHSSSSSRSHHHHh....",
+      "....HHHHHSRSSsSHSSSSRSSHHHHh....",
+      "....HHHHSSSSSySSSSySSSSSHHHh....",
+      "....HHH.SSSSSSyyyySSSSSS.HHH....",
+      "....HH.....SSSSSSSSSS.....HH....",
+      ".....H.......SSSSSS.......H.....",
+      "..............sSSs..............",
+      "............kkkkkkkk............"
+    ]));
+    /* 眨眼微笑：画面右眼闭成一条线（第 13 行），左眼照常睁着（浅绿环纹圆眼：睫毛线＋环纹＋1px 瞳点＋白高光） */
+    defSeg("headWink", 0, HEAD_TOP.concat([
+      "....HHHHHydddSHHSSdddSSHHHHh....",
+      "....HHHHHSyyyyHHSSSSSSSHHHHh....",
+      "....HHHHHSWgngHHSSSSSSSHHHHh....",
+      "....HHHHHSgnugHHSSyyyySHHHHh....",
+      "....HHHHHRSzzSHHSSSSSRSHHHHh....",
+      "....HHHHHSRSSsSHSSSSRSSHHHHh....",
+      "....HHHHSSSSSySSSSySSSSSHHHh....",
+      "....HHH.SSSSSSyyyySSSSSS.HHH....",
+      "....HH.....SSSSSSSSSS.....HH....",
+      ".....H.......SSSSSS.......H.....",
+      "..............sSSs..............",
+      "............kkkkkkkk............"
+    ]));
+    /* 响指：睫毛线整段压下（第 11 行），眼睛眯窄——只剩第 12 行每眼 1 列浅绿 n＋1 个瞳点 u；嘴线整体右移 1 列＋右角上挑成一点坏笑 */
+    defSeg("headSnap", 0, HEAD_TOP.concat([
+      "....HHHHHSdddSHHSSdddSSHHHHh....",
+      "....HHHHHSyyyyHHSSyyyySHHHHh....",
+      "....HHHHHSSnusHHSSSunSSHHHHh....",
+      "....HHHHHSSSSSHHSSSSSSSHHHHh....",
+      "....HHHHHRwSwSSHSSwSwRSHHHHh....",
+      "....HHHHHSRSSsSHSSSSRSSHHHHh....",
+      "....HHHHSSSSSSSSSSSySSSSHHHh....",
+      "....HHH.SSSSSSSyyyySSSSS.HHH....",
+      "....HH.....SSSSSSSSSS.....HH....",
+      ".....H.......SSSSSS.......H.....",
+      "..............sSSs..............",
+      "............kkkkkkkk............"
+    ]));
+    
+
+    
+    
+    /* ---- 躯干（本轮服装精修）：第 0 行颈部肤色（垫在头部之下）；深青黑颈圈画在头部部件第 21 行（合成在躯干之后），素带一圈、颈圈下方不挂任何东西。
+       翻领按新参考改成立起来的尖角翻领：第 2 行领座在颈圈两侧立起（第 9–12、19–22 列），第 3 行领面张开、领口开一个小 V 露肤色（第 14–17 列），
+       第 4 行领尖垂到结心两侧收住；领的内缘一路压着 1px 阴影边 c（第 3 行第 13/18 列、第 4 行第 13/18 列），领尖因此立体、明确压在领结两侧。
+       长领结（按新参考：不是小蝴蝶结，是结心打结后两条带子带回折垂下来的长领结，深藏青近黑 j #1d2739＋回折浅线 J #4a5a75）：
+       结心在领口正中第 4–5 行（第 14–17 列），第 5 行第 15 列 1px J 高光边让结心立体；两条垂带自结心下方分开垂到第 9 行（胸口中段，全图最下、贴着腰线之上）——
+       每条 2 列宽：外侧深色边 j、内侧略浅一线 J，就是带子回折的读法（左带第 13 列 j／第 14 列 J，右带第 17 列 J／第 18 列 j，左右对称）；
+       第 9 行两带各收成外侧 1 列（第 13、18 列），尾端收斜尖。
+       门襟线：两带之间第 15 列一条浅灰线 c 自第 6 行直通第 8 行，第 7 行同列 1 颗深灰纽扣 G（#a9aeb8），对直、不被垂带盖住；
+       下摆行（第 9 行）正中不放纽扣——免得和短裤腰头带正中的纽扣叠成跨过腰线的一竖，腰线分界保持干净。
+       褶皱阴影（极淡灰 c，只在衬衫两侧留斜线、不堆花纹）：腋下斜线第 6 行第 10/21 列 → 第 7 行第 11/20 列；腰侧斜线第 8 行第 10/21 列 → 第 9 行第 11/20 列。
+       腰线：第 9 行是衬衫下摆（白），紧接腿部第 0 行是深一号的短裤腰头带（p），白与深之间一条明确分界，下摆收进短裤的读法成立。 ---- */
+    defSeg("torso", 19, [
+      ".............SSSSSS.............",
+      "..........CCCSSSSSSCCC..........",
+      ".........CCCC......CCCC.........",
+      ".........CCCCcSSSScCCCC.........",
+      "..........CCCcjjjjcCCC..........",
+      ".........CCCCCjJjjCCCCC.........",
+      ".........CcCCjJcCJjCCcC.........",
+      ".........CCcCjJGCJjCcCC.........",
+      ".........CcCCjJcCJjCCcC.........",
+      ".........CCcCjCCCCjCcCC........."
+    ]);
+
+    /* ---- 手臂：无袖衬衫，手臂全是裸露肤色。各臂第 0 行留空——肩头从第 21 行起，免得画在头部之后的右臂把第 20 行下巴旁的发束压成肤色；垂手／行走四档小摆（贴身、行程约 2px，同全员定版手感）：F 手最低、MF 与垂手同高、MB 手最高、B 整臂后移 1 列 ---- */
+    defSeg("armDownL", 19, [
+      "",
+      ".......SSSS.....................",
+      ".......SSSs.....................",
+      ".......SSS......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........SS......................",
+      "........S......................."
+    ]);
+    defSeg("armWalkLF", 19, [
+      "",
+      ".......SSSS.....................",
+      ".......SSSs.....................",
+      ".......SSS......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........SS......................",
+      "........SS......................",
+      "........S......................."
+    ]);
+    defSeg("armWalkLMF", 19, [
+      "",
+      ".......SSSS.....................",
+      ".......SSSs.....................",
+      ".......SSS......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........SS......................",
+      "........S......................."
+    ]);
+    defSeg("armWalkLMB", 19, [
+      "",
+      ".......SSSS.....................",
+      ".......SSSs.....................",
+      ".......SSS......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........Ss......................",
+      "........SS......................",
+      "........SS......................"
+    ]);
+    defSeg("armWalkLB", 19, [
+      "",
+      "........SSSS....................",
+      "........SSSs....................",
+      "........SSS.....................",
+      ".........Ss.....................",
+      ".........Ss.....................",
+      ".........Ss.....................",
+      ".........Ss.....................",
+      ".........SS.....................",
+      ".........S......................"
+    ]);
+    defMirror("armDownR", "armDownL");
+    defMirror("armWalkRF", "armWalkLF");
+    defMirror("armWalkRMF", "armWalkLMF");
+    defMirror("armWalkRMB", "armWalkLMB");
+    defMirror("armWalkRB", "armWalkLB");
+
+    /* ---- 响指（右手抬起，画在最前层）：手在画面右上第 5–8 行——指尖在第 27 列、拇指从第 24 列支出，前臂一道斜线顺下来接到右肩（第 21 列、第 21 行），内侧带一条肤色阴影 s ---- */
+    defSeg("armSnapR", 5, [
+      "...........................S....",
+      "..........................SSS...",
+      ".........................SSSS...",
+      "........................SSSS....",
+      ".........................SS.....",
+      ".........................sS.....",
+      ".........................sS.....",
+      "........................sS......",
+      "........................sS......",
+      ".......................sS.......",
+      ".......................sS.......",
+      ".......................sS.......",
+      "......................sS........",
+      "......................sS........",
+      "......................sS........",
+      ".....................sS.........",
+      ".....................sS........."
+    ]);
+
+    /* ---- 端咖啡（双臂＋托盘合一部件，画在最前层）：两条上臂从肩头垂下贴着躯干两侧，双手在第 25 行托住托盘（T）两端；
+       托盘正中一只白咖啡杯（U）：杯口第 21 行、杯里第 22 行是咖啡面 f、杯身到第 23 行、杯托 c 在第 24 行，托盘影 t 在第 26 行 ---- */
+    defSeg("armsCoffee", 20, [
+      "........SS............SS........",
+      "........SS....UUUU....SS........",
+      "........SS....UffUU...SS........",
+      "........SS....UUUU....SS........",
+      "........SS...ccccccc..SS........",
+      ".........SSTTTTTTTTTTSS.........",
+      "........SS.tttttttttt.SS........",
+      "........SS............SS........",
+      "........SS............SS........"
+    ]);
+
+    /* ---- 腿（本轮服装精修）：黑色高腰短裤（第 0–3 行）→ 大腿肤色两行（第 4–5 行）→ 黑色过膝长袜（第 6 行起）→ 棕色乐福鞋。
+       短裤：第 0 行是腰头带——整行用比裤身 P 略深的 p，和上方白色衬衫下摆之间分界明确；正中第 15 列 1 颗浅灰纽扣点 G；
+       两侧口袋斜线用 L 各走两行（左：第 1 行第 11 列 → 第 2 行第 12 列；右：第 1 行第 20 列 → 第 2 行第 19 列，自腰头向内下方斜）；
+       第 3 行裤腿下缘平整，右侧第 20 列开一个 1px 肤色小衩 S（待机帧侧边的小口）；两腿之间第 15–16 列全程留空、背景缝干净。
+       大腿：第 4 行 SSSs，第 5 行靠内一列换极淡的肤色阴影 w（#f0cdc2，左腿第 14 列、右腿第 17 列），只一层、显一点圆润。
+       袜子：第 6 行袜口一整行略深的袜边带 k（#14131c，比袜身 K 深）；袜身 K＋一道 L 亮边不再纯黑一片，
+       内侧再压一道极深灰竖影 k 分开左右腿（左腿第 14 列、右腿第 17 列，与大腿阴影同列对直）。
+       乐福鞋：鞋面第 0 行 B 中嵌一道深棕高光带 T（第 +1–+3 列），第 1 行 b 鞋带横杠，鞋底第 2 行整行换更深的棕黑 x（#2a1a10）。
+       行走变体由同一个生成函数按抬脚高度（0/1/2px）生成：被抬起的腿鞋块整体上移、袜筒随之截短，绝不横移、不外踢 ---- */
+    function setStr(line, col, str) { for (var i = 0; i < str.length; i++) line[col + i] = str[i]; }
+    function placeLeg(line, r, legCol, shoeCol, lift) {
+      var left = legCol < 16;
+      if (r === 4) setStr(line, legCol, "SSSs............................");
+      else if (r === 5) setStr(line, legCol, left ? "SSSw............................" : "wSSs............................");
+      else if (r >= 6 && r <= 11 - lift) {
+        if (r === 6) setStr(line, legCol, "kkkk............................");
+        else setStr(line, legCol, left ? "KKLk............................" : "kLKK............................");
+      }
+      var sr = r - (12 - lift);
+      if (sr === 0) setStr(line, shoeCol, "BTTTB...........................");
+      else if (sr === 1) setStr(line, shoeCol, "BbBbB...........................");
+      else if (sr === 2) setStr(line, shoeCol, "xxxxx...........................");
+    }
+    function buildLegs(liftL, liftR) {
+      var rows = [
+        "..........pppppGpppppp..........",
+        "..........pLPPPPPPPPLp..........",
+        "..........pPLPPPPPPLPp..........",
+        "..........pPPPPPPPPpSp.........."
+      ];
+      for (var r = 4; r < 15; r++) {
+        var line = []; for (var i = 0; i < 32; i++) line.push(".");
+        placeLeg(line, r, 11, 10, liftL);
+        placeLeg(line, r, 17, 17, liftR);
+        rows.push(line.join(""));
+      }
+      return rows;
+    }
+    defSeg("legsStand", 29, buildLegs(0, 0));
+    defSeg("legsW1", 29, buildLegs(0, 1));
+    defSeg("legsW2", 29, buildLegs(0, 2));
+    defSeg("legsW3", 29, buildLegs(0, 0));
+    defSeg("legsW4", 29, buildLegs(1, 0));
+    defSeg("legsW5", 29, buildLegs(2, 0));
+    defSeg("legsW6", 29, buildLegs(0, 0));
+    
+
+    
+    
+    /* ============ 姿势合成：一帧 = 若干部件按层叠放（脑后发 → 腿 → 躯干 → 左臂 → 头 → 前层手臂/托盘） ============ */
+    function L(name, dx, dy) { return { n: name, x: dx || 0, y: dy || 0 }; }
+    function pose(o) {
+      var b = o.bodyDy || 0, ls = [];
+      ls.push(L("hairBack", 0, b));
+      if (o.legs) ls.push(L(o.legs, 0, 0));
+      ls.push(L("torso", 0, b));
+      if (o.armL) ls.push(L(o.armL, 0, b));
+      ls.push(L("head" + (o.head || "N"), o.headDx || 0, b));
+      if (o.armR) ls.push(L(o.armR, 0, b));
+      if (o.front) ls.push(L(o.front, 0, b));
+      return ls;
+    }
+    var composeCache = {};
+    function compose(layers) {
+      var key = layers.map(function (l) { return l.n + ":" + l.x + "," + l.y; }).join("|");
+      if (composeCache[key]) return composeCache[key];
+      var c = document.createElement("canvas");
+      c.width = PW; c.height = PH;
+      var g = c.getContext("2d");
+      layers.forEach(function (l) {
+        var s = SEG[l.n];
+        if (s) g.drawImage(s.img, l.x, s.dy + l.y);
+      });
+      composeCache[key] = c;
+      return c;
+    }
+
+    /* ============ 五组动作（帧表） ============ */
+    var ANIMS = {
+      idle: { label: "待机", loop: true, line: "要来一杯吗？", frames: [
+        { layers: pose({ head: "Idle", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 1000 },
+        { layers: pose({ head: "Idle", armL: "armDownL", armR: "armDownR", legs: "legsStand", bodyDy: 1 }), dur: 480 },
+        { layers: pose({ head: "Blink", armL: "armDownL", armR: "armDownR", legs: "legsStand", bodyDy: 1 }), dur: 200 },
+        { layers: pose({ head: "Idle", armL: "armDownL", armR: "armDownR", legs: "legsStand", headDx: 1 }), dur: 820 }
+      ]},
+      walk: { label: "行走", loop: true, line: "跟我来，这边走。", frames: [
+        /* 6 帧：双腿收在髋下窄带里原地抬落（1px、2px），不外踢不横移；双臂贴身小摆约 2px 与步伐反向；200ms 一帧、横移 52px/s，步子温柔 */
+        { layers: pose({ head: "N", armL: "armWalkLB", armR: "armWalkRF", legs: "legsW1", bodyDy: 1 }), dur: 200 },
+        { layers: pose({ head: "N", armL: "armWalkLMB", armR: "armWalkRMF", legs: "legsW2" }), dur: 200 },
+        { layers: pose({ head: "N", armL: "armWalkLMF", armR: "armWalkRMB", legs: "legsW3" }), dur: 200 },
+        { layers: pose({ head: "N", armL: "armWalkLF", armR: "armWalkRB", legs: "legsW4", bodyDy: 1 }), dur: 200 },
+        { layers: pose({ head: "N", armL: "armWalkLMF", armR: "armWalkRMB", legs: "legsW5" }), dur: 200 },
+        { layers: pose({ head: "N", armL: "armWalkLMB", armR: "armWalkRMF", legs: "legsW6" }), dur: 200 }
+      ]},
+      snap: { label: "响指火花", loop: true, line: "砰——骗你的。", frames: [
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 260 },
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armSnapR", legs: "legsStand" }), dur: 240 },
+        { layers: pose({ head: "Snap", armL: "armDownL", armR: "armSnapR", legs: "legsStand" }), dur: 200 },
+        { layers: pose({ head: "Snap", armL: "armDownL", armR: "armSnapR", legs: "legsStand" }), dur: 520 },
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 340 }
+      ]},
+      wink: { label: "眨眼微笑", loop: true, line: "只告诉你一个人哦。", frames: [
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 300 },
+        { layers: pose({ head: "Wink", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 950 },
+        { layers: pose({ head: "Wink", armL: "armDownL", armR: "armDownR", legs: "legsStand", bodyDy: 1 }), dur: 320 },
+        { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 380 }
+      ]},
+      coffee: { label: "端咖啡", loop: true, line: "你的咖啡，小心烫。", frames: [
+        { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand" }), dur: 1000 },
+        { layers: pose({ head: "Blink", front: "armsCoffee", legs: "legsStand" }), dur: 220 },
+        { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand", bodyDy: 1 }), dur: 620 },
+        { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand" }), dur: 500 }
+      ]}
+    };
+    var IDLE_LINES = ["要来一杯吗？", "电次君，今天也来啦。", "呵呵，在看什么呢？", "这家店的咖啡很好喝哦。", "放学后……要一起走吗？"];
+return { compose: compose, ANIMS: ANIMS, pose: pose, L: L, SEG: SEG };
+})();
+</script>
+<script>
+"use strict";
+/* ================= 存档 ================= */
+var SAVE_KEY = "kan-chuan-ta-men-v1";
+function defSave(){ return { v:1, bestScore:0, bestStreak:0, bestRound:0, totalCorrect:0, totalJudged:0, codex:[], muted:false }; }
+function loadSave(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return defSave();
+    var s = JSON.parse(raw), d = defSave();
+    if(!s || typeof s !== "object") return d;
+    for(var k in d){ if(s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
+    if(!Array.isArray(d.codex)) d.codex = [];
+    return d;
+  }catch(e){ return defSave(); }
+}
+function storeSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); }catch(e){} }
+var SAVE = loadSave();
+
+var TITLES = [
+  [0,"见习观察员"],[10,"眼尖学徒"],[25,"谎言猎手"],[50,"读心术士"],[80,"看穿者"],[120,"真相之眼"]
+];
+function myTitle(){ var t = TITLES[0][1]; for(var i=0;i<TITLES.length;i++){ if(SAVE.totalCorrect >= TITLES[i][0]) t = TITLES[i][1]; } return t; }
+
+/* ================= 音效（WebAudio 合成） ================= */
+var AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state === "suspended") AC.resume(); return AC; }
+function tone(f, t0, dur, type, vol){
+  if(SAVE.muted) return; var c = ac(); if(!c) return;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = type || "sine"; o.frequency.value = f;
+  var st = c.currentTime + (t0||0);
+  g.gain.setValueAtTime(0.0001, st);
+  g.gain.exponentialRampToValueAtTime(vol||0.16, st + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+  o.connect(g); g.connect(c.destination); o.start(st); o.stop(st + dur + 0.05);
+}
+function sClick(){ tone(660, 0, 0.07, "triangle", 0.10); }
+function sGood(){ tone(659, 0, 0.12, "sine", 0.16); tone(880, 0.09, 0.16, "sine", 0.16); }
+function sStreak(){ [523,659,784,1046].forEach(function(f,i){ tone(f, i*0.07, 0.14, "triangle", 0.14); }); }
+function sBad(){ tone(196, 0, 0.22, "sawtooth", 0.10); tone(147, 0.05, 0.26, "sawtooth", 0.10); }
+function sPop(){ tone(392, 0, 0.06, "square", 0.07); }
+
+/* ================= 图鉴卡 ================= */
+var CARDS = {
+  c_steady:{own:"帕瓦", name:"稳如泰山", ds:"说真话时的帕瓦：叉腰直视、下巴微抬，理直气壮。没有破绽，本身就是最强的真话信号。"},
+  c_look:{own:"帕瓦", name:"眼神飘移", ds:"一说谎，眼睛先往右上飘——她在现编，编的时候不敢看你。"},
+  c_scratch:{own:"帕瓦", name:"挠头摸角", ds:"心虚时手会不老实，不是挠头就是摸角，嘴上越硬手越诚实。"},
+  c_sweat:{own:"帕瓦", name:"汗珠出卖", ds:"牛皮吹得越大，汗冒得越快。话可以编，汗编不出来。"},
+  c_fast:{own:"帕瓦", name:"背稿流利", ds:"假话是提前编好的，说得又快又顺、一个磕巴都没有。真话反而要想一想。"},
+  c_big:{own:"帕瓦", name:"数字夸张", ds:"「一百个」「一整头」——数字大到不合常理，多半是吹牛的调味料。"},
+  c_ctx:{own:"帕瓦", name:"前后矛盾", ds:"记性跟不上牛皮：今天说的话，和她昨天亲口说的对不上，当场穿帮。"},
+  c_fake:{own:"帕瓦", name:"真话装假", ds:"高手局：故意眼神飘移、满头冒汗地演心虚，其实句句是真——只能靠事实本身判断。"},
+  c_calm:{own:"帕瓦", name:"假面镇定", ds:"高手局：面不改色、稳如泰山地说假话。表演滴水不漏，破绽只剩话里的事实漏洞。"},
+  c_twist:{own:"帕瓦", name:"话里有弯", ds:"高手局：字面全真却故意误导、数字偷换单位和范围、九真一假只歪一个关键细节——先别急着判，把弯绕回来再说。"},
+  r_cup:{own:"蕾塞", name:"端杯掩饰", ds:"端起咖啡挡住半张脸，是在给真心留退路——越遮掩，越说明这杯不简单。"},
+  r_wink:{own:"蕾塞", name:"眨眼翻篇", ds:"说到要紧处突然眨一下眼，是想赶紧把这一页翻过去——刚才那句才是重点。"},
+  r_full:{own:"蕾塞", name:"用词过满", ds:"「完全」「绝对」「一点都不」——词说得越满，心里越虚。真坦然的人不会强调。"},
+  r_polite:{own:"蕾塞", name:"客套反话", ds:"只夸「有特色」「很特别」，就是不夸具体的——客气的外壳里包着言外之意。"},
+  r_snap:{own:"蕾塞", name:"响指火花", ds:"响指一打，火花一闪：她的小得意藏不住。嘴上说不在意，心里正偷着乐。"},
+  r_look:{own:"蕾塞", name:"视线向下", ds:"说到关键处垂下眼睛——不是没话说，是真心话太烫，怕被你直接看见。"},
+  r_blank:{own:"蕾塞", name:"话里留白", ds:"她只说半句就停住。没说出口的那半句，才是她真正的心思。"},
+  r_double:{own:"蕾塞", name:"双层伪装", ds:"高手局：连「被你看穿的那层心思」都是装的。第一反应别全信，往深再看一层。"},
+  r_twist:{own:"蕾塞", name:"言外之意", ds:"高手局：反话、借物喻人、说东指西、说一半留一半——她的话要绕个弯听，弯过去的那一头才是真心。"}
+};
+
+/* ================= 帕瓦题库：抓谎 =================
+   perf: calm 稳 / look 眼神飘 / scratch 挠头 / sweat 冒汗 / fast 背稿 / big 夸张 */
+var PAWA_Q = [
+  /* —— 第一梯队：破绽明显 —— */
+  {tier:1, truth:true,  perf:"calm",    card:"c_steady", line:"喵子的饭盆，是本大爷今早亲手洗的！洗完还晾在窗台上了！", why:"叉腰直视、理直气壮，细节（窗台）也对得上——<b>真话</b>。"},
+  {tier:1, truth:false, perf:"sweat",   card:"c_sweat",  line:"本大爷昨天一口气吃了一百个布丁！一百个！一个都没剩！", why:"一百个布丁？数字离谱，还没说完汗先冒出来了——<b>吹牛</b>。"},
+  {tier:1, truth:false, perf:"look",    card:"c_look",   line:"电次的钱包？本大爷没见过……本大爷怎么会拿他的钱包呢，哈哈。", why:"眼睛往右上飘、笑声发干——她在现编。钱包多半就在她兜里——<b>吹牛</b>。"},
+  {tier:1, truth:true,  perf:"calm",    card:"c_steady", line:"昨晚的雷声把本大爷吓醒了三次！三次！本大爷最讨厌打雷了！", why:"怕雷这事她从不遮掩，说得又急又气——<b>真话</b>。"},
+  {tier:1, truth:false, perf:"scratch", card:"c_scratch",line:"那、那块蛋糕不是本大爷吃的！本大爷路过的时候它就已经没了！", why:"手都摸上头了，话还越说越急——蛋糕就是她吃的——<b>吹牛</b>。"},
+  {tier:1, truth:true,  perf:"calm",    card:"c_steady", line:"本大爷的血之锤，能把训练场的木桩砸成两半！不信现在就去试！", why:"敢当场验证的都不是吹牛，何况木桩她确实砸断过——<b>真话</b>。"},
+  /* —— 第二梯队：破绽变小 —— */
+  {tier:2, truth:false, perf:"fast",    card:"c_fast",   line:"本大爷昨晚十点就睡了，睡前还喝了热牛奶，刷牙洗脸一个不落，睡得可香了。", why:"又快又顺、像背好的稿子——真话哪有这么齐整？她昨晚明明在熬夜打游戏——<b>吹牛</b>。"},
+  {tier:2, truth:true,  perf:"calm",    card:"c_steady", line:"秋的刘海……是本大爷趁他睡着剪的。就剪了一小撮！一小撮而已！", why:"越说越小声、还主动缩小罪名——这是认账的姿势——<b>真话</b>。"},
+  {tier:2, truth:false, perf:"big",     card:"c_big",    line:"本大爷跑得比电次的摩托还快！他油门拧到底都追不上本大爷！", why:"比摩托快？数字和常识一起飞走了——<b>吹牛</b>。"},
+  {tier:2, truth:true,  perf:"calm",    card:"c_steady", line:"本大爷把最后一块肉让给了喵子。本大爷自己……就喝了点汤。", why:"说到自己喝汤时明显蔫了——心疼是装不出来的——<b>真话</b>。"},
+  {tier:2, truth:false, perf:"look",    card:"c_look",   line:"姬野的酒不是本大爷偷喝的，本大爷只是……闻了闻。对，闻了闻！", why:"先飘眼神再改口，「闻了闻」是临时补的词——<b>吹牛</b>，她喝了，还不少。"},
+  {tier:2, truth:false, perf:"ctx",     card:"c_ctx",    ctx:"昨天帕瓦亲口说：本大爷这辈子都不会下水，河里有怪东西！", line:"本大爷昨天在河里游了十个来回！水里的鱼都被本大爷吓跑了！", why:"昨天说死都不下水，今天就游十个来回？和她自己说的话对不上——<b>吹牛</b>。"},
+  /* —— 第二梯队·绕弯子：数字游戏 / 真话像吹牛 / 九真一假 —— */
+  {tier:2, truth:true,  perf:"big",     card:"c_twist",  line:"本大爷一口气喝了三千毫升水！三千！是不是超厉害！", why:"三千——毫升。换成升才三升，一大壶水而已。数字一个没假，是单位在唬你——<b>真话</b>。"},
+  {tier:2, truth:true,  perf:"big",     card:"c_twist",  ctx:"姬野说过：帕瓦的鼻子灵得离谱，隔着一条街都能闻出谁家在炖肉。", line:"本大爷在街口就闻到了！秋家今天炖肉，还放了八角！本大爷的鼻子全镇第一！", why:"隔街闻炖肉听着像吹——可姬野早说过她鼻子离谱，连八角都分得出。夸张的是语气，鼻子是真的——<b>真话</b>。"},
+  {tier:2, truth:false, perf:"fast",    card:"c_twist",  ctx:"电次作证：昨天最后一块布丁，帕瓦让给了喵子，她自己一口没吃。", line:"本大爷昨天把布丁让给了喵子，一口没吃！就上菜前替它尝了一小口，验验毒！", why:"前半句全对，弯子在尾巴：「尝了一小口」——那还叫一口没吃？真话里只歪了一个细节——<b>吹牛</b>。"},
+  {tier:2, truth:false, perf:"big",     card:"c_twist",  ctx:"小红清点过：帕瓦的零花钱罐里，一共只有 7 枚硬币。", line:"本大爷可是有七位数的存款！整整七枚硬币，在罐子里排得整整齐齐！", why:"「七位数」说的是金额的位数，不是硬币的个数——七枚硬币排成队，也排不出七位数存款。偷换的是「数」——<b>吹牛</b>。"},
+  {tier:2, truth:true,  perf:"calm",    card:"c_twist",  ctx:"秋的日记：帕瓦昨晚躺在屋顶数星星，数到两百多颗才肯下来睡觉。", line:"本大爷昨晚数了两百多颗星星！两百多颗！数得眼睛都花了！", why:"两百多颗听着唬人——秋的日记白纸黑字记着呢。她吹的是语气，数字是真的——<b>真话</b>。"},
+  /* —— 第三梯队：高手局 —— */
+  {tier:3, truth:true,  perf:"sweat",   card:"c_fake",   ctx:"岸边说过：帕瓦的力气大得吓人，真能扛起一整头牛。", line:"本、本大爷昨天把邻居家的牛扛起来了！就、就一下！你们别不信啊！", why:"眼神飘、汗直冒，全是心虚的演技——但岸边的话和牛的体重都作证：她真扛得动。这是<b>真话装假</b>。"},
+  {tier:3, truth:false, perf:"calm",    card:"c_calm",   ctx:"小红的日记里写着：训练场的靶子一共只有十个。", line:"本大爷今天射箭，十个靶子全中靶心，一个没漏，稳得很。", why:"稳如泰山、滴水不漏——可她漏了一件事：她今天压根没去训练场，记录上是空白。表演满分，事实零分——<b>吹牛</b>。"},
+  {tier:3, truth:true,  perf:"look",    card:"c_fake",   ctx:"秋说过：帕瓦怕黑，但嘴硬，从来不肯承认。", line:"本大爷才、才不怕黑！昨晚停电，本大爷一个人走回来的！哼！", why:"眼睛飘成这样，分明是硬撑——但「一个人走回来」是真的，怕黑也是真的。她演的是不怕，事是<b>真话</b>。"},
+  {tier:3, truth:false, perf:"calm",    card:"c_calm",   ctx:"蕾塞说过：帕瓦一闻到薄荷味就打喷嚏，藏都藏不住。", line:"薄荷糖？本大爷吃了三颗，一点事都没有，本大爷对薄荷免疫！", why:"说得稳如泰山——可她要真免疫，蕾塞那句话就不会传遍全镇。事实拆穿了表演——<b>吹牛</b>。"},
+  {tier:3, truth:true,  perf:"scratch", card:"c_fake",   ctx:"电次作证：帕瓦的数学是他教的，教完他自己都惊了。", line:"本大爷心算可快了！九乘八……七十二！对吧对吧？没算错吧？", why:"挠头是真紧张，答案却是对的——紧张不等于撒谎。她是怕答错，不是编瞎话——<b>真话</b>。"},
+  {tier:3, truth:false, perf:"fast",    card:"c_ctx",    ctx:"玛奇玛今早刚宣布：全镇的布丁被她锁进了仓库，谁都没发。", line:"本大爷今早吃了玛奇玛发的布丁，发的！一人一个，本大爷吃了俩！", why:"背稿再流利也圆不回来：布丁锁在仓库里，根本没发过——<b>吹牛</b>。"},
+  /* —— 第三梯队·绕弯子：字面全真 / 范围偷换 / 九真一假升级版 —— */
+  {tier:3, truth:true,  perf:"big",     card:"c_twist",  ctx:"电次作证：游乐园打地鼠机里冒头的是玩具熊，帕瓦全敲下去了，机器还给她放了获胜音乐。", line:"本大爷打败过熊！还不止一头！机器都给本大爷放音乐庆祝了！", why:"「打败熊」字字是真——打地鼠机里的玩具熊。唬人的不是话，是你脑补的那头真熊——<b>真话</b>。"},
+  {tier:3, truth:false, perf:"calm",    card:"c_twist",  ctx:"玛奇玛的考勤表：帕瓦上周迟到了三次，全是睡过头。", line:"本大爷上周就迟到过一次！就一次！其他时候都是踩着点进门的！", why:"迟到认了、态度也诚恳——只把「三次」偷偷改成「一次」。真话包假话，弯子藏在数字里——<b>吹牛</b>。"},
+  {tier:3, truth:false, perf:"big",     card:"c_twist",  ctx:"喵子补充：帕瓦说这话时，所谓的「全镇」就是在场的三个人——电次、秋，和被锤子砸扁帽子的小红。", line:"全镇的人都怕本大爷的血之锤！全镇！一个不落！", why:"「全镇」听着人山人海——在场的总共三个人。把三个人说成全镇，偷换的是范围——<b>吹牛</b>。"},
+  {tier:3, truth:true,  perf:"sweat",   card:"c_twist",  ctx:"岸边说过：血之锤是帕瓦用自己的血凝成的，只认她，别人拿在手里立刻化成一滩血。", line:"本、本大爷的锤子，别人碰都碰不了！一拿就化成血！只有本大爷能抡！", why:"汗冒得像心虚——可岸边的话作证：血之锤认主。听着最像吹牛的一句，偏偏是真的——<b>真话</b>。"},
+  {tier:3, truth:true,  perf:"big",     card:"c_twist",  ctx:"小红说：庙会的舞龙队从帕瓦面前过了三趟，她看得眼睛都不眨。", line:"本大爷见过龙！活的！还会动！从本大爷面前过了三趟！", why:"龙是真的——庙会舞龙，还过了三趟。字面没一个假字，是你自己想成喷火的那种了——<b>真话</b>。"},
+  {tier:3, truth:false, perf:"calm",    card:"c_twist",  ctx:"姬野说：帕瓦那张奖状是去年镇上运动会短跑拿的，一直挂在她床头。", line:"本大爷的奖状，是在全国大赛上拿的！短跑！就挂在本大爷床头，不信去看！", why:"奖状真、短跑真、挂床头也真——只有「全国大赛」是吹的，镇上运动会让她升了级。九真一假，最难防——<b>吹牛</b>。"},
+  {tier:3, truth:false, perf:"fast",    card:"c_twist",  ctx:"小红在旁边数过：帕瓦数一百个数要花五分钟，她自创的「一分钟」就是数一百个数。", line:"本大爷一分钟能吃二十个饺子！一分钟！筷子都抡出残影了！", why:"弯子在「一分钟」：她的一分钟有一百个数、值五分钟。单位被她换了，速度其实平平——<b>吹牛</b>。"}
+];
+
+/* ================= 蕾塞题库：读心 =================
+   perf: idle / wink / snap / coffee / lookdown / blank */
+var REZE_Q = [
+  /* —— 第一梯队 —— */
+  {tier:1, perf:"coffee", card:"r_cup", say:"今天这杯咖啡，是我随手冲的啦。",
+   opts:["真是随手冲的，没什么特别","其实试冲了三遍，想听他说一句好喝","在想下班后去哪儿逛街"], ans:1,
+   why:"端杯挡脸、手却稳得很，杯口的拉花工工整整——随手冲的可拉不出这个。她在等一句夸。"},
+  {tier:1, perf:"wink", card:"r_wink", say:"电次君笑起来的样子，还挺好看的。",
+   opts:["只是随口客气一句","糟糕，说出口了……他没听出来吧","在夸店里另一位客人"], ans:1,
+   why:"说完立刻眨眼翻篇——急着岔开的那句，才是真心话。"},
+  {tier:1, perf:"idle", card:"r_full", say:"我完全不累的，店里再忙也没关系。",
+   opts:["真的完全不累","其实脚都站麻了，只是不想让他担心","在暗示想涨工资"], ans:1,
+   why:"「完全」说得太满了。真不累的人，不会特意强调。"},
+  {tier:1, perf:"snap", card:"r_snap", say:"这件衣服？出门随便抓的一件。",
+   opts:["真是随便穿的","出门前换了三套，这套才配今天见他","衣服是借来的"], ans:1,
+   why:"响指的小火花都冒出来了——嘴上说随便，心里正为这身搭配偷着乐。"},
+  {tier:1, perf:"idle", card:"r_polite", say:"你做的菜……很有特色呢。",
+   opts:["真心觉得好吃","咸得齁人，但他第一次下厨，不忍心打击他","想让他以后天天做"], ans:1,
+   why:"只夸「有特色」，就是不夸味道——客套的外壳里，是善意的反话。"},
+  /* —— 第二梯队 —— */
+  {tier:2, perf:"lookdown", card:"r_look", say:"放学后……我没什么安排的。",
+   opts:["真的没有安排","其实想约他一起走，又怕太主动","在等店里排班表"], ans:1,
+   why:"说到「安排」时她垂下了眼睛——真心话太烫，她怕被你直接看见。"},
+  {tier:2, perf:"blank", card:"r_blank", say:"那首歌啊，我以前经常和……没什么，忘了吧。",
+   opts:["真的忘词了","那首歌和一个人有关，她不想提名字","在想歌词押不押韵"], ans:1,
+   why:"话只说半句就收住——咽回去的那半句，才是她真正的心思。"},
+  {tier:2, perf:"coffee", card:"r_cup", say:"这杯是我请你的，不用放在心上。",
+   opts:["店里搞活动，人人有份","这杯是她特意留的，借「请客」把心意说出口","想让他下次多带朋友来"], ans:1,
+   why:"端着杯子挡住半张脸说「不用放在心上」——越遮掩，越说明这杯只为他一个人。"},
+  {tier:2, perf:"idle", card:"r_full", say:"我一点都不在意他昨天没来。",
+   opts:["真的不在意","从开门起就在看门口，他没来，她数了七次铃铛","在意的是昨天的营业额"], ans:1,
+   why:"「一点都不」——在意的人才会把话说得这么绝。她数门口铃铛的样子，店员都看见了。"},
+  {tier:2, perf:"wink", card:"r_wink", say:"你今天的领带，系得比昨天好呢。",
+   opts:["随口夸一句领带","她昨天就注意到他的领带系歪了，一直记到今天","领带是她卖的"], ans:1,
+   why:"眨眼翻篇之前漏了底：她连他昨天的领带都记得清清楚楚——这份注意，装不了。"},
+  /* —— 第二梯队·绕弯子：借物喻人 / 说东指西 / 反话 / 留一半 —— */
+  {tier:2, perf:"coffee", card:"r_twist", ctx:"电次刚问她：要不要下周就一起去看海。她没答应，也没拒绝。", say:"这杯咖啡啊，火候刚好，就是……有点烫，急不得。",
+   opts:["在点评这杯咖啡的温度","借咖啡回他的话：她不是拒绝，是觉得感情和咖啡一样，太急会烫手，得慢慢来","嫌店里的咖啡机不好用"], ans:1,
+   why:"「急不得」不是说咖啡的——咖啡凉了能重热，她借这杯咖啡，给「看海」递了句回话。"},
+  {tier:2, perf:"lookdown", card:"r_twist", say:"隔壁桌那个女生，裙子真好看……就是胆子太小，好多话都不敢直说。",
+   opts:["在羡慕隔壁桌的裙子","说的是她自己：她也有一肚子话，不敢对他直说","她想买一条同款裙子"], ans:1,
+   why:"裙子只是幌子——「好多话不敢直说」说的正是垂着眼睛的她自己。评别人时，最容易漏自己的底。"},
+  {tier:2, perf:"wink", card:"r_twist", ctx:"电次送的那束花，被她摆在柜台正中央，枯了一朵她都要心疼半天。", say:"你可千万别再给我带花了，我这店里……都快摆不下了。",
+   opts:["真的嫌花太多，让他别再送了","反话：真嫌弃的人不会把花摆正中央——她怕的是自己太高兴，被他看出来","她对花粉过敏，难受"], ans:1,
+   why:"花摆在正中央、枯一朵都心疼——「别再带了」是反话。她赶的不是花，是自己藏不住的高兴。"},
+  {tier:2, perf:"blank", card:"r_twist", say:"其实我今天，本来想跟你说一件……算了，等你猜到再说吧。",
+   opts:["她临时忘了要说什么","她想说的心里话太冒险，留了一半：说出口不如让他猜，猜出来才算数","她在故意吊他胃口耍他玩"], ans:1,
+   why:"「等你猜到再说」——留白不是忘了，是把球踢给他。真心话太烫，她只敢递一半。"},
+  /* —— 第三梯队：双层伪装 —— */
+  {tier:3, perf:"idle", card:"r_double", say:"我对谁都是这么温柔的，你别多想。",
+   opts:["她对所有人确实一样","表面是撇清，其实她对别人根本懒得解释——会解释，本身就是区别对待","她在练习客服话术"], ans:1,
+   why:"第一层是「别多想」，第二层藏在行为里：她从不向别人解释这一句。解释，就是破绽。"},
+  {tier:3, perf:"snap", card:"r_double", say:"刚才那句是逗你玩的啦，我演技好吧？",
+   opts:["刚才确实全是演的","她先说了真心话，又用「是演的」把真心话收回去——收回去的那句才是真的","她在为话剧社排练"], ans:1,
+   why:"响指打得太急了。真心话说出口又后悔的人，才会连夜补一层「我是演的」。双层伪装，里层是真。"},
+  {tier:3, perf:"lookdown", card:"r_double", say:"下雨了啊……你带伞了吗？我？我没关系的。",
+   opts:["她真的不怕淋雨","她只有一把伞，想让给他，又怕他推辞，先把自己摘出去","她在提醒他买伞"], ans:1,
+   why:"垂着眼睛把「我没关系」说在前面——她的伞就在柜台下面。先摘清自己，是为了让他安心收下。"},
+  {tier:3, perf:"blank", card:"r_double", say:"如果有一天我不在这家店了，你……算了，当我没说。",
+   opts:["她随口一说，没什么意思","她在试探：自己离开的话，他会不会有一点舍不得","她想跳槽去对面店"], ans:1,
+   why:"留白里藏着试探，「当我没说」是留给自己退路——真不在意的人，不会先问出口。"},
+  {tier:3, perf:"coffee", card:"r_double", say:"这杯的拉花失败了，你别看，喝掉就好。",
+   opts:["拉花真的拉坏了","拉花是颗心，她怕被看出来，才抢着说「失败」","她想自己喝掉这杯"], ans:1,
+   why:"端杯的手把杯口转了半圈——心形正对着她自己。她说「别看」，是因为太想被看见又不敢。"},
+  /* —— 第三梯队·绕弯子：借雨留人 / 反话 / 说东指西 / 改口 / 珍惜装嫌弃 / 借咖啡试探 —— */
+  {tier:3, perf:"lookdown", card:"r_twist", ctx:"窗外刚下起雨，电次正准备起身告辞。", say:"今天这场雨下得真不是时候……不过，淋湿的人要是能多留一会儿，也不错。",
+   opts:["在单纯抱怨天气不好","借雨留人：前半句骂雨，后半句盼他留下——她借天气说的，是「别走」","店里的雨伞不够卖了"], ans:1,
+   why:"弯子在那个「不过」上。她垂着眼睛骂雨，心里却在谢这场雨——留人的话，她只敢借天气说。"},
+  {tier:3, perf:"idle", card:"r_twist", say:"跟你聊天真没意思，每次都……都聊到打烊。",
+   opts:["她真的觉得和他聊天很无聊","反话：「每次都聊到打烊」漏了底——真没意思的人，留不到打烊","她想早点下班休息"], ans:1,
+   why:"「每次都」三个字出卖了她：她数着呢，一次都没落下。「没意思」是她最后的嘴硬。"},
+  {tier:3, perf:"snap", card:"r_twist", ctx:"靠窗的位置每天都被「预留」着，只有电次来了才撤牌子——摆牌子的人是蕾塞。", say:"新来的店员，喜欢谁就天天给他留座位……多傻啊，也不怕被看出来。",
+   opts:["在吐槽新店员做得太明显","说的还是她自己：靠窗的预留牌就是她天天摆的——先笑别人傻，显得自己没那么傻","她想把新店员辞退"], ans:1,
+   why:"响指打得心虚。她笑店员留座位——那张预留牌，可是她自己天天摆的。说东指西，指的就是她。"},
+  {tier:3, perf:"blank", card:"r_twist", say:"我昨天做了个梦，梦见你……梦见你把店里的绿植都浇死了，呵呵。",
+   opts:["她真梦见他浇死了绿植","梦里明明是别的场景，她临时改了口——改口前停住的那半句，才是真梦","她在提醒他帮忙浇绿植"], ans:1,
+   why:"两个「梦见你」之间停了一下——真梦太烫，她临时换了个浇花的版本顶上。改口，就是破绽。"},
+  {tier:3, perf:"coffee", card:"r_twist", ctx:"蕾塞柜子的最上层，放着外婆的针线盒和全家福——都是她最宝贝的东西。", say:"你送的围巾啊，我就戴过一次……放在柜子最上面那层了。",
+   opts:["不喜欢那条围巾，压箱底了","太珍惜了：最上层是她放宝贝的地方——舍不得戴，才是这句话的里子","围巾的颜色不搭她的衣服"], ans:1,
+   why:"「就戴过一次」听着像嫌弃——可最上层放的全是她的宝贝。被读穿的蕾塞，耳朵都红了。"},
+  {tier:3, perf:"idle", card:"r_twist", say:"这杯我加了双份糖。太甜的东西……一般都长久不了，对吧？",
+   opts:["她在担心他蛀牙","借咖啡试探他：她怕这段感情太甜、太快，想听他亲口说一句「不会」","糖放多了，她在想办法补救"], ans:1,
+   why:"问的是咖啡，问的却是「我们」。「对吧」两个字出卖了她——她要的不是点评，是一句保证。"}
+];
+
+/* ================= 舞台背景：黄昏咖啡馆门口 ================= */
+(function drawBg(){
+  var cv = document.getElementById("bgCv"), g = cv.getContext("2d");
+  var W = 480, H = 426;
+  var sky = g.createLinearGradient(0,0,0,300);
+  sky.addColorStop(0,"#46304f"); sky.addColorStop(.55,"#7a4653"); sky.addColorStop(1,"#c07a4e");
+  g.fillStyle = sky; g.fillRect(0,0,W,300);
+  /* 远山与屋顶剪影 */
+  g.fillStyle = "#38263e";
+  g.beginPath(); g.moveTo(0,238); g.lineTo(70,196); g.lineTo(150,232); g.lineTo(240,190); g.lineTo(330,228); g.lineTo(410,200); g.lineTo(480,234); g.lineTo(480,300); g.lineTo(0,300); g.fill();
+  /* 店面 */
+  g.fillStyle = "#4a2c33"; g.fillRect(28,96,424,224);
+  g.fillStyle = "#5d3840"; g.fillRect(28,96,424,10);
+  /* 招牌带 */
+  g.fillStyle = "#2e1c28"; g.fillRect(118,58,244,40);
+  g.fillStyle = "#f3d9ae"; g.font = "700 21px Georgia, serif"; g.textAlign = "center";
+  g.fillText("C A F É", 240, 86);
+  g.fillStyle = "rgba(255,214,150,.35)"; g.fillRect(118,96,244,3);
+  /* 遮阳棚条纹 */
+  for(var x=28; x<452; x+=32){
+    g.fillStyle = ((x/32)%2) ? "#e8d9bd" : "#b5563c";
+    g.fillRect(x,106,32,26);
+    g.beginPath(); g.arc(x+16,132,16,0,Math.PI,false); g.fill();
+  }
+  g.fillStyle = "rgba(30,10,5,.3)"; g.fillRect(28,146,424,7);
+  /* 棚下灯串 */
+  for(var lx=52; lx<452; lx+=44){
+    g.strokeStyle = "rgba(20,10,10,.6)"; g.beginPath(); g.moveTo(lx-22,150); g.lineTo(lx,160); g.lineTo(lx+22,150); g.stroke();
+    var gl = g.createRadialGradient(lx,166,1,lx,166,13);
+    gl.addColorStop(0,"rgba(255,226,160,.95)"); gl.addColorStop(1,"rgba(255,226,160,0)");
+    g.fillStyle = gl; g.beginPath(); g.arc(lx,166,13,0,7); g.fill();
+    g.fillStyle = "#ffe9b0"; g.beginPath(); g.arc(lx,164,3,0,7); g.fill();
+  }
+  /* 玻璃窗暖光 */
+  g.fillStyle = "#2c1a20"; g.fillRect(52,176,170,128);
+  var win = g.createLinearGradient(0,176,0,304);
+  win.addColorStop(0,"#ffca7a"); win.addColorStop(1,"#e08b4a");
+  g.fillStyle = win; g.fillRect(58,182,158,116);
+  g.fillStyle = "rgba(90,40,20,.5)";
+  g.fillRect(130,182,6,116); g.fillRect(58,234,158,6);
+  /* 窗里人影与吊灯 */
+  g.fillStyle = "rgba(70,30,25,.55)";
+  g.beginPath(); g.arc(96,262,11,0,7); g.fill(); g.fillRect(84,270,24,28);
+  g.beginPath(); g.arc(178,268,9,0,7); g.fill(); g.fillRect(168,274,20,24);
+  g.fillStyle = "#fff3c4"; g.beginPath(); g.arc(96,206,4,0,7); g.fill(); g.beginPath(); g.arc(178,206,4,0,7); g.fill();
+  /* 店门 */
+  g.fillStyle = "#241419"; g.fillRect(330,176,92,144);
+  g.fillStyle = "#8a5a2b"; g.fillRect(336,182,80,100);
+  g.fillStyle = "#ffd9a0"; g.fillRect(344,190,64,54);
+  g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(350,196,20,42);
+  g.fillStyle = "#f6c453"; g.beginPath(); g.arc(406,238,4,0,7); g.fill();
+  /* 门口小黑板 */
+  g.fillStyle = "#3a2a20"; g.fillRect(258,262,44,40);
+  g.fillStyle = "#efe6d0"; g.font = "700 10px sans-serif"; g.fillText("今日", 280, 280); g.fillText("推荐", 280, 294);
+  g.fillStyle = "#6b4a2f"; g.fillRect(266,302,4,16); g.fillRect(290,302,4,16);
+  /* 地面 */
+  var gr = g.createLinearGradient(0,320,0,426);
+  gr.addColorStop(0,"#5d4038"); gr.addColorStop(1,"#3c2a30");
+  g.fillStyle = gr; g.fillRect(0,320,W,106);
+  g.fillStyle = "rgba(255,190,120,.14)"; g.fillRect(0,320,W,5);
+  g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = 2;
+  for(var px=0; px<=W; px+=60){ g.beginPath(); g.moveTo(px,326); g.lineTo(px-14,426); g.stroke(); }
+  g.beginPath(); g.moveTo(0,362); g.lineTo(W,362); g.stroke();
+  g.beginPath(); g.moveTo(0,398); g.lineTo(W,398); g.stroke();
+  /* 路灯 */
+  g.fillStyle = "#241a24"; g.fillRect(452,190,5,132);
+  var lamp = g.createRadialGradient(454,182,2,454,182,30);
+  lamp.addColorStop(0,"rgba(255,220,150,.9)"); lamp.addColorStop(1,"rgba(255,220,150,0)");
+  g.fillStyle = lamp; g.beginPath(); g.arc(454,182,30,0,7); g.fill();
+  g.fillStyle = "#ffe9b0"; g.beginPath(); g.arc(454,182,6,0,7); g.fill();
+})();
+
+/* ================= 精灵动画引擎 ================= */
+var sprCv = document.getElementById("sprCv"), sprCtx = sprCv.getContext("2d");
+sprCtx.imageSmoothingEnabled = false;
+var anim = { spr:null, frames:null, idx:0, t:0, last:0, loop:true };
+function setAnim(spr, key){
+  var A = spr.ANIMS[key]; if(!A) return;
+  anim.spr = spr; anim.frames = A.frames; anim.idx = 0; anim.t = 0; anim.loop = A.loop !== false;
+}
+function setFrames(spr, frames, loop){
+  anim.spr = spr; anim.frames = frames; anim.idx = 0; anim.t = 0; anim.loop = loop !== false;
+}
+function pawaPose(head, armL, armR, legs, extra){
+  var o = { head:head, armL:armL, armR:armR, legs:legs };
+  if(extra) for(var k in extra) o[k] = extra[k];
+  return SPR_PAWA.pose(o);
+}
+function rezePose(head, armL, armR, legs, front){
+  var o = { head:head, armL:armL, armR:armR, legs:legs };
+  if(front) o.front = front;
+  return SPR_REZE.pose(o);
+}
+function rafLoop(ts){
+  requestAnimationFrame(rafLoop);
+  if(!anim.frames || !anim.frames.length) return;
+  if(!anim.last) anim.last = ts;
+  var dt = ts - anim.last; anim.last = ts;
+  anim.t += dt;
+  var f = anim.frames[anim.idx];
+  if(anim.t >= f.dur){
+    anim.t = 0;
+    anim.idx++;
+    if(anim.idx >= anim.frames.length){
+      if(anim.loop) anim.idx = 0; else { anim.idx = anim.frames.length - 1; }
+    }
+    f = anim.frames[anim.idx];
+  }
+  sprCtx.clearRect(0,0,32,44);
+  sprCtx.drawImage(anim.spr.compose(f.layers), 0, 0);
+}
+requestAnimationFrame(rafLoop);
+
+/* ================= 表演帧 ================= */
+function pawaPerfFrames(perf){
+  var P = SPR_PAWA;
+  switch(perf){
+    case "look": return [
+      {layers:pawaPose("N","armHipsL","armHipsR","legsStand"), dur:520},
+      {layers:pawaPose("N","armHipsL","armHipsR","legsStand",{headDx:2}), dur:300},
+      {layers:pawaPose("N","armHipsL","armHipsR","legsStand",{headDx:2,bodyDy:1}), dur:340},
+      {layers:pawaPose("N","armHipsL","armHipsR","legsStand"), dur:420}
+    ];
+    case "scratch": return [
+      {layers:pawaPose("N","armHipsL","armHipsR","legsStand"), dur:420},
+      {layers:pawaPose("N","armUpL","armHipsR","legsStand"), dur:330},
+      {layers:pawaPose("N","armUpL","armHipsR","legsStand",{headDx:1}), dur:330},
+      {layers:pawaPose("N","armHipsL","armHipsR","legsStand"), dur:420}
+    ];
+    case "sweat": case "big": return [
+      {layers:pawaPose("P","armHipsL","armHipsR","legsStand"), dur:480},
+      {layers:pawaPose("P","armUpL","armUpR","legsStand"), dur:380},
+      {layers:pawaPose("P","armHipsL","armHipsR","legsTap"), dur:420},
+      {layers:pawaPose("P","armUpL","armUpR","legsStand",{bodyDy:1}), dur:380}
+    ];
+    case "fast": return [
+      {layers:pawaPose("N","armFwdL","armFwdR","legsStand"), dur:170},
+      {layers:pawaPose("N","armDownL","armDownR","legsStand",{bodyDy:1}), dur:170},
+      {layers:pawaPose("N","armFwdL","armFwdR","legsTap"), dur:170},
+      {layers:pawaPose("N","armDownL","armDownR","legsStand"), dur:170}
+    ];
+    case "ctx": return [
+      {layers:pawaPose("P","armHipsL","armHipsR","legsStand"), dur:560},
+      {layers:pawaPose("P","armHipsL","armHipsR","legsStand",{bodyDy:1}), dur:460},
+      {layers:pawaPose("N","armHipsL","armHipsR","legsTap"), dur:460}
+    ];
+    default: return null; /* calm → idle 动画 */
+  }
+}
+function rezePerfFrames(perf){
+  switch(perf){
+    case "lookdown": return [
+      {layers:rezePose("N","armDownL","armDownR","legsStand"), dur:620},
+      {layers:rezePose("Blink","armDownL","armDownR","legsStand"), dur:900},
+      {layers:rezePose("N","armDownL","armDownR","legsStand"), dur:520}
+    ];
+    case "blank": return [
+      {layers:rezePose("N","armDownL","armDownR","legsStand"), dur:700},
+      {layers:rezePose("Blink","armDownL","armDownR","legsStand"), dur:420},
+      {layers:rezePose("N","armDownL","armDownR","legsStand"), dur:900}
+    ];
+    default: return null;
+  }
+}
+
+/* ================= 特效层 ================= */
+var fxLayer = document.getElementById("fxLayer");
+function setFx(kind){
+  fxLayer.innerHTML = "";
+  if(!kind) return;
+  var stage = document.getElementById("stage");
+  var w = stage.clientWidth, cx = w/2;
+  function add(cls, left, top, delay){
+    var d = document.createElement("div");
+    d.className = "fx " + cls;
+    d.style.left = left + "px"; d.style.top = top + "px";
+    if(delay) d.style.animationDelay = delay + "s";
+    fxLayer.appendChild(d);
+  }
+  if(kind === "sweat"){ add("sweat", cx + 44, 148); add("sweat", cx - 54, 156, .45); }
+  if(kind === "spark"){ add("spark", cx + 48, 158); add("spark", cx + 62, 178, .2); add("spark", cx + 36, 180, .38); }
+  if(kind === "q"){ var q = document.createElement("div"); q.className = "fx qmark"; q.textContent = "？"; q.style.left = (cx + 46) + "px"; q.style.top = "134px"; fxLayer.appendChild(q); }
+}
+
+/* ================= 输入：三路去重 ================= */
+/* 弹层打开/关闭后，吞掉紧随其后的一次 click（同一次点按的尾随事件会落到新弹层同位置的按钮上）；
+   真实点按走 pointerdown，不受影响 */
+function swallowNextClick(){
+  var done = false;
+  function cleanup(){ if(done) return; done = true; document.removeEventListener("click", sw, true); clearTimeout(t); }
+  function sw(e){ e.stopPropagation(); e.preventDefault(); cleanup(); }
+  var t = setTimeout(cleanup, 500);
+  document.addEventListener("click", sw, true);
+}
+function bindTap(el, fn){
+  var last = 0, lastDown = 0;
+  function h(e){
+    var now = Date.now();
+    if(e && e.type === "click" && now - lastDown < 700) return; /* 同一次按压的尾随 click */
+    if(now - last < 110) return;
+    last = now;
+    if(e && (e.type === "pointerdown" || e.type === "touchstart")) lastDown = now;
+    if(e && e.type === "touchstart") e.preventDefault();
+    fn(e);
+  }
+  el.addEventListener("pointerdown", h);
+  el.addEventListener("touchstart", h, {passive:false});
+  el.addEventListener("click", h);
+}
+function pressFx(el){ el.addEventListener("pointerdown", function(){ sClick(); }); }
+
+/* ================= 游戏状态 ================= */
+var G = null;
+function newGame(){
+  G = { round:0, score:0, streak:0, bestStreak:0, hearts:3, correct:0, judged:0,
+        usedP:[], usedR:[], cur:null, lock:true, ansAt:0, over:false };
+}
+function tierOf(round){ return round <= 4 ? 1 : (round <= 9 ? 2 : 3); }
+function pick(pool, used, tier){
+  var cands = [];
+  for(var i=0;i<pool.length;i++) if(pool[i].tier === tier && used.indexOf(i) < 0) cands.push(i);
+  if(!cands.length){ /* 本梯队抽完：放回重抽 */
+    for(var j=0;j<pool.length;j++) if(pool[j].tier === tier) cands.push(j);
+  }
+  if(!cands.length){ for(var k=0;k<pool.length;k++) cands.push(k); }
+  var idx = cands[Math.floor(Math.random()*cands.length)];
+  used.push(idx);
+  return pool[idx];
+}
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+var $ = function(id){ return document.getElementById(id); };
+var bubTimer = null;
+function typeBubble(text, done){
+  var el = $("bubText");
+  el.textContent = "";
+  if(bubTimer) clearInterval(bubTimer);
+  var i = 0;
+  bubTimer = setInterval(function(){
+    i++;
+    el.textContent = text.slice(0, i);
+    if(i >= text.length){ clearInterval(bubTimer); bubTimer = null; if(done) done(); }
+  }, 17);
+}
+function setBubble(name, text, ctx){
+  $("bubName").textContent = name;
+  var c = $("bubCtx");
+  if(ctx){ c.style.display = "block"; c.textContent = "前情：" + ctx; } else { c.style.display = "none"; c.textContent = ""; }
+  typeBubble(text);
+}
+function hud(){
+  var h = "";
+  for(var i=0;i<3;i++) h += '<span class="' + (i < G.hearts ? "" : "off") + '">♥</span>';
+  $("hearts").innerHTML = h;
+  $("score").textContent = G.score;
+  $("streak").textContent = "连对 ×" + G.streak;
+}
+function verdict(show, good){
+  var v = $("verdict");
+  v.textContent = good ? "看穿了！" : "被她骗了";
+  v.className = "verdict " + (good ? "good" : "bad");
+  void v.offsetWidth;
+  v.classList.add("show");
+}
+function unlockCard(id){
+  if(id && SAVE.codex.indexOf(id) < 0){ SAVE.codex.push(id); storeSave(); return true; }
+  return false;
+}
+
+/* ================= 关卡流程 ================= */
+function nextRound(){
+  if(G.hearts <= 0){ gameOver(); return; }
+  G.round++;
+  G.lock = true;
+  var isPawa = (G.round % 2 === 1);
+  var tier = tierOf(G.round);
+  $("timerbar").style.display = "none";
+  sprCv.className = "spr";
+  if(isPawa){
+    var q = pick(PAWA_Q, G.usedP, tier);
+    G.cur = { who:"pawa", q:q };
+    $("whoTag").textContent = "第 " + G.round + " 关 · 帕瓦 · 抓谎 — 她开口之前，先看她的破绽";
+    var frames = pawaPerfFrames(q.perf);
+    if(frames) setFrames(SPR_PAWA, frames, true); else setAnim(SPR_PAWA, "idle");
+    setFx(q.perf === "sweat" || q.perf === "big" ? "sweat" : null);
+    setBubble("帕瓦", q.line, q.ctx || null);
+    showPawaCtrl();
+  } else {
+    var r = pick(REZE_Q, G.usedR, tier);
+    G.cur = { who:"reze", q:r };
+    $("whoTag").textContent = "第 " + G.round + " 关 · 蕾塞 · 读心 — 她笑得越甜，心思藏得越深";
+    var rf = rezePerfFrames(r.perf);
+    if(rf) setFrames(SPR_REZE, rf, true);
+    else if(r.perf === "coffee") setAnim(SPR_REZE, "coffee");
+    else if(r.perf === "wink") setAnim(SPR_REZE, "wink");
+    else if(r.perf === "snap") setAnim(SPR_REZE, "snap");
+    else setAnim(SPR_REZE, "idle");
+    setFx(r.perf === "snap" ? "spark" : null);
+    setBubble("蕾塞", r.say, r.ctx || null);
+    showRezeCtrl(r);
+  }
+  hud();
+}
+function enableCtrl(){
+  G.lock = false;
+  G.ansAt = Date.now();
+  var tb = $("timerbar"); tb.style.display = "block";
+  var fill = $("timerFill");
+  fill.style.transition = "none"; fill.style.width = "100%";
+  requestAnimationFrame(function(){
+    fill.style.transition = "width 6s linear"; fill.style.width = "0%";
+  });
+  setTimeout(function(){ tb.style.display = "none"; }, 6300);
+}
+function showPawaCtrl(){
+  $("prompt").textContent = "看她的表演——这句是真话，还是吹牛？";
+  var body = $("ctrlBody");
+  body.innerHTML = "";
+  var duo = document.createElement("div"); duo.className = "duo";
+  var bT = document.createElement("button"); bT.className = "btn big-truth"; bT.textContent = "是真话";
+  var bL = document.createElement("button"); bL.className = "btn big-lie"; bL.textContent = "在吹牛";
+  duo.appendChild(bT); duo.appendChild(bL); body.appendChild(duo);
+  bindTap(bT, function(){ answerPawa(true); });
+  bindTap(bL, function(){ answerPawa(false); });
+  setTimeout(enableCtrl, 900);
+}
+function showRezeCtrl(r){
+  $("prompt").textContent = "她表面这么说——她真正的心思是？";
+  var body = $("ctrlBody");
+  body.innerHTML = "";
+  var order = shuffle(r.opts.map(function(_, i){ return i; }));
+  order.forEach(function(oi){
+    var b = document.createElement("button");
+    b.className = "btn opt"; b.textContent = r.opts[oi];
+    b.style.display = "block"; b.style.width = "100%"; b.style.marginBottom = "9px";
+    body.appendChild(b);
+    bindTap(b, function(){ answerReze(oi); });
+  });
+  setTimeout(enableCtrl, 900);
+}
+function gainPoints(fast){
+  G.streak++;
+  if(G.streak > G.bestStreak) G.bestStreak = G.streak;
+  var pts = 100 + Math.min(G.streak - 1, 8) * 15 + (fast ? 20 : 0);
+  G.score += pts;
+  return pts;
+}
+function loseHeart(){
+  G.streak = 0;
+  G.hearts--;
+  G.score = Math.max(0, G.score - 30);
+}
+function showResult(good, titleHtml, whyHtml, pts){
+  var body = $("ctrlBody");
+  body.innerHTML = "";
+  var box = document.createElement("div"); box.className = "result";
+  box.innerHTML = '<div class="rt ' + (good ? "good" : "bad") + '">' + titleHtml + "</div>" +
+    '<div class="rw">' + whyHtml + "</div>" +
+    (pts !== null ? '<div class="pts">' + pts + "</div>" : "");
+  body.appendChild(box);
+  var nb = document.createElement("button");
+  nb.className = "btn primary"; nb.style.width = "100%"; nb.style.marginTop = "10px";
+  nb.textContent = G.hearts > 0 ? "下一关" : "看成绩单";
+  body.appendChild(nb);
+  bindTap(nb, function(){ sPop(); nextRound(); });
+  $("prompt").textContent = "";
+  $("timerbar").style.display = "none";
+}
+function answerPawa(sayTruth){
+  if(!G || G.lock) return;
+  G.lock = true;
+  var q = G.cur.q;
+  var good = (sayTruth === q.truth);
+  var fast = (Date.now() - G.ansAt) <= 6000;
+  G.judged++;
+  setFx(null);
+  if(good){
+    G.correct++; SAVE.totalCorrect++;
+    var pts = gainPoints(fast);
+    var isNew = unlockCard(q.card);
+    if(G.streak >= 3) sStreak(); else sGood();
+    if(q.truth){
+      setAnim(SPR_PAWA, "laugh");
+      setBubble("帕瓦", "哇哈哈！本大爷说的当然是真的！");
+      showResult(true, "看穿了——是真话", q.why, "+" + pts + " 分" + (fast ? "（含眼疾手快 +20）" : "") + (isNew ? " · 图鉴新卡解锁！" : ""));
+    } else {
+      setFrames(SPR_PAWA, [
+        {layers:pawaPose("N","armDownL","armDownR","legsStand"), dur:300},
+        {layers:pawaPose("N","armDownL","armDownR","legsStand",{headDx:1}), dur:260},
+        {layers:pawaPose("S","armDownL","armDownR","legsStand",{bodyDy:1}), dur:900}
+      ], false);
+      sprCv.className = "spr shake";
+      setFx("sweat");
+      setBubble("帕瓦", "呜……被、被看穿了？！本大爷的演技明明那么好……");
+      showResult(true, "看穿了——她在吹牛", q.why, "+" + pts + " 分" + (fast ? "（含眼疾手快 +20）" : "") + (isNew ? " · 图鉴新卡解锁！" : ""));
+    }
+  } else {
+    loseHeart();
+    sBad();
+    if(q.truth){
+      setAnim(SPR_PAWA, "idle");
+      sprCv.className = "spr hop";
+      setBubble("帕瓦", "哈？本大爷难得说真话，你居然不信？！气死本大爷了！");
+      showResult(false, "冤枉她了——这是真话", q.why, "信心 −1 · 得分 −30");
+    } else {
+      setAnim(SPR_PAWA, "laugh");
+      setBubble("帕瓦", "哇哈哈哈！上当了吧！本大爷的演技可是影帝级的！");
+      showResult(false, "被她骗了——这是吹牛", q.why, "信心 −1 · 得分 −30");
+    }
+  }
+  storeSave(); hud();
+}
+function answerReze(oi){
+  if(!G || G.lock) return;
+  G.lock = true;
+  var r = G.cur.q;
+  var good = (oi === r.ans);
+  var fast = (Date.now() - G.ansAt) <= 6000;
+  G.judged++;
+  setFx(null);
+  if(good){
+    G.correct++; SAVE.totalCorrect++;
+    var pts = gainPoints(fast);
+    var isNew = unlockCard(r.card);
+    if(G.streak >= 3) sStreak(); else sGood();
+    setFrames(SPR_REZE, [
+      {layers:rezePose("N","armDownL","armDownR","legsStand"), dur:320},
+      {layers:rezePose("Blink","armDownL","armDownR","legsStand"), dur:300},
+      {layers:rezePose("N","armDownL","armDownR","legsStand"), dur:900}
+    ], false);
+    sprCv.className = "spr shake";
+    setFx("sweat");
+    setBubble("蕾塞", "……呵呵，被你看出来啦。真拿你没办法。");
+    showResult(true, "读穿了她的心思", r.why, "+" + pts + " 分" + (fast ? "（含眼疾手快 +20）" : "") + (isNew ? " · 图鉴新卡解锁！" : ""));
+  } else {
+    loseHeart();
+    sBad();
+    setAnim(SPR_REZE, "wink");
+    setBubble("蕾塞", "哎呀，差一点呢。下次……要看得更仔细哦。");
+    showResult(false, "没读穿——她的心思是", "「" + r.opts[r.ans] + "」。" + r.why, "信心 −1 · 得分 −30");
+  }
+  storeSave(); hud();
+}
+function gradeOf(){
+  var acc = G.judged ? G.correct / G.judged : 0;
+  if(acc >= 0.9 && G.round >= 15) return "S";
+  if(acc >= 0.8) return "A";
+  if(acc >= 0.65) return "B";
+  if(acc >= 0.5) return "C";
+  return "D";
+}
+function gameOver(){
+  swallowNextClick();
+  G.over = true;
+  if(G.score > SAVE.bestScore) SAVE.bestScore = G.score;
+  if(G.bestStreak > SAVE.bestStreak) SAVE.bestStreak = G.bestStreak;
+  if(G.round - 1 > SAVE.bestRound) SAVE.bestRound = G.round - 1;
+  storeSave();
+  var gr = gradeOf();
+  $("ovGrade").textContent = gr;
+  $("ovTitle").textContent = myTitle();
+  $("ovScore").textContent = G.score;
+  $("ovRound").textContent = (G.round - 1) + " 关";
+  $("ovAcc").textContent = G.correct + " / " + G.judged;
+  $("ovStreak").textContent = "×" + G.bestStreak;
+  $("ovLine").textContent = gr === "S" ? "她们的破绽，在你眼里无所遁形。" :
+    gr === "A" ? "只差一点，她们就全被你看透了。" :
+    gr === "B" ? "眼力不错，就是容易被演技带跑。" :
+    gr === "C" ? "帕瓦在偷笑，蕾塞也在偷笑。" : "这一局，她们赢了——再来挑战一次？";
+  $("overOv").classList.add("open");
+}
+
+/* ================= 图鉴 ================= */
+function renderCodex(){
+  var list = $("codexList");
+  list.innerHTML = "";
+  var ids = Object.keys(CARDS);
+  ids.forEach(function(id){
+    var c = CARDS[id];
+    var unlocked = SAVE.codex.indexOf(id) >= 0;
+    var d = document.createElement("div");
+    d.className = "ccard" + (unlocked ? "" : " locked");
+    var face = document.createElement("div"); face.className = "face";
+    var cv = document.createElement("canvas"); cv.width = 32; cv.height = 44; cv.style.width = "38px"; cv.style.height = "52px";
+    var g2 = cv.getContext("2d"); g2.imageSmoothingEnabled = false;
+    if(c.own === "帕瓦") g2.drawImage(SPR_PAWA.compose(pawaPose("N","armHipsL","armHipsR","legsStand")), 0, 0);
+    else g2.drawImage(SPR_REZE.compose(rezePose("Idle","armDownL","armDownR","legsStand")), 0, 0);
+    face.appendChild(cv);
+    d.appendChild(face);
+    var tx = document.createElement("div");
+    tx.innerHTML = unlocked
+      ? '<span class="tt">' + c.name + '</span><span class="own">' + c.own + '</span><div class="ds">' + c.ds + "</div>"
+      : '<span class="tt">？？？</span><span class="own">' + c.own + '</span><div class="ds">尚未看穿这种花招——在关卡里识破一次即可解锁。</div>';
+    d.appendChild(tx);
+    list.appendChild(d);
+  });
+}
+function refreshStartStats(){
+  $("stBest").textContent = SAVE.bestScore;
+  $("stStreak").textContent = "×" + SAVE.bestStreak;
+  $("stTotal").textContent = SAVE.totalCorrect;
+  $("stCodex").textContent = SAVE.codex.length + " / " + Object.keys(CARDS).length;
+  $("myTitle").textContent = myTitle();
+}
+
+/* ================= 绑定 ================= */
+function openCodex(){ swallowNextClick(); renderCodex(); $("codexOv").classList.add("open"); }
+bindTap($("codexBtn"), function(){ sPop(); openCodex(); });
+bindTap($("startCodexBtn"), function(){ sPop(); openCodex(); });
+bindTap($("overCodexBtn"), function(){ sPop(); openCodex(); });
+bindTap($("codexClose"), function(){ swallowNextClick(); sPop(); $("codexOv").classList.remove("open"); });
+function updMute(){ $("muteBtn").textContent = SAVE.muted ? "✕" : "♪"; $("muteBtn").style.opacity = SAVE.muted ? .5 : 1; }
+bindTap($("muteBtn"), function(){ SAVE.muted = !SAVE.muted; storeSave(); updMute(); if(!SAVE.muted) sPop(); });
+bindTap($("startBtn"), function(){
+  swallowNextClick(); ac(); sPop();
+  $("startOv").classList.remove("open");
+  newGame(); hud(); nextRound();
+});
+bindTap($("againBtn"), function(){
+  swallowNextClick(); sPop();
+  $("overOv").classList.remove("open");
+  newGame(); hud(); nextRound();
+});
+document.querySelectorAll(".btn").forEach(function(b){ pressFx(b); });
+
+/* 初始画面：蕾塞在咖啡馆门口待机 */
+setAnim(SPR_REZE, "idle");
+setBubble("蕾塞", "要来一杯吗？……还是说，你想先看穿我？");
+refreshStartStats();
+updMute();
+newGame(); hud();
+</script>
+</body>
+</html>
