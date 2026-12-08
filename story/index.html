@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>分支剧情冒险</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#14161f; --bg2:#1b1e2b; --panel:#212433; --panel2:#282c40;
+  --ink:#ece7da; --ink-dim:#a9a294; --line:#3a3f58;
+  --amber:#e8a33d; --amber2:#c96f2b; --red:#d9534a; --teal:#5ec8b4;
+  --bubble:#262a3f; --chip:#2c3049;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#e9e6dd; --bg2:#f2efe6; --panel:#faf8f1; --panel2:#fffdf6;
+    --ink:#2b2620; --ink-dim:#6f675a; --line:#d8d0bd;
+    --amber:#b06f14; --amber2:#96560c; --red:#b3372f; --teal:#1d7a68;
+    --bubble:#fffdf6; --chip:#efe9da;
+    --shadow:0 10px 26px rgba(90,70,30,.18);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans SC",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit; cursor:pointer; min-height:44px; touch-action:pan-y}
+.wrap{max-width:560px; margin:0 auto; padding:10px 12px 20px}
+
+/* ---------- HUD ---------- */
+.hud{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 8px}
+.hud .chip{background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:.78rem; color:var(--ink-dim)}
+.hud .chip b{color:var(--ink); font-weight:700}
+.hud .spacer{flex:1}
+.iconbtn{background:var(--chip); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:6px 13px; font-size:.8rem; font-weight:700}
+.iconbtn:active{transform:scale(.96)}
+.iconbtn .n{color:var(--amber)}
+
+/* ---------- Stage ---------- */
+.stage{
+  position:relative; height:308px; border-radius:18px; overflow:hidden;
+  border:1px solid var(--line); box-shadow:var(--shadow);
+  transition:opacity .45s ease, transform .45s ease;
+  touch-action:pan-y; user-select:none;
+}
+.stage.swap{opacity:0; transform:translateY(8px)}
+.stage .sky{position:absolute; inset:0; transition:background 0.6s ease}
+.mood-day .sky{background:linear-gradient(180deg,#7fb2d9 0%,#bcd9ea 55%,#e8e2c8 100%)}
+.mood-room .sky{background:linear-gradient(180deg,#8a6a4e 0%,#b08c5f 60%,#6d5138 100%)}
+.mood-sunset .sky{background:linear-gradient(180deg,#5d4a7a 0%,#c96f4a 55%,#e8a33d 100%)}
+.mood-night .sky{background:linear-gradient(180deg,#10142a 0%,#1d2440 60%,#2c3352 100%)}
+.mood-dark .sky{background:linear-gradient(180deg,#07080f 0%,#14161f 65%,#1e1420 100%)}
+.mood-dawn .sky{background:linear-gradient(180deg,#3d4468 0%,#c97a5e 55%,#f0c98a 100%)}
+.mood-rain .sky{background:linear-gradient(180deg,#2c3648 0%,#46536a 60%,#5d6c84 100%)}
+.mood-office .sky{background:linear-gradient(180deg,#191423 0%,#2b2138 60%,#3a2b45 100%)}
+.stage .floor{position:absolute; left:0; right:0; bottom:0; height:64px; background:rgba(0,0,0,.22); border-top:1px solid rgba(255,255,255,.08)}
+.stage .lamp{position:absolute; top:0; left:50%; transform:translateX(-50%); width:230px; height:190px; background:radial-gradient(ellipse at 50% 0%, rgba(255,196,96,.34), transparent 65%); pointer-events:none}
+.stage .stars{position:absolute; inset:0; background-image:radial-gradient(1.5px 1.5px at 18% 22%,#fff9,transparent),radial-gradient(1.5px 1.5px at 68% 12%,#fff8,transparent),radial-gradient(1px 1px at 84% 30%,#fff7,transparent),radial-gradient(1px 1px at 40% 16%,#fff6,transparent),radial-gradient(1.5px 1.5px at 55% 34%,#fff5,transparent)}
+.rainbox{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+.rainbox i{position:absolute; top:-14px; width:2px; height:13px; border-radius:2px; background:rgba(190,215,255,.55); animation:rainfall .62s linear infinite}
+@keyframes rainfall{to{transform:translateY(330px)}}
+.scene-label{
+  position:absolute; top:10px; left:12px; z-index:6;
+  background:rgba(10,10,18,.68); color:#f3ead2; font-size:.72rem; letter-spacing:.04em;
+  padding:3px 9px; border-radius:999px;
+}
+.cast{position:absolute; inset:0; z-index:3; pointer-events:none}
+.cast .member{position:absolute; bottom:38px; transform:translateX(-50%); text-align:center; transition:left .5s ease}
+.cast .member.small{opacity:.92}
+.spr{position:relative; overflow:hidden; margin:0 auto; image-rendering:pixelated}
+.spr img{position:absolute; left:0; top:0; image-rendering:pixelated; max-width:none; animation:sprIdle 4.16s steps(1,end) infinite}
+.spr img[data-act="1"]{animation:sprAct 1.04s steps(1,end) infinite}
+@keyframes sprIdle{0%{transform:translateX(0)}6.25%{transform:translateX(-6.25%)}12.5%{transform:translateX(0)}18.75%{transform:translateX(-37.5%)}25%{transform:translateX(-18.75%)}31.25%{transform:translateX(-25%)}37.5%{transform:translateX(0)}43.75%{transform:translateX(-75%)}50%{transform:translateX(-31.25%)}56.25%{transform:translateX(0)}62.5%{transform:translateX(-43.75%)}68.75%{transform:translateX(-81.25%)}75%{transform:translateX(0)}81.25%{transform:translateX(-6.25%)}87.5%{transform:translateX(0)}93.75%{transform:translateX(-12.5%)}100%{transform:translateX(0)}}
+@keyframes sprAct{0%{transform:translateX(-50%)}25%{transform:translateX(-56.25%)}50%{transform:translateX(-62.5%)}75%{transform:translateX(-68.75%)}100%{transform:translateX(-50%)}}
+.hero-wrap{position:absolute; left:50%; bottom:30px; transform:translateX(-50%); z-index:4; text-align:center}
+.hero-wrap.enter{animation:walkin .55s ease both}
+@keyframes walkin{from{transform:translateX(-88%) scale(1); opacity:0} to{transform:translateX(-50%); opacity:1}}
+.hero-wrap .shadow-el{width:74px; height:12px; margin:2px auto 0; background:radial-gradient(ellipse,rgba(0,0,0,.4),transparent 70%)}
+.hero-name{display:inline-block; margin-top:2px; background:rgba(10,10,18,.55); color:#ffe9bd; font-size:.72rem; padding:2px 9px; border-radius:999px}
+.fx-shake{animation:shk .45s ease}
+@keyframes shk{0%,100%{transform:translateX(-50%)}20%{transform:translateX(calc(-50% - 7px)) rotate(-1.5deg)}45%{transform:translateX(calc(-50% + 6px))}70%{transform:translateX(calc(-50% - 4px))}}
+.fx-jump{animation:jmp .5s ease}
+@keyframes jmp{35%{transform:translateX(-50%) translateY(-26px)}}
+.fx-dash{animation:dsh .5s ease}
+@keyframes dsh{0%{transform:translateX(-160%)}100%{transform:translateX(-50%)}}
+.fx-rise{animation:ris .55s ease}
+@keyframes ris{from{transform:translateX(-50%) translateY(60px); opacity:0}to{transform:translateX(-50%) translateY(0); opacity:1}}
+.burst{position:absolute; z-index:5; pointer-events:none; width:10px; height:10px}
+.burst i{position:absolute; left:0; top:0; width:7px; height:7px; background:var(--amber); border-radius:2px; animation:burstfly .55s ease-out both}
+@keyframes burstfly{to{transform:translate(var(--bx),var(--by)) rotate(160deg); opacity:0}}
+.perf-hint{position:absolute; bottom:10px; left:50%; transform:translateX(-50%); z-index:7; background:rgba(10,10,18,.6); color:#ffe9bd; font-size:.74rem; padding:4px 12px; border-radius:999px; animation:pulseHint 1.1s ease infinite}
+@keyframes pulseHint{50%{opacity:.55}}
+
+/* search props */
+.props{position:absolute; inset:0; z-index:2}
+.deco{position:absolute; pointer-events:none}
+.d-rug{background:radial-gradient(ellipse at center, rgba(122,62,38,.55), rgba(122,62,38,.12) 72%); border-radius:50%}
+.d-puddle{background:radial-gradient(ellipse at center, rgba(190,210,230,.42), transparent 70%); border-radius:50%}
+.d-pendants{width:8px; height:8px; border-radius:50%; background:#ffd98a; box-shadow:96px 0 #ffd98a, 0 0 18px 7px rgba(255,205,110,.32), 96px 0 18px 7px rgba(255,205,110,.32)}
+.d-pendants::before{content:""; position:absolute; left:3px; top:-30px; width:2px; height:30px; background:rgba(30,24,16,.45); box-shadow:96px 0 rgba(30,24,16,.45)}
+.d-wallshelf{background:#5d4630; border-radius:3px; box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.d-wallshelf::before{content:""; position:absolute; top:-11px; left:8px; width:10px; height:11px; background:#e8e2d2; border-radius:0 0 3px 3px; box-shadow:22px 0 #d9cba6, 44px 0 #e8e2d2, 66px 0 #c9d4e0}
+.prop{position:absolute; border:none; background:transparent; padding:0; min-height:0}
+.prop .vis{display:block; margin:0 auto; pointer-events:none}
+.prop.sway .vis{animation:sway 2.6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.prop .hit{position:absolute; inset:-12px; border-radius:12px}
+.prop:active .vis{transform:scale(.94)}
+.p-cabinet{width:74px;height:118px;background:linear-gradient(180deg,#6d5138,#543e2a);border:2px solid #3c2b1a;border-radius:6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.05)}
+.p-cabinet::before{content:"";display:block;margin:10px 8px;height:2px;background:#3c2b1a;box-shadow:0 22px #3c2b1a,0 44px #3c2b1a,0 66px #3c2b1a,0 88px #3c2b1a}
+.p-desk{width:110px;height:14px;background:#7a5c3e;border-radius:4px;position:relative}
+.p-desk::after{content:"";display:block;width:7px;height:15px;background:#5d4630;margin:14px 0 0 9px;box-shadow:86px 0 #5d4630}
+.p-cup{width:16px;height:13px;background:#e8e2d2;border-radius:0 0 6px 6px;border:2px solid #b9b09a}
+.p-window{width:64px;height:84px;background:linear-gradient(180deg,#a8c6de,#d8e6ee);border:5px solid #4c3a28;border-radius:4px}
+.p-sugar{width:34px;height:30px;background:linear-gradient(180deg,#f3ead2,#d9cba6);border:2px solid #a08c5e;border-radius:6px}
+.p-note{width:44px;height:32px;background:#f6efdb;border:2px solid #c9bb96;border-radius:3px;transform:rotate(-4deg)}
+.p-note::before{content:"";display:block;margin:6px;height:2px;background:#b3a888;box-shadow:0 6px #b3a888,0 12px #b3a888}
+.p-pudding{width:30px;height:22px;background:linear-gradient(180deg,#f7c873,#e09a3e);border-radius:10px 10px 6px 6px}
+.p-door{width:66px;height:122px;background:linear-gradient(180deg,#5d4630,#463522);border:3px solid #2e2113;border-radius:6px 6px 0 0}
+.p-door::after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#d8b25e;margin:56px 8px 0 auto}
+.p-pile{width:84px;height:44px;background:linear-gradient(180deg,#707a68,#4c5546);border-radius:40px 40px 8px 8px}
+.p-cover{width:58px;height:16px;background:#5a6068;border-radius:50%;border:3px solid #3a3f46}
+.p-shelf{width:84px;height:110px;border:2px solid #2e2113;border-radius:4px;background:linear-gradient(180deg, transparent 44px, #2e2113 44px, #2e2113 48px, transparent 48px, transparent 92px, #2e2113 92px, #2e2113 96px, transparent 96px), #4c3a28}
+.p-shelf::before{content:"";display:block;height:34px;margin:7px 6px 0;background:repeating-linear-gradient(90deg,#8a4a3a 0 7px,#2e2113 7px 9px,#4a6b8a 9px 16px,#2e2113 16px 18px,#8a7a3a 18px 24px,#2e2113 24px 26px,#6b4a7a 26px 33px,#2e2113 33px 35px)}
+.p-shelf::after{content:"";display:block;height:34px;margin:14px 6px 0;background:repeating-linear-gradient(90deg,#4a6b8a 0 8px,#2e2113 8px 10px,#8a7a3a 10px 15px,#2e2113 15px 17px,#8a4a3a 17px 25px,#2e2113 25px 27px,#5d7a4a 27px 33px,#2e2113 33px 35px)}
+.p-frame{width:54px;height:40px;border:4px solid #8a6f3c;border-radius:3px;background:linear-gradient(180deg,#a8c6de 55%,#7a9a5d 55%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.p-drawers{width:46px;height:64px;background:linear-gradient(180deg,#6d5138,#543e2a);border:2px solid #3c2b1a;border-radius:4px}
+.p-drawers::before{content:"";display:block;margin:9px 6px;height:2px;background:#3c2b1a;box-shadow:0 17px #3c2b1a,0 34px #3c2b1a}
+.p-lamp{width:30px;height:38px;background:linear-gradient(180deg, transparent 32px, #6b5a34 32px, #6b5a34 38px)}
+.p-lamp::before{content:"";display:block;width:30px;height:15px;background:linear-gradient(180deg,#eec25e,#c98f2b);border-radius:9px 9px 3px 3px}
+.p-lamp::after{content:"";display:block;width:4px;height:17px;background:#6b5a34;margin:0 auto}
+.p-files{width:52px;height:30px;background:linear-gradient(180deg,#c9a86a,#a9823f);border:1px solid #8a6c30;border-radius:3px}
+.p-files::before{content:"";display:block;height:9px;margin:-6px 5px 0;background:#f0e6cc;border:1px solid #c9bb96;transform:rotate(-3deg)}
+.p-box{width:56px;height:40px;border:2px solid #7a5527;border-radius:3px;background:linear-gradient(90deg, transparent 25px, rgba(122,85,39,.65) 25px, rgba(122,85,39,.65) 31px, transparent 31px), linear-gradient(180deg,#b0824f,#96683a)}
+.p-box::before{content:"";display:block;border-top:3px solid rgba(122,85,39,.8);margin-top:11px}
+.p-counter{width:250px;height:56px;background:linear-gradient(180deg,#7a5c3e,#5d4630);border-radius:5px;box-shadow:inset 0 -8px rgba(0,0,0,.15)}
+.p-counter::before{content:"";display:block;height:9px;background:#8f6f47;border-radius:5px 5px 2px 2px}
+.p-cake{width:70px;height:54px;background:linear-gradient(180deg,rgba(200,225,240,.5),rgba(200,225,240,.22));border:2px solid #8a97a3;border-radius:5px}
+.p-cake::before{content:"";display:block;height:13px;margin:30px 5px 0;border-radius:3px;background:radial-gradient(circle at 12px 7px,#f3ead2 5px,transparent 6px),radial-gradient(circle at 30px 7px,#e8a0b4 5px,transparent 6px),radial-gradient(circle at 48px 7px,#f7c873 5px,transparent 6px),#d9cba6}
+.p-menu{width:42px;height:52px;background:#2e2a26;border:3px solid #6d5138;border-radius:4px}
+.p-menu::before{content:"";display:block;margin:9px 7px;height:2px;background:#e8dcc0;box-shadow:0 8px #e8dcc0,0 16px #e8dcc0,0 24px #c96f2b}
+.p-plant{width:34px;height:48px}
+.p-plant::before{content:"";display:block;width:34px;height:30px;background:radial-gradient(circle at 50% 105%, #4a7a3a 0 42%, transparent 43%),radial-gradient(circle at 18% 62%, #5d8a46 0 34%, transparent 35%),radial-gradient(circle at 82% 62%, #3c6b30 0 34%, transparent 35%)}
+.p-plant::after{content:"";display:block;width:22px;height:14px;background:#a85f3a;margin:2px auto 0;border-radius:2px 2px 5px 5px}
+.p-crate{width:62px;height:48px;background:repeating-linear-gradient(0deg,#8a6a42 0 10px,#75572f 10px 13px);border:2px solid #5d4630;border-radius:3px}
+.p-pipe{width:14px;height:110px;border-radius:6px;background:linear-gradient(180deg, transparent 30px, rgba(0,0,0,.3) 30px, rgba(0,0,0,.3) 36px, transparent 36px, transparent 74px, rgba(0,0,0,.3) 74px, rgba(0,0,0,.3) 80px, transparent 80px), linear-gradient(90deg,#7a6a58,#57493a)}
+.p-sign{width:78px;height:30px;background:linear-gradient(180deg,#8a7a5c,#6f6248);border:2px solid #54492f;border-radius:3px}
+.p-sign::before{content:"";display:block;margin:7px 8px;height:3px;background:rgba(40,32,18,.55);box-shadow:0 8px rgba(40,32,18,.4)}
+.p-barrel{width:40px;height:52px;border-radius:7px;background:linear-gradient(180deg, transparent 12px, rgba(0,0,0,.3) 12px, rgba(0,0,0,.3) 16px, transparent 16px, transparent 36px, rgba(0,0,0,.3) 36px, rgba(0,0,0,.3) 40px, transparent 40px), linear-gradient(180deg,#5d6b7a,#43505c)}
+.search-tip{position:absolute; top:10px; right:12px; z-index:6; background:rgba(10,10,18,.6); color:#ffe9bd; font-size:.72rem; padding:3px 9px; border-radius:999px}
+
+/* domination */
+.dombar{margin:10px 0 0; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 12px}
+.dombar .row{display:flex; justify-content:space-between; font-size:.78rem; color:var(--ink-dim)}
+.dombar .row b{color:var(--red)}
+.domtrack{height:9px; border-radius:99px; background:rgba(127,127,150,.25); overflow:hidden; margin-top:6px}
+.domtrack i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--amber),var(--red)); transition:width .5s ease}
+.domtrack i.danger{animation:dompulse .8s ease infinite}
+@keyframes dompulse{50%{filter:brightness(1.5)}}
+.countbar{margin-top:8px; font-size:.78rem; color:var(--ink-dim)}
+.counttrack{height:6px; border-radius:99px; background:rgba(127,127,150,.25); overflow:hidden; margin-top:4px}
+.counttrack i{display:block; height:100%; width:100%; background:var(--red); transform-origin:0 50%; transition:transform .12s linear}
+
+/* ---------- Dialogue ---------- */
+.bagbar{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0 0; min-height:28px}
+.bagbar .lbl{font-size:.76rem; color:var(--ink-dim); font-weight:700; letter-spacing:.06em}
+.clue-chip{background:var(--chip); border:1px solid var(--amber); color:var(--ink); border-radius:999px; font-size:.74rem; padding:4px 10px; animation:cluein .4s ease both}
+.clue-chip.none{border-color:var(--line); color:var(--ink-dim)}
+@keyframes cluein{from{transform:scale(.6); opacity:0}}
+.bubble{
+  margin-top:8px; background:var(--bubble); border:1px solid var(--line); border-radius:16px;
+  padding:12px 15px 11px; box-shadow:var(--shadow); min-height:100px; cursor:pointer; touch-action:pan-y;
+}
+.bubble .who{font-family:"Noto Serif SC",serif; font-weight:900; color:var(--amber); font-size:.95rem}
+.bubble .what{display:block; margin-top:5px; font-family:"Noto Serif SC",serif; font-size:1.02rem; line-height:1.75; white-space:pre-wrap}
+.bubble.typing .what::after{content:"▌"; color:var(--amber); animation:blink .7s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.bubble .tap-hint{display:block; margin-top:7px; font-size:.7rem; color:var(--ink-dim); text-align:right}
+.bubble.ending{border-color:var(--amber)}
+.msg{font-size:.82rem; color:var(--ink-dim); line-height:1.6; margin:7px 2px 0; min-height:1.2em}
+
+/* ---------- Choices ---------- */
+.choices{display:flex; flex-direction:column; gap:8px; margin-top:10px}
+.choice{
+  text-align:left; background:var(--panel2); color:var(--ink); border:1.5px solid var(--line);
+  border-radius:14px; padding:12px 15px; font-size:.96rem; font-weight:500; line-height:1.45;
+  animation:choicein .38s cubic-bezier(.2,.9,.3,1.2) both; transition:transform .08s ease, border-color .15s;
+}
+.choice small{display:block; margin-top:3px; font-size:.78rem; color:var(--ink-dim); font-weight:400}
+.choice:active{transform:scale(.975)}
+.choice:hover{border-color:var(--amber)}
+.choice .tag{display:inline-block; font-size:.68rem; font-weight:700; color:#1c1408; background:var(--amber); border-radius:99px; padding:1px 8px; margin-right:7px; vertical-align:2px}
+.choice.flash{border-color:var(--teal)}
+.choice.flash .tag{background:var(--teal); color:#06231d}
+.choice:disabled{opacity:.45; filter:grayscale(.8); animation:none}
+.choice.picked{border-color:var(--amber); background:var(--chip)}
+.choice.dim{opacity:.4}
+@keyframes choicein{from{opacity:0; transform:translateY(12px) scale(.98)}}
+.foot{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.bigbtn{
+  flex:1 1 150px; background:linear-gradient(180deg,var(--amber),var(--amber2)); color:#fff8ea;
+  border:none; border-radius:13px; padding:13px 10px; font-size:.98rem; font-weight:700;
+  box-shadow:0 4px 14px rgba(201,111,43,.35); transition:transform .08s;
+}
+.bigbtn:active{transform:scale(.97)}
+.bigbtn.ghost{background:var(--panel2); color:var(--ink); border:1.5px solid var(--line); box-shadow:none}
+.chapters{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; align-items:center}
+.chapters[hidden]{display:none}
+.chapters .lbl{font-size:.76rem; color:var(--ink-dim)}
+.cpbtn{background:var(--chip); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:6px 12px; font-size:.78rem}
+
+/* ---------- Sheets (gallery / map) ---------- */
+.sheet{position:fixed; inset:0; z-index:40; background:rgba(8,8,14,.62); display:flex; align-items:flex-end; justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-card{
+  background:var(--bg2); width:100%; max-width:560px; max-height:86vh; overflow-y:auto;
+  border-radius:20px 20px 0 0; padding:16px 16px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  animation:sheetup .3s ease both;
+}
+@keyframes sheetup{from{transform:translateY(40px); opacity:0}}
+.sheet-card h3{margin:2px 0 4px; font-family:"Noto Serif SC",serif; font-size:1.15rem}
+.sheet-card .sub{font-size:.8rem; color:var(--ink-dim); margin:0 0 12px}
+.sheet-close{float:right}
+.ends-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.end-card{border:1.5px solid var(--line); border-radius:14px; padding:11px 12px; background:var(--panel)}
+.end-card.got{border-color:var(--amber)}
+.end-card.bad{border-color:var(--red)}
+.end-card .nm{font-family:"Noto Serif SC",serif; font-weight:900; font-size:.95rem}
+.end-card .rp{font-size:.76rem; color:var(--ink-dim); line-height:1.55; margin-top:4px}
+.end-card .sil{font-size:1.5rem; letter-spacing:.3em; color:var(--ink-dim); text-align:center; padding:6px 0 2px}
+.end-card .stamp-mini{display:inline-block; margin-top:6px; font-size:.66rem; font-weight:700; border:1.5px solid var(--amber); color:var(--amber); border-radius:6px; padding:1px 7px; transform:rotate(-4deg)}
+.end-card.bad .stamp-mini{border-color:var(--red); color:var(--red)}
+.mapbox{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:8px; overflow:hidden}
+.mapbox svg{width:100%; height:auto; display:block}
+.mapbox g{touch-action:pan-y}
+/* 点按判定期间的按压反馈（pointerdown 只给视觉，动作在合格 pointerup 才执行） */
+.choice.pressing{transform:scale(.975); border-color:var(--amber)}
+.bubble.pressing{border-color:var(--amber)}
+.prop.pressing .vis{transform:scale(.94)}
+.iconbtn.pressing,.cpbtn.pressing{border-color:var(--amber)}
+.map-legend{font-size:.74rem; color:var(--ink-dim); margin-top:8px; line-height:1.6}
+.map-info{font-size:.82rem; margin-top:6px; min-height:1.3em}
+
+/* ---------- Ending overlay ---------- */
+.endoverlay{position:fixed; inset:0; z-index:50; background:rgba(6,6,12,.72); display:flex; align-items:center; justify-content:center; padding:18px}
+.endoverlay[hidden]{display:none}
+.end-card-big{
+  background:var(--bg2); border:2px solid var(--amber); border-radius:18px; max-width:420px; width:100%;
+  padding:22px 20px 18px; text-align:center; position:relative; box-shadow:var(--shadow);
+  animation:endin .5s cubic-bezier(.2,.9,.3,1.15) both;
+}
+.end-card-big.bad{border-color:var(--red)}
+@keyframes endin{from{transform:scale(.8); opacity:0}}
+.end-card-big .freeze{font-size:.74rem; letter-spacing:.35em; color:var(--ink-dim)}
+.end-card-big h3{font-family:"Noto Serif SC",serif; font-size:1.5rem; margin:8px 0 6px}
+.end-card-big .note{font-size:.88rem; color:var(--ink-dim); line-height:1.7}
+.end-card-big .count{margin-top:8px; font-size:.8rem; color:var(--amber); font-weight:700}
+.stamp{
+  position:absolute; top:-20px; right:-8px; width:86px; height:86px; border-radius:50%;
+  border:3.5px solid var(--amber); color:var(--amber); display:flex; align-items:center; justify-content:center;
+  font-family:"Noto Serif SC",serif; font-weight:900; font-size:.86rem; line-height:1.25; text-align:center;
+  transform:rotate(14deg) scale(2.4); opacity:0; background:rgba(20,16,8,.38);
+  animation:stampin .45s .35s cubic-bezier(.2,1.4,.4,1) both;
+}
+.end-card-big.bad .stamp{border-color:var(--red); color:var(--red)}
+@keyframes stampin{to{transform:rotate(14deg) scale(1); opacity:1}}
+.end-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+.toast{
+  position:fixed; left:50%; bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px); z-index:60; background:rgba(12,12,20,.92); color:#f3ead2;
+  font-size:.85rem; padding:10px 16px; border-radius:12px; max-width:88vw; text-align:center;
+  opacity:0; pointer-events:none; transition:all .3s ease; line-height:1.55;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.intro{font-size:.84rem; color:var(--ink-dim); margin:0 2px 10px}
+body.doc-hidden .spr img, body.doc-hidden .rainbox i, body.doc-hidden .prop.sway .vis,
+body.doc-hidden .perf-hint, body.doc-hidden .domtrack i.danger, body.doc-hidden .bubble.typing .what::after{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01s !important; transition-duration:.01s !important}
+  .spr img{animation:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="intro">点选项推进剧情，搜查场景集线索开隐藏路——共 11 个结局等你集齐。</p>
+
+  <div class="hud">
+    <span class="chip">进度 <b id="hudStep">0</b></span>
+    <span class="chip">结局 <b id="hudEnds">0 / 11</b></span>
+    <span class="chip"><b id="hudState">未入职</b></span>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="btnGallery" type="button">结局图鉴</button>
+    <button class="iconbtn" id="btnMap" type="button">路线图</button>
+    <button class="iconbtn" id="btnChapters" type="button" hidden>章节重开</button>
+  </div>
+  <div class="chapters" id="chapters" hidden><span class="lbl">从章节重开：</span></div>
+
+  <div class="stage mood-day" id="stage">
+    <div class="sky"></div>
+    <div class="stars" id="stars" hidden></div>
+    <div class="lamp" id="lamp" hidden></div>
+    <div class="rainbox" id="rainbox" hidden></div>
+    <div class="floor"></div>
+    <span class="scene-label" id="sceneLabel">公安大楼 · 顶层办公室</span>
+    <span class="search-tip" id="searchTip" hidden>搜查中 · 点一点场景里的东西</span>
+    <div class="cast" id="cast"></div>
+    <div class="props" id="props" hidden></div>
+    <div class="hero-wrap enter" id="heroWrap">
+      <div class="spr" id="heroSpr"></div>
+      <div class="shadow-el"></div>
+      <span class="hero-name" id="heroName">玛奇玛</span>
+    </div>
+    <span class="perf-hint" id="perfHint" hidden>点舞台推进演出</span>
+  </div>
+
+  <div class="dombar" id="domBar" hidden>
+    <div class="row"><span>支配度</span><b id="domNum">0%</b></div>
+    <div class="domtrack"><i id="domFill"></i></div>
+    <div class="row" style="margin-top:5px"><span id="domHint">她的声音，还只是声音。</span></div>
+    <div class="countbar" id="countBar" hidden><span id="countTxt">她的注视 12 秒</span><div class="counttrack"><i id="countFill" style="transform:scaleX(1)"></i></div></div>
+  </div>
+
+  <div class="bagbar" id="bagBar"><span class="lbl">线索背包</span><span class="clue-chip none">暂无线索</span></div>
+
+  <div class="bubble" id="bubble" role="button" aria-label="对白，点击补全">
+    <span class="who" id="whoTxt">玛奇玛</span>
+    <span class="what" id="whatTxt">「初次见面。我是玛奇玛——从今天起，你归我管了。」</span>
+    <span class="tap-hint" id="tapHint">点对白框补全整句</span>
+  </div>
+  <p class="msg" id="msgTxt">点「入职特异4课」开始。</p>
+
+  <div class="choices" id="choices"></div>
+
+  <div class="foot" id="footBtns">
+    <button class="bigbtn" id="btnMain" type="button">入职特异4课</button>
+    <button class="bigbtn" id="btnExtra" type="button">番外篇 · 无署名的委托信</button>
+    <button class="bigbtn ghost" id="btnContinue" type="button" hidden>继续上次进度</button>
+    <button class="bigbtn ghost" id="btnRestart" type="button" hidden>从头再来</button>
+  </div>
+</div>
+
+<div class="sheet" id="gallerySheet" hidden>
+  <div class="sheet-card">
+    <button class="iconbtn sheet-close" data-close="gallerySheet" type="button">关闭</button>
+    <h3>结局图鉴</h3>
+    <p class="sub" id="gallerySub">已收集 0 / 11</p>
+    <div class="ends-grid" id="endsGrid"></div>
+  </div>
+</div>
+
+<div class="sheet" id="mapSheet" hidden>
+  <div class="sheet-card">
+    <button class="iconbtn sheet-close" data-close="mapSheet" type="button">关闭</button>
+    <h3>分支路线图</h3>
+    <p class="sub">走过的路会点亮；点任意圆点看那一幕在哪。</p>
+    <div class="mapbox" id="mapBox"></div>
+    <p class="map-info" id="mapInfo"></p>
+    <p class="map-legend">● 金色＝走过　◎＝当前所在　○＝还没走过。上面是正篇，下面是番外篇。</p>
+  </div>
+</div>
+
+<div class="endoverlay" id="endOverlay" hidden>
+  <div class="end-card-big" id="endCardBig">
+    <div class="stamp" id="endStamp">结局<br/>达成</div>
+    <div class="freeze">— 定 格 —</div>
+    <h3 id="endName">结局</h3>
+    <p class="note" id="endNote"></p>
+    <p class="count" id="endCount"></p>
+    <div class="end-btns">
+      <button class="bigbtn" id="btnEndRestart" type="button">从头再来</button>
+      <button class="bigbtn ghost" id="btnEndGallery" type="button">看结局图鉴</button>
+      <button class="bigbtn ghost" id="btnEndClose" type="button">先看看这一幕</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var ADV_ENDINGS={e_betray:{name:"被支配的弃子",death:!0},e_dawn:{name:"八楼的黎明",death:!0},e_truth:{name:"说真话的代价",death:!0},e_solo:{name:"一个人的冲锋",death:!1},e_good:{name:"特异课的明天",death:!1},e_secret:{name:"玻璃糖纸（隐藏）",death:!1},e_rebel:{name:"挣脱丝线的人",death:!1},e_together:{name:"同坠的流星",death:!0},e_pet:{name:"完美的宠物",death:!1,tag:"坏结局",note:"你没有死——你只是，再也不是你自己了。"},e_smell_good:{name:"全镇夜宵大作战",death:!1,note:"全镇的晚饭，一份不少地回到了桌上——还多了一锅热汤。"},e_smell_bad:{name:"独食的下场",death:!1,tag:"搞笑坏结局",note:"赏金没捂热，先赔出去一个月的洗碗工时。独食，是要付账的。"}},ADV_CLUES={hotelNote:"旧任务笔记：永生恶魔的核心藏在舌根",ghostEye:"姬野的眼罩：幽灵契约的代价与温柔",akiPast:"秋的过去：全家死于枪之恶魔",rezeSugar:"蕾塞的方糖：她藏起来的另一面",kishibeRule:"岸边的戒律：别让任何人替你思考",powerPact:"帕瓦的暗号：拍三下桌子，就是求救",caramel:"蕾塞的情报：香味恶魔一闻焦糖就打喷嚏",backDoor:"暴力魔人的礼貌情报：仓库后门常年没上锁"},ADV_CHECKPOINTS=[{id:"start",label:"第 1 章 · 入职"},{id:"mission",label:"第 2 章 · 酒店任务"},{id:"night",label:"第 3 章 · 深夜问答"},{id:"daily",label:"第 4 章 · 休整日"},{id:"finalBrief",label:"终章 · 决战前夜"},{id:"bossCall",label:"终幕 · 支配的办公室"},{id:"smellStart",label:"番外 · 无署名委托"}],ADV_SCENE={start:{label:"公安大楼 · 顶层办公室",mood:"day",cast:["makimaV"],close:!0},meet:{label:"特异4课 · 休息室",mood:"room",cast:["denji","power"]},train:{label:"训练场 · 黄昏",mood:"sunset",cast:["kishibe"],close:!0},mission:{label:"酒店大楼 · 被吞掉的八楼",mood:"night",cast:["aki","denji","power"]},fight:{label:"酒店 · 无限循环的楼层",mood:"dark",cast:["aki","denji"]},afterm:{label:"酒店外 · 黎明的台阶",mood:"dawn",cast:["denji","power","aki"]},night:{label:"深夜 · 宿舍走廊",mood:"night",cast:["makimaV"]},cafeNode:{label:"街角咖啡馆",mood:"room",cast:["rezeV"],close:!0},daily:{label:"休整日 · 小镇街道",mood:"day",cast:["denji","power"]},dailyK1:{label:"休整日 · 河岸",mood:"sunset",cast:["kishibe"]},dailyP1:{label:"休整日 · 休息室",mood:"room",cast:["power"]},dailyC1:{label:"休整日 · 咖啡馆",mood:"room",cast:["rezeV"]},prep:{label:"决战前 · 装备间",mood:"day",cast:["aki","kishibe"]},finalBrief:{label:"决战前夜 · 会议室",mood:"night",cast:["makimaV","aki","kishibe"]},secretPath:{label:"雨夜 · 后巷",mood:"rain",cast:["rezeV"]},bossCall:{label:"深夜 · 玛奇玛的办公室",mood:"office",cast:["makimaV"],close:!0},bossOrder:{label:"深夜 · 玛奇玛的办公室",mood:"office",cast:["makimaV"],close:!0},bossRep:{label:"深夜 · 玛奇玛的办公室",mood:"office",cast:["makimaV"],close:!0},bossFlash:{label:"深夜 · 玛奇玛的办公室",mood:"office",cast:["makimaV"],close:!0},bossSupport:{label:"深夜 · 办公室门口",mood:"office",cast:["aki","himeno","power"]},bossFinal:{label:"深夜 · 最后的对峙",mood:"office",cast:["makimaV"],close:!0},endBetray:{label:"结局 · 被支配的弃子",mood:"dark",cast:["makimaV"]},endDawn:{label:"结局 · 八楼的黎明",mood:"dawn",cast:["aki"]},endTruth:{label:"结局 · 说真话的代价",mood:"dark",cast:["makimaV"]},endSolo:{label:"结局 · 一个人的冲锋",mood:"sunset",cast:["denji"]},endSecret:{label:"结局 · 雨夜的秘密",mood:"rain",cast:["rezeV"]},endGood:{label:"结局 · 特异课的明天",mood:"dawn",cast:["denji","power","aki"]},endRebel:{label:"结局 · 挣脱丝线的人",mood:"dawn",cast:["makimaV"],close:!0},endTogether:{label:"结局 · 同坠的流星",mood:"dark",cast:["makimaV"]},endPet:{label:"结局 · 完美的宠物",mood:"office",cast:["makimaV"],close:!0},smellStart:{label:"清晨 · 宿舍邮箱前",mood:"dawn",cast:["denji","pochita"]},smellBread:{label:"清晨 · 宿舍门口",mood:"dawn",cast:["pochita"]},smellTrack:{label:"小镇 · 十字路口",mood:"day",cast:["pochita","denji"]},smellCafe:{label:"街角咖啡馆",mood:"room",cast:["rezeV","kobeni"]},smellAlley:{label:"仓库后巷",mood:"sunset",cast:["beam","violence"]},smellSquare:{label:"镇口广场",mood:"day",cast:["power","aki"]},smellNight:{label:"入夜 · 仓库外",mood:"night",cast:["himeno","angel"]},smellDen:{label:"仓库深处",mood:"dark",cast:["kishibe","pochita"]},smellFinal:{label:"仓库门口 · 月光下",mood:"night",cast:["makimaV"]},endSmellGood:{label:"结局 · 全镇夜宵大作战",mood:"dawn",cast:["denji","power","aki"]},endSmellBad:{label:"结局 · 独食的下场",mood:"night",cast:["makimaV","power"]}};
+var ADV_NODES={start:{who:"玛奇玛",sp:"makimaV",text:"公安大楼的顶层，阳光很好。玛奇玛把一份文件推到你面前，笑容温和得像春天的风。\n「从今天起，你就是对魔特异4课的人了。契约、工资、保险，都在这里。签了字，你的命就先借给我用用——可以吗？」",choices:[{t:"「请多指教，玛奇玛小姐。」",sub:"老老实实签字",go:"office"},{t:"「那个……工资能准时发吗？」",sub:"先问最要紧的",go:"wage"}]},wage:{who:"玛奇玛",sp:"makimaV",text:"「呵呵。」她笑起来，眼睛弯成好看的弧度，「放心，公安的工资从不拖欠。万一死掉，抚恤金也一样准时——所以，别死哦。」",next:"office"},office:{who:"玛奇玛",sp:"makimaV",text:"「你的教官是岸边队长。跟他学，能多活几年。」她起身送你到门口，忽然又补了一句，「去吧——别让我失望哦。」",choices:[{t:"直接去训练场报到",go:"train"},{t:"先去跟新同事打个招呼",go:"meet"}]},meet:{who:"电次 & 帕瓦",sp:"denji",text:"休息室里，金头发的少年正跟布丁较劲：「哦！新人！我叫电次！先说好，午饭的布丁是我的，谁抢跟谁急！」\n旁边的长发魔人叉着腰：「哼，又来一个仆人。本大人是帕瓦！记住，本大人爱吃肉，不吃蔬菜！」",next:"train"},train:{who:"岸边",sp:"kishibe",text:"训练场。岸边灌了口酒，指节敲了敲自己的脑袋：「小子，记住——恶魔越被人害怕就越强。所以猎人最重要的是这里：得有点毛病，恶魔才摸不透你。……我问你，你怕死吗？」",choices:[{t:"「怕。怕得要命。」",sub:"实话实说",go:"trainA",set:"honest"},{t:"「不怕！我什么都不怕！」",sub:"气势拉满",go:"trainB"}]},trainA:{who:"岸边",sp:"kishibe",text:"「很好。」岸边难得露出一点笑意，「怕死的人，才会想办法活着回来。走吧——第一次任务，别拖后腿。」",next:"briefing"},trainB:{who:"岸边",sp:"kishibe",text:"岸边冷笑一声：「不怕死的我见得多了，坟头草都比你高了。小子，逞强是最廉价的死法。走吧，任务里慢慢学。」",next:"briefing"},briefing:{who:"岸边",sp:"kishibe",text:"出发前，岸边把一摞旧任务档案扔在桌上：「酒店那栋楼，三年前也闹过一次永生恶魔。有空就翻翻，没空就直接滚去集合。情报和命，你自己掂量。」",choices:[{t:"花十分钟翻一遍旧档案",sub:"也许能找到弱点",go:"archive",clue:"hotelNote"},{t:"直接去集合，不耽误时间",go:"mission"}]},archive:{who:"旁白",sp:"kishibe",text:"旧档案的字迹被水渍晕开，只有一行还看得清，是上一任猎人用红笔圈出来的——『永生恶魔再生的源头在舌根。砍别处没用，砍那里。』\n你把这句话死死记在心里。【获得线索：旧任务笔记】",next:"mission"},mission:{who:"早川秋",sp:"aki",text:"第一件任务：酒店大楼，永生恶魔把整层楼吞进了肚子，楼层开始无限循环，出口没了。秋掐灭烟头，环视众人：「分组搜索。你——跟谁？」",choices:[{t:"跟电次一组",sub:"还有帕瓦和波奇塔",go:"grpDenji"},{t:"跟秋一组",sub:"王牌的身边，应该最安全",go:"grpAki"}]},grpDenji:{who:"永生恶魔",sp:"pochita",text:"你和电次、帕瓦被困在八楼。走廊尽头，肉壁缓缓张开，黏腻的声音渗出来：「把电锯的心脏……交出来。我就放你们所有人，走。」\n帕瓦的声音在发抖：「要、要不……就把电次……」电次瞪着你，一个字都没说。",choices:[{t:"「想都别想。准备战斗。」",go:"fight"},{t:"假装答应，靠近了偷袭它",sub:"赌它听不懂人类的谎",go:"sneak"},{t:"【线索】趁它张嘴，一斧劈向舌根！",sub:"旧任务笔记记着：核心就在那里",need:"hotelNote",go:"coreStrike"},{t:"交出电次，保全大家",sub:"同伴……是可以卖的吗",go:"endBetray"}]},coreStrike:{who:"旁白",sp:"denji",text:"恶魔张开大嘴的瞬间，你想起红笔圈出的那行字——消防斧带着全身的力气，狠狠劈进它的舌根！\n核心碎裂的声音像冰面炸开。永生恶魔的再生，停住了。电次趁机拉下胸口的拉绳，引擎的轰鸣响彻八楼！",next:"fightWin"},sneak:{who:"旁白",sp:"denji",text:"你举起双手，慢慢走过去。恶魔得意地张开大嘴——你抄起墙边的消防斧，狠狠劈进它的舌头！它惨叫着缩回肉壁深处，核心的破绽，露出来了！",next:"fight"},grpAki:{who:"早川秋",sp:"aki",text:"秋召唤出狐狸恶魔。巨大的狐头探进来，只看了一眼就拒绝：「这家伙的头太大，我吞不下。」\n秋沉默两秒，挽起袖子——他要动用诅咒之钉。那是要拿寿命来换的。",choices:[{t:"拦住他：「这次，我来顶。」",sub:"寿命不是这么花的",go:"fight",set:"akiTrust"},{t:"让他用。活着出去，最重要",go:"akiCurse",set:"akiDebt"}]},akiCurse:{who:"早川秋",sp:"aki",text:"「——钉。」诅咒落下，永生恶魔被钉穿了核心。秋扶着墙，脸色白得像纸，黑发里似乎多了几根白的。他摆摆手：「别看我……走，出口开了。」",next:"afterm"},fight:{who:"电次",sp:"denji",text:"恶魔的肉块从四面八方压过来！电次被触手缠住，动弹不得——他胸口的拉绳，离你只有两步。波奇塔在远处急得直叫。这一瞬间，能救所有人的只有你。",choices:[{t:"冲过去，拉下电次的拉绳！",go:"fightWin"},{t:"【线索】先砍断缠住他的舌根触手！",sub:"弱点就是那里——笔记不会骗人",need:"hotelNote",go:"coreStrike"},{t:"回头断后，给他们争取时间",sub:"总得有人留下",go:"endDawn"}]},fightWin:{who:"电次",sp:"denji",text:"引擎轰鸣——！电次的头变成电锯，血浆与碎肉一同飞溅。永生恶魔哭喊着求饶，电次回它一句：「那就乖乖去死吧！」\n楼层开始崩塌。你们，赢了。",extraIf:{flag:"akiTrust",text:"混乱中，一截触手从背后卷向你——秋从侧面杀出，一刀斩断：「欠你的，还了。」"},next:"afterm"},afterm:{who:"姬野",sp:"himeno",text:"任务结束的夜晚。姬野把一罐啤酒推到你面前，独眼笑眯眯的：「新人君，活着回来了呢。猎人这行啊，要及时行乐——来，陪姐姐喝一杯。」",choices:[{t:"喝！顺便问问她眼睛的事",go:"drinkA",set:"himeno",clue:"ghostEye"},{t:"陪秋去阳台透透气",go:"drinkB",clue:"akiPast"},{t:"太累了，早点回去睡",go:"night"}]},drinkA:{who:"姬野",sp:"himeno",text:"「这个眼睛？」姬野摸了摸眼罩，「是跟幽灵恶魔的契约啦。代价什么的不重要——重要的是，你们都要好好活着。死了的话，我可是会哭的哦。」\n她说这话时，笑得没心没肺。",next:"night"},drinkB:{who:"早川秋",sp:"aki",text:"阳台上，秋点起一根烟，又想起什么似的掐掉一半。「我全家，都死在枪之恶魔手里。」他望着远处的灯火，「你要是怕了，现在退出还来得及。」\n你摇头。他沉默了很久：「……谢了。」",next:"night"},night:{who:"玛奇玛",sp:"makimaV",text:"深夜回宿舍的路上，你在办公楼下撞见玛奇玛。她站在路灯下，像一直在等你。\n「今天辛苦了。问你一个问题——你觉得，我是个好人吗？」她的眼睛在灯下是琥珀色的，看不出一点情绪。",choices:[{t:"「是。至少对我来说，是。」",go:"nightA"},{t:"「我不知道。但我想跟着您活下去。」",go:"nightB"},{t:"「……您，根本不是人吧。」",sub:"心里话，脱口而出",go:"endTruth"}]},nightA:{who:"玛奇玛",sp:"makimaV",text:"「呵呵。」她走近一步，替你理了理歪掉的领带，指尖很凉。「那就一直当个好孩子吧——好孩子，是会有奖励的。」",next:"cafeNode"},nightB:{who:"玛奇玛",sp:"makimaV",text:"「很诚实呢。」她轻轻拍了拍你的肩，「想活下去——这是很好的愿望。我会让你活下去的。只要，你听话。」",next:"cafeNode"},cafeNode:{who:"蕾塞",sp:"rezeV",text:"任务间隙，你钻进街角的咖啡馆喘口气。柜台后的少女把菜单推过来，笑得眼睛弯弯：「欢迎光临。你看起来，不像这条街的人——猎人先生？」",choices:[{t:"点杯咖啡，多坐一会儿",go:"cafeA",set:"reze",clue:"rezeSugar"},{t:"打包带走，赶时间",go:"cafeB"}]},cafeA:{who:"蕾塞",sp:"rezeV",text:"她叫蕾塞。咖啡端上来时，她多放了一块方糖：「甜的，能让人忘记害怕。我以前也总做噩梦——梦到自己站在很高的地方。」\n你们聊了很久，直到夕阳把柜台染成金色。离开时她把包方糖的玻璃纸折好，塞进你口袋：「留着。哪天害怕了，就看看它。」【获得线索：蕾塞的方糖】",next:"daily"},cafeB:{who:"蕾塞",sp:"rezeV",text:"「真忙呢。」她把咖啡打包好，在杯子上画了个小小的笑脸，「猎人先生，路上小心。……下次有空，坐下来慢慢喝吧。」",next:"daily"},daily:{who:"旁白",sp:"kishibe",text:"决战定在三天后。岸边破天荒地给全课放了一天假：「该吃吃，该睡睡。明天，谁也不许迟到。」\n难得的休整日，你打算怎么过？",choices:[{t:"跟岸边去城郊出个小任务",sub:"老头子的「休假」，多半是换个地方干活",go:"dailyK1"},{t:"去商业街找电次和帕瓦",sub:"远远就听见帕瓦在喊饿",go:"dailyP1"},{t:"留在咖啡馆帮蕾塞看店",sub:"围裙一系，暂时忘掉恶魔的事",go:"dailyC1"}]},dailyK1:{who:"岸边",sp:"kishibe",text:"城郊废弃仓库，钻出一只靠吃「无聊」变强的恶魔——越没人理它，它越大。岸边把刀递给你，自己点了根烟坐下了：「今天你是指挥。打法，你自己定。」",choices:[{t:"先蹲守，摸清它的进食规律再动手",sub:"猎人先动脑子，再动刀",go:"dailyK2"},{t:"直接冲！气势上先压倒它",sub:"年轻人不冲，难道等老吗",go:"dailyK2b"}]},dailyK2:{who:"旁白",sp:"kishibe",text:"你蹲了整整两个小时，摸清它每四十分钟就要「进食」一次无聊——进食的那十秒，它毫无防备。一刀，干净利落。\n岸边在远处鼓了两下掌：「不错。等，本身就是一种打法。」",next:"dailyK3"},dailyK2b:{who:"岸边",sp:"kishibe",text:"你刚冲出去三步，就被它一尾巴扫进了纸箱堆。岸边的刀光闪过，恶魔应声而碎。\n「勇气不错，脑子欠费。」他把你从纸箱里拎出来，拍了拍你头上的灰，「记住今天这一下——下次，可没人站你后面。」",next:"dailyK3"},dailyK3:{who:"岸边",sp:"kishibe",text:"回程的电车上，岸边望着窗外，忽然说：「小子，最后教你一条。这行里最可怕的，不是恶魔——是有人替你把一切都想好了，你只需要点头。记住：别让任何人替你思考。命令再温柔，也是命令。」\n【获得线索：岸边的戒律】",choices:[{t:"「记住了，队长。」",sub:"把这句话，刻进心里",go:"prep",clue:"kishibeRule"},{t:"把这句话在心里默念了三遍",sub:"总觉得……以后会用上",go:"prep",clue:"kishibeRule"}]},dailyP1:{who:"帕瓦",sp:"power",text:"商业街，帕瓦正追着电次满街跑：「站住！布丁是本大人的！」电次抱着最后一盒布丁上蹿下跳，波奇塔被夹在中间，一脸生无可恋。看见你，两个人同时喊：「你来评评理！」",choices:[{t:"帮帕瓦打掩护，拦住电次",sub:"布丁大人，使命必达",go:"dailyP2"},{t:"帮电次抢回布丁",sub:"答应分他一半——成交",go:"dailyP2"}]},dailyP2:{who:"帕瓦",sp:"power",text:"一番混战，布丁最终被三个人分着吃了——波奇塔还多得了一口。帕瓦舔着勺子，忽然正色（难得）道：「听好了，仆人。本大人跟你定个暗号：以后谁遇上麻烦、说不出话，就拍三下桌子。听见的人，必须赶到。这可是本大人的恩赐！」\n电次在旁边点头：「嗯，我作证。」【获得线索：帕瓦的暗号】",choices:[{t:"「一言为定。」跟她击了个掌",go:"prep",clue:"powerPact"},{t:"学着她的样子，拍了三下桌子试试",sub:"帕瓦满意地点头：孺子可教",go:"prep",clue:"powerPact"}]},dailyC1:{who:"蕾塞",sp:"rezeV",text:"你系上围裙帮蕾塞看店。她教你拉花，手把手——你的第一颗心，歪得像颗土豆。她笑得直不起腰，又忽然轻声讲起一个故事：\n「从前有只老鼠，明知道厨房里有猫等着，还是每天都去。因为厨房里，有它想要的东西。……你说，它傻不傻？」",choices:[{t:"「那只老鼠，最后怎么样了？」",go:"dailyC2",set:"rezeDeep"},{t:"「先别讲故事了，杯子还没洗完呢。」",sub:"她笑着弹了你一个脑瓜崩",go:"dailyC2"}]},dailyC2:{who:"蕾塞",sp:"rezeV",text:"「老鼠的故事，还没有结局哦。」蕾塞把一杯拉花推给你——这次的心，端端正正，「结局要等它自己走完那条路，才知道。」\n打烊时，她把店里的备用钥匙在你眼前晃了晃，又收回围裙口袋：「等你打完仗回来……姐姐教你拉第二颗心。」",next:"prep"},prep:{who:"岸边",sp:"kishibe",text:"决战前夜，装备室。岸边在磨刀，头也不抬：「明天那一仗，比酒店难十倍。今晚把该做的都做了，别留遗憾。」\n桌上摊着大家的装备，窗外，宿舍楼的灯一盏盏熄了。",choices:[{t:"帮秋检查诅咒之钉的钉盒",sub:"他嘴上说不用，手却没推开你",go:"prepA",set:"akiTrust"},{t:"去给大家买夜宵",sub:"最后一顿好的，得吃饱",go:"prepB"},{t:"早点睡，养足精神",go:"finalBrief"}]},prepA:{who:"早川秋",sp:"aki",text:"秋一颗颗数着钉子，忽然说：「我妹妹以前……算了。」他把一罐黑咖啡推给你，「明天，站我左边。别死。」\n这大概是他能说出口的、最重的一句托付了。",next:"finalBrief"},prepB:{who:"电次 & 帕瓦",sp:"power",text:"夜宵摊前，帕瓦抢走最后一串烤肠，电次急得跳脚。波奇塔叼着一根骨头，尾巴摇得飞快。\n笑闹声里，你忽然觉得——想守护的，大概就是这种吵吵闹闹的晚上。",next:"finalBrief"},finalBrief:{who:"岸边",sp:"kishibe",text:"最后的任务：废弃仓库，刀之魔人带人盘踞。岸边做完简报，环视所有人：「老规矩——一个都别死。全员，出发。」\n仓库里灯光惨白，刀刃出鞘的声音此起彼伏。决战，开始了。",choices:[{t:"跟大家一起上，互相照应",go:"endGood"},{t:"独自绕后，单挑刀之魔人",sub:"功劳和风险，都是一个人的",go:"endSolo"},{t:"【隐藏】先去咖啡馆，把玻璃糖纸还给蕾塞",sub:"需要线索：蕾塞的方糖 ＋ 秋的过去",need:"rezeSugar",need2:"akiPast",go:"secretPath"},{t:"散会时，玛奇玛叫住了你",sub:"「留一下。今晚，有些话只跟你一个人说。」",go:"bossCall",dom:10}]},secretPath:{who:"蕾塞",sp:"rezeV",text:"出发前，你绕去了咖啡馆。蕾塞接过玻璃糖纸，愣了很久，忽然笑了——那笑容里，有你没见过的东西。\n「猎人先生，你知道吗……有些人接近你，是带着任务的。」她把一杯拉花推过来，心形拉花完完整整，「但这杯不是。喝完它，再去打你的仗。活着回来，我教你拉花——这次是真的。」",next:"endSecret"},endBetray:{who:"玛奇玛",sp:"makimaV",end:"e_betray",text:"你把电次推了出去。永生恶魔守约放行，你活着走出了大楼。\n走廊尽头，玛奇玛站在那里，笑容一如既往地温和：「背叛同伴的狗，是没有留着的必要的。乖——闭上眼睛。」"},endDawn:{who:"旁白",sp:"pochita",end:"e_dawn",text:"你转身迎向涌来的肉壁。身后，电次的引擎声越来越远——他们逃出去了。\n最后的画面里，波奇塔叼着你的工牌，汪汪地叫。特异4课的档案上，你的名字后面，被岸边亲手添了一行字：是个好猎人。"},endTruth:{who:"玛奇玛",sp:"makimaV",end:"e_truth",text:"话一出口，空气就冻住了。她注视你很久，忽然笑了——那笑容第一次让你后背发凉。\n「真诚的孩子，也很可爱呢。所以——更要好好管教。」你眼前的世界，缓缓暗了下去。"},endSolo:{who:"玛奇玛",sp:"makimaV",end:"e_solo",text:"你绕后单挑刀之魔人，撑了三十秒，被一刀劈飞。\n醒来时在医院，玛奇玛坐在床边削苹果：「一个人逞英雄，是最低效的死法哦。下次，要学会依赖同伴——这是命令。」你活了下来，只是这堂课的学费，是三根肋骨。"},endSecret:{who:"旁白",sp:"rezeV",end:"e_secret",text:"仓库一战，你们赢了——因为出发前喝的那杯咖啡，你比任何一次都清醒：秋的过去让你懂了仇恨的分量，蕾塞的方糖让你懂了温柔的重量。\n天亮时回到街角，咖啡馆的灯还亮着。蕾塞趴在柜台上睡着了，面前放着两块方糖。特异课的明天还很长，而你，好像找到了留在这里的理由。【隐藏结局达成】"},endGood:{who:"电次",sp:"denji",end:"e_good",text:"刀刃的风暴里，秋替你挡下侧面的一击，帕瓦的血锤砸碎了敌人的阵型，电次的电锯划破仓库的黑暗——天亮的时候，你们一个不少地站在废墟上。\n岸边远远看着，破天荒地说了句：「不错。」",extraIf:{flag:"reze",text:"回城的路上，你绕去了那家咖啡馆。蕾塞把一杯拉花推到你面前，奶泡是一颗小小的心：「欢迎回来，猎人先生。」"},extraIf2:{flag:"akiDebt",text:"医院走廊里，秋把一罐黑咖啡塞进你手里：「上次的账，两清了。」"}},bossCall:{who:"玛奇玛",sp:"makimaV",boss:!0,text:"深夜的办公室只开了一盏台灯。玛奇玛坐在办公桌后，面前摊着你的全部档案——从入职那天的签字，到酒店任务的每一份报告。\n「你最近，在躲我呢。」她抬起眼睛，琥珀色的瞳孔里有细细的圈，「是那天晚上的问题，让你害怕了吗？别怕。今晚，我们把话说清楚——你只需要，听我的。」\n空气忽然变得很稠。她的声音不大，却像直接响在你的脑子里。【支配度开始侵蚀你的意志】",choices:[{t:"「我没有躲您。」",sub:"低下头，避开她的视线",go:"bossOrder",dom:10},{t:"「……您一直在看着我们所有人，对吧。」",sub:"迎着她的目光问回去",go:"bossOrder",set:"sawThrough"}]},bossOrder:{who:"玛奇玛",sp:"makimaV",boss:!0,text:"她把一份报告推到你面前——是酒店任务的结案报告，经办人一栏，写着秋的名字。\n「把结论改掉。」她的语气像在说一件小事，「改成：秋判断失误，险些造成全员伤亡。签上你的名字——这是命令。」\n你的手，不受控制地向钢笔伸去。",choices:[{t:"拿起笔，照她说的改",sub:"……只是改几个字而已，对吧",go:"bossRep",dom:30},{t:"【线索·秋的过去】想起阳台上那根掐了一半的烟——把笔推回去",sub:"「他不是那样的人。这份报告，我不能签。」",need:"akiPast",go:"bossRep",dom:-10},{t:"攥紧拳头，一个字都不说",sub:"沉默，是你最后的防线",go:"bossRep",dom:10}]},bossRep:{who:"玛奇玛",sp:"makimaV",boss:!0,text:"她静静地看着你，忽然笑了：「有意思。」",textDom:[{min:0,text:"她静静地看着你，忽然笑了：「有意思——你比我想的，还要难管教一点。」\n她起身，绕到你身后，声音贴着你的耳朵：「那我们换个玩法。现在，给岸边打电话。告诉他，你退出特异4课，从此只听我一个人的。打。」"},{min:35,text:"她静静地看着你，忽然笑了：「看，你的手还在抖呢。乖孩子就该这样——心里想着反抗，身体却很诚实。」\n她把电话推到你手边，指尖轻轻点在你的手背上：「给岸边打电话。告诉他，你退出特异4课，从此只听我一个人的。打。」"},{min:70,text:"她静静地看着你，笑容温柔得像蜜：「真乖。看吧，听话一点都不难，对不对？剩下的，也都交给我吧。」\n她把电话放进你手里，掌心覆在你的手背上，慢慢合拢你的手指：「给岸边打电话。告诉他，你退出特异4课，从此只听我一个人的。乖——打。」"}],choices:[{t:"拿起电话，拨通岸边的号码",sub:"她的手还覆在你的手背上，很凉",go:"bossFlash",dom:35},{t:"【线索·岸边的戒律】「别让任何人替你思考」——把电话推回去",sub:"「命令再温柔，也是命令。队长是这么教我的。」",need:"kishibeRule",go:"bossFlash",dom:-20},{t:"「我的手……不听使唤。」咬着牙硬撑",sub:"指甲掐进掌心，用疼痛保持清醒",go:"bossFlash",dom:5,set:"endured"}]},bossFlash:{who:"玛奇玛",sp:"makimaV",boss:!0,text:"她的笑意淡了一点，又很快浮起来，换上了更轻、更柔的语气——像哄一个哭闹的孩子。\n「何必这么辛苦呢？秋会死，姬野会死，岸边也会死。靠得越近，失去的时候越痛。……把他们都忘了吧。你只需要看着我，听我一个人的声音，就不会再痛了。」\n她的声音一层层裹上来，像温水漫过头顶。你必须想起些什么——属于你自己的东西！",choices:[{t:"【闪回·咖啡馆】想起蕾塞的方糖，和那句「活着回来」",sub:"玻璃糖纸还在口袋里——那是有人等你回去的证明",need:"rezeSugar",flash:!0,go:"bossSupport",dom:-20},{t:"【闪回·训练场】想起岸边敲着脑袋：「猎人，得有点毛病」",sub:"你咧嘴笑了一下：这不巧了，我毛病大得很",needFlag:"honest",flash:!0,go:"bossSupport",dom:-15},{t:"【闪回·八楼】想起逃出酒店那晚，大家瘫在台阶上傻笑的样子",sub:"那些笑声是真的——谁也不能替你把它们拿走",flash:!0,go:"bossSupport",dom:-10},{t:"什么都想不起来……只有她的声音",sub:"温水漫过了头顶",go:"bossSupport",dom:20}]},bossSupport:{who:"旁白",sp:"makimaV",boss:!0,text:"就在她的声音即将漫过你最后一丝清醒时——走廊里，传来了动静。脚步声、刀出鞘声、还有什么东西重重砸在墙上的声音。\n玛奇玛第一次微微皱起了眉头：「……真是不懂事的孩子们。」\n门的方向，有人在等你发出信号——或者，你谁也不靠。",choices:[{t:"【支援·秋】秋持刀立在门口：「把手，从我队员身上拿开。」",sub:"他站你左边——就像决战前夜说好的那样",needFlag:"akiTrust",go:"bossFinal",dom:-25},{t:"【支援·姬野】一只幽灵的手从墙里探出，攥住了玛奇玛的手腕",sub:"门外传来姬野的笑声：「欺负新人，可不行哦。」",needFlag:"himeno",go:"bossFinal",dom:-20},{t:"【支援·帕瓦】对着桌面——拍，三，下！",sub:"暗号！下一秒，办公室的门被血锤轰然砸开",need:"powerPact",go:"bossFinal",dom:-20},{t:"谁也不靠——自己站起来",sub:"你的腿在抖，但你站住了",go:"bossFinal",dom:10}]},bossFinal:{who:"玛奇玛",sp:"makimaV",boss:!0,text:"最后的对峙。",textDom:[{min:0,text:"玛奇玛看着门口的众人，又看看你，忽然轻轻鼓起掌来：「了不起。丝线被你扯断了大半——好久没有猎物，能让我用上这种力气了。」\n她向你伸出手，语气却第一次带上了认真的意味：「最后问你一次。做我的狗——荣华、平安、你想要的一切都有。还是，做一个随时会死的『人』？」"},{min:40,text:"办公室里的空气像绷紧的弦。玛奇玛的笑意还在，眼睛里的圈却转得越来越慢：「你的意志比我想的顽固。不过——也到此为止了。」\n她向你伸出手：「最后问你一次。做我的狗——荣华、平安、你想要的一切都有。还是，做一个随时会死的『人』？」"},{min:70,text:"你的视野边缘开始发暗，只剩下她的脸、她的声音，温柔得让人想哭：「看，你已经站不稳了。何必呢？点个头，一切就都结束了。疼也好，怕也好，都交给我——」\n她向你伸出手，指尖只差一点就碰到你的额头：「做我的狗吧。我会好好疼爱你的。一辈子。」"}],choices:[{t:"站直了，看着她的眼睛：「我不是你的东西。我是人。」",sub:"支配度必须在 55% 以下，才能说出这句话",needDomMax:55,go:"endRebel"},{t:"咬牙硬撑，把她的声音从脑子里挤出去",sub:"只能硬撑一次——撑住！",noFlag:"endured2",set:"endured2",go:"bossFinal",dom:-15},{t:"假装低下头——在她靠近的瞬间，扯断自己的契约线！",sub:"支配的反噬会吞掉拉线的人——和离得最近的她",go:"endTogether"},{t:"跪下去：「请您……收下我。」",sub:"好累。什么都不想了",go:"endPet"}]},endRebel:{who:"旁白",sp:"makimaV",boss:!0,end:"e_rebel",text:"死一般的寂静。然后，玛奇玛笑了——那笑容里第一次没有居高临下，只有纯粹的、猎手遇见猎物的兴奋。\n「有意思。」她收回手，转身回到办公桌后，「那就让我好好看着吧——『人』，能走到哪一步。」\n你走出办公楼时，天边正泛起鱼肚白。风灌进领口，冷得你打了个哆嗦——可那是自由的风。",extraIf:{flag:"akiTrust",text:"秋在台阶下等你，递过来一罐黑咖啡，什么都没问——有些话，不用说。"},extraIf2:{flag:"himeno",text:"姬野靠在墙边抽烟，看见你出来，眯起独眼笑了：「欢迎回来，新人君。」"}},endTogether:{who:"旁白",sp:"makimaV",boss:!0,end:"e_together",text:"你低下头，像一只终于认命的狗——在她俯身的刹那，你扯断了缠在自己脖子上的契约线。\n支配的反噬如潮水倒灌。玛奇玛的瞳孔第一次真正地收缩：「你——」\n爆炸般的白光里，你最后看见的，是她伸过来的、没能抓住你的手。特异4课的档案上，你和她的名字被钉在同一页。岸边在页脚写了一行字：他不是宠物。他是猎人。"},endPet:{who:"玛奇玛",sp:"makimaV",boss:!0,end:"e_pet",text:"你跪了下去。世界一下子安静了——不再有恐惧，不再有抉择，不再有疼痛。她俯下身，指尖轻轻挠了挠你的下巴，笑得无比温柔：\n「乖。真乖。从今天起，你什么都不用想了——吃饭、睡觉、执行命令，我都会替你安排好。」\n项圈扣上的轻响，像一句晚安。你甚至觉得……这样，也挺好的。【坏结局：完美的宠物】"},smellStart:{who:"电次 & 波奇塔",sp:"denji",text:"清晨，宿舍邮箱里躺着一封没署名的信：『今晚子时，香味恶魔将偷走全镇的晚饭。赏金——一年份高级面包。』\n波奇塔对着信封闻了又闻，突然打了个大喷嚏，冲着菜市场方向汪汪直叫。\n电次眼睛都直了：「一年份……波奇塔，咱俩要发财了！」",choices:[{t:"先分波奇塔半块面包垫肚子",sub:"追味道之前，先喂搭档",go:"smellBread",set:"sharedBread"},{t:"揣起信就冲！面包回来再吃",sub:"电次的肚子，正在抗议",go:"smellRun"}]},smellBread:{who:"波奇塔",sp:"pochita",text:"波奇塔三口吞下面包，尾巴摇成残影，鼻子贴着地面一顿猛嗅——吃饱的狗，鼻子最灵。\n「汪！」（翻译：跟我来！味道跑不掉！）",next:"smellTrack"},smellRun:{who:"电次",sp:"denji",text:"电次跑出三条街，肚子叫得比波奇塔还响。波奇塔回头看他，眼神里写着：就这？还想抓恶魔？\n……行吧，先追味道，回来连吃两份。",next:"smellTrack"},smellTrack:{who:"旁白",sp:"pochita",text:"波奇塔在十字路口刹住爪子：左边飘来甜甜的焦糖香，通向咖啡馆那条街；右边是一股仓库的霉味，还混着点……晚饭香？\n两股味道，两个方向。先追哪边？",choices:[{t:"追甜香味，去咖啡馆那条街",go:"smellCafe"},{t:"追霉味，钻仓库后巷",go:"smellAlley"}]},smellCafe:{who:"蕾塞",sp:"rezeV",text:"咖啡馆里，蕾塞正擦着杯子：「哟，猎人先生，今天的风里有股焦糖味呢。」\n旁边的小红抱着牛奶箱，腿抖得像筛糠：「那、那个……刚才有个影子从后厨飘过去，还、还顺走了我的布丁……对不起，我太没用了……」",choices:[{t:"问蕾塞：这香味，你是不是知道什么？",go:"smellCafeTip",clue:"caramel"},{t:"先帮小红把牛奶搬进后厨",sub:"她的手抖得快拿不稳了",go:"smellCafeHelp",set:"kobeniMilk"}]},smellCafeTip:{who:"蕾塞",sp:"rezeV",text:"蕾塞笑眯眯地压低声音：「香味恶魔呀，最贪甜味，也最怕焦糖——一闻就打喷嚏，停不下来。真遇上它，记得先深吸一口气哦。」\n【获得线索：蕾塞的情报】",next:"smellSquare"},smellCafeHelp:{who:"小红",sp:"kobeni",text:"小红感动得眼泪汪汪，塞给你一盒热牛奶：「这、这是谢礼！我、我请你喝！呜，除了家人，你是第一个帮我搬东西还不嫌我慢的……」\n（热牛奶揣在兜里，暖烘烘的。）",next:"smellSquare"},smellAlley:{who:"比姆",sp:"beam",text:"后巷的井盖被顶开，比姆探出脑袋：「电次大人！地下的味道比姆闻清楚了！大家的晚饭味，都往镇外仓库飘！」\n暴力魔人站在巷口，礼貌地欠了欠身：「失礼了。那只恶魔囤东西的仓库，我散步时见过——需要我带路吗？」客气得像在参加茶会。",choices:[{t:"让比姆从地下先探探仓库",sub:"鲨鱼的鼻子，不会错",go:"smellAlleyBeam",set:"beamHole"},{t:"请暴力魔人带路，顺便问问仓库的门",go:"smellAlleyViolence",clue:"backDoor"}]},smellAlleyBeam:{who:"比姆",sp:"beam",text:"比姆一头扎进土里，绕仓库游了一圈又钻出来，头上还顶着半根胡萝卜：「报告电次大人！仓库地板下面是空的！比姆能咬出一条地道！」\n（地道的位置，记下了。）",next:"smellSquare"},smellAlleyViolence:{who:"暴力魔人",sp:"violence",text:"暴力魔人彬彬有礼地指向仓库方向：「正门锁着，不过后门常年没上锁——送货的人嫌麻烦。如果吓到各位，我先道歉。」\n【获得线索：仓库后门】",next:"smellSquare"},smellSquare:{who:"帕瓦",sp:"power",text:"镇口广场，帕瓦叉着腰拦住你们：「站住！本大人全听见了！一年的面包，必须有本大人一份！」\n秋从旁边走过来，目光落在那封没署名的信上：「……这封信，给我看看。你们，不会想瞒着我单独行动吧？」",choices:[{t:"把信递给秋：人多力量大，一起干",go:"smellTeam",set:"toldAki"},{t:"把信藏进兜里：「什么信？没有信。」",sub:"赏金，独吞！",go:"smellSolo",set:"hidLetter"}]},smellTeam:{who:"早川秋",sp:"aki",text:"秋看完信，把烟掐了：「香味恶魔不难对付，难的是别让它跑了。今晚我带人在外围收网——你们听见三声敲击，就动手。」\n帕瓦在旁边补了一句：「面包分本大人一半，这是命令！」",next:"smellNight"},smellSolo:{who:"电次",sp:"denji",text:"电次把信藏得严严实实，嘿嘿直笑：「一年份面包，全归我和波奇塔！谁也不告诉！」\n波奇塔抬头看他，眼神复杂：这孩子，没救了。",next:"smellNight"},smellNight:{who:"姬野",sp:"himeno",text:"入夜，仓库外。姬野的幽灵手从墙里探出来，比了个「嘘」：「里头那家伙，正给偷来的晚饭摆盘呢，还挺讲究。」\n天使恶魔蹲在屋顶，懒洋洋地打了个哈欠，指了指仓库大门：「门在那儿。怎么进去你们自己决定——别吵我睡觉。」",choices:[{t:"【线索】掏出焦糖点心，顺风点燃——熏它出来！",sub:"蕾塞的情报：它一闻就打喷嚏",need:"caramel",go:"smellLure"},{t:"【线索】绕到后门，悄悄溜进去",sub:"后门没上锁——暴力魔人没骗人",need:"backDoor",go:"smellSneak"},{t:"正面踹门：「开饭了——把饭还来！」",sub:"气势这一块，拿捏了",go:"smellFront",set:"demonAngry"}]},smellLure:{who:"旁白",sp:"pochita",text:"焦糖香顺风飘进仓库——「阿嚏！阿嚏嚏嚏！」里面的喷嚏声像放鞭炮。香味恶魔抱着一摞餐盘连滚带爬冲出来，眼泪鼻涕糊了一脸。\n波奇塔看准时机，一个冲锋把它绊了个跟头。",next:"smellDen"},smellSneak:{who:"旁白",sp:"denji",text:"后门果然没锁。你们贴着货架摸进去，满屋子都是偷来的晚饭：炖菜、烤鱼、布丁……整整齐齐码在餐车上。\n最里面，香味恶魔正对着一桌子菜流口水，完全没发现身后多了两个人一条狗。",next:"smellDen"},smellFront:{who:"电次",sp:"denji",text:"大门被一脚踹开！香味恶魔吓得从椅子上弹起来，餐盘飞了一地。它尖叫着膨胀了一圈：「谁——谁打扰本大爷用餐！」\n好吧，这下它彻底怒了。电次拉下胸口的拉绳：「那就打一架再谈！」",next:"smellDen"},smellDen:{who:"岸边",sp:"kishibe",text:"仓库最里面，岸边居然靠在货箱上睡大觉，被吵醒后灌了口酒：「哦，是你们啊。那家伙偷的不是饭——是大家『等着吃晚饭』的那点盼头。盼头没了，饭吃着也不香。」\n香味恶魔缩在餐车后面，抱着一只调味瓶死不撒手——那好像是它的命根子。",extraIf:{flag:"demonAngry",text:"它还在气头上，餐车被它拍得哐哐响——硬抢恐怕要吃点苦头。"},choices:[{t:"【波奇塔】波奇塔，叼走那个调味瓶！",sub:"吃饱的波奇塔，快得像道橙色的闪电",needFlag:"sharedBread",go:"smellBottle"},{t:"【比姆】从地道突袭，掀翻餐车！",sub:"比姆早就在地板下面等着了",needFlag:"beamHole",go:"smellAmbush"},{t:"【热牛奶】先递上热牛奶：「别抢，慢慢谈。」",sub:"小红的谢礼——说不定能派上用场",needFlag:"kobeniMilk",go:"smellMilk"},{t:"拉下电次的拉绳，正面讲道理",sub:"电锯声，就是道理",go:"smellFinal"}]},smellBottle:{who:"波奇塔",sp:"pochita",text:"波奇塔一个假动作晃开恶魔，叼住调味瓶就跑！恶魔伸手去追，脚下一滑——「咣当」一声，整只恶魔瘫成一摊，香气四散。\n「汪汪！」（翻译：搞定！快夸我！）",next:"smellFinal"},smellAmbush:{who:"比姆",sp:"beam",text:"地板「咔嚓」裂开，比姆破土而出，一口咬住餐车腿——餐车翻了，晚饭飞了，香味恶魔被埋在一堆布丁底下，只露出一只手直摆：「投降！投降啦！」",next:"smellFinal"},smellMilk:{who:"旁白",sp:"pochita",text:"香味恶魔愣愣地接过热牛奶，喝了一口，忽然「哇」地哭了：「呜呜……从来没人请我喝过东西……大家都只会赶我走……」\n它把调味瓶往你怀里一塞，蹲在地上哭得直抽抽。岸边在旁边点头：「看，盼头这东西，分出去才香。」",next:"smellFinal"},smellFinal:{who:"玛奇玛",sp:"makimaV",text:"仓库门口传来掌声。玛奇玛站在月光里，笑意温和：「做得不错。那封信，是我写的——总得有人，在大家饿肚子之前把事情解决，对吧？」\n偷来的晚饭全都好端端地码在餐车上。怎么处置，只差你一句话。",extraIf:{flag:"hidLetter",text:"你心虚地摸了摸兜里那封信——秋不在场，这事要是传出去……"},choices:[{t:"【支援·秋】敲三下货箱——秋带全员赶到，一起送饭！",sub:"说好了一起干，就一起收尾",needFlag:"toldAki",go:"endSmellGood"},{t:"把晚饭推回镇上，挨家挨户送回去",sub:"今晚，谁也别想饿着肚子睡",noFlag:"hidLetter",go:"endSmellGood"},{t:"心虚地揣着信溜走，晚饭明天再说",sub:"……秋要是知道了，会怎么样呢",needFlag:"hidLetter",go:"endSmellBad"},{t:"赏金面包先吃为敬！当场开吃独食",sub:"一年份面包，先炫一口再说",go:"endSmellBad"}]},endSmellGood:{who:"电次",sp:"denji",end:"e_smell_good",text:"那一晚，小镇的每扇窗都亮着灯。秋带着人挨家送饭，帕瓦负责（偷吃）押运，姬野的幽灵手同时敲响了十户人家的门。\n餐桌前，电次把最后一块面包掰成两半，一半塞进波奇塔嘴里：「说好的一起吃——这才叫晚饭嘛！」\n玛奇玛远远看着，轻轻笑了一声：「嗯，是支不错的队伍。」【好结局：全镇夜宵大作战】",extraIf:{flag:"sharedBread",text:"波奇塔吃得肚子滚圆，趴在电次脚边睡着了，尾巴还在轻轻地摇。"}},endSmellBad:{who:"玛奇玛",sp:"makimaV",end:"e_smell_bad",text:"你刚把赏金面包塞进嘴里，仓库门就被推开了——玛奇玛站在门口，身后是闻讯赶来的全镇人。帕瓦第一个喊出声：「好啊！躲在这里吃独食！」\n玛奇玛笑眯眯地宣布处罚：「独食的孩子，要替全镇洗一个月的碗哦。这也是……为了你好。」\n波奇塔叼着一只空盘子，眼巴巴地看着你：早知如此，当初那半块面包，你就不该省。【搞笑坏结局：独食的下场】"}};
+
+</script>
+<script>
+"use strict";
+/* ================= 基础 ================= */
+var SAVE_KEY = "fen-zhi-ju-qing-v1";
+var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function $(id){ return document.getElementById(id); }
+
+/* 点按判定：pointerdown 只记录坐标/时间并给按压反馈，动作只在「合格点按」
+   的 pointerup 执行——位移 <10px 且未被滚动接管。
+   可点元素统一 touch-action: pan-y：纵向滚动由浏览器接管并及时发
+   pointercancel，本次点按随之取消，从选项/对白框/点位上起手下滑只滚不动。
+   绝不监听/取消 touchstart/touchmove，也不在任何触摸事件里 preventDefault
+   （旧写法曾把从舞台/对白框起手的滑动直接掐死，是真机滑不动的主因）。
+   click 仅作键盘/无指针序列时的兜底，与 pointerup 路径互相去重。 */
+function onTap(el, fn){
+  var lastAct = 0;
+  var pId = null, sx = 0, sy = 0, spoiled = false;
+  function spoil(){
+    spoiled = true;
+    el.classList.remove("pressing");
+  }
+  function reset(){
+    pId = null; spoiled = false;
+    el.classList.remove("pressing");
+  }
+  el.addEventListener("pointerdown", function(e){
+    pId = e.pointerId; sx = e.clientX; sy = e.clientY; spoiled = false;
+    el.classList.add("pressing");
+  });
+  el.addEventListener("pointermove", function(e){
+    if (pId === null || e.pointerId !== pId || spoiled) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (dx * dx + dy * dy >= 100) spoil(); /* 位移达到 10px：这是滑动，不是点按 */
+  });
+  el.addEventListener("pointerup", function(e){
+    if (pId === null || e.pointerId !== pId){ reset(); return; }
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    var ok = !spoiled && (dx * dx + dy * dy) < 100;
+    reset();
+    if (!ok) return;
+    var now = Date.now();
+    if (now - lastAct < 110) return;
+    lastAct = now; fn(e);
+  });
+  el.addEventListener("pointercancel", reset); /* 滚动接管：取消本次点按 */
+  el.addEventListener("click", function(e){
+    var now = Date.now();
+    if (now - lastAct < 1000) return; /* 同一次点按已由 pointerup 处理 */
+    if (now - lastAct < 110) return;
+    lastAct = now; fn(e);
+  });
+}
+
+/* ================= 精灵原帧 ================= */
+var SPR_H = { makimaV:46 };
+/* 主角立绘倍率：2.8 倍时最高的精灵（玛奇玛 46 行）高 129px，
+   连同阴影与名牌，头顶距舞台上沿仍留 110px 以上空隙，任何场次都不贴边、不被舞台边框裁切 */
+var HERO_SCALE = 2.8;
+function sprHTML(name, scale){
+  var h = SPR_H[name] || 44, w = 32;
+  var dw = w*scale, dh = h*scale;
+  return '<div class="spr" style="width:'+dw+'px;height:'+dh+'px"><img data-spr="'+name+'" src="assets/sprites/'+name+'.png" alt="" draggable="false" style="width:'+(512*scale)+'px;height:'+dh+'px"></div>';
+}
+/* 精灵帧动画改由 CSS 关键帧驱动（transform 百分比，合成层执行），
+   不再有每 260ms 全页 querySelectorAll + 逐个写 style 的 JS 定时器。
+   页面切后台时统一暂停所有循环动画；精灵条提前预加载，换人时不等图。 */
+document.addEventListener("visibilitychange", function(){
+  document.body.classList.toggle("doc-hidden", document.hidden);
+});
+["makimaV","denji","power","aki","himeno","kishibe","rezeV","kobeni","pochita","beam","violence","angel"].forEach(function(n){
+  var im = new Image(); im.src = "assets/sprites/" + n + ".png";
+});
+function setAct(on){
+  var imgs = document.querySelectorAll("#heroSpr img, #cast img");
+  for (var i=0;i<imgs.length;i++) imgs[i].setAttribute("data-act", on ? "1" : "0");
+}
+
+/* ================= 存档 ================= */
+function defaultSave(){
+  return { endings:{}, visited:[], edges:[], run:null };
+}
+var SAVE = defaultSave();
+function loadSave(){
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== "object") return;
+    SAVE.endings = (d.endings && typeof d.endings === "object") ? d.endings : {};
+    SAVE.visited = Array.isArray(d.visited) ? d.visited.filter(function(x){return ADV_NODES[x];}) : [];
+    SAVE.edges = Array.isArray(d.edges) ? d.edges.filter(function(x){return typeof x === "string";}) : [];
+    if (d.run && typeof d.run === "object" && ADV_NODES[d.run.node]) SAVE.run = d.run;
+  } catch(e){ SAVE = defaultSave(); }
+}
+function persist(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch(e){}
+}
+function endCount(){
+  var n = 0; for (var k in ADV_ENDINGS) if (SAVE.endings[k]) n++;
+  return n;
+}
+
+/* ================= 运行时状态 ================= */
+var adv = { started:false, node:null, flags:{}, clues:{}, steps:0, cps:{}, snaps:{}, dom:0 };
+function snapshotRun(){
+  if (!adv.started || !adv.node) { SAVE.run = null; return; }
+  SAVE.run = {
+    node: adv.node, flags: adv.flags, clues: adv.clues, steps: adv.steps,
+    cps: adv.cps, snaps: adv.snaps, dom: adv.dom
+  };
+}
+function markVisited(id){
+  if (SAVE.visited.indexOf(id) < 0) SAVE.visited.push(id);
+}
+
+/* ================= DOM ================= */
+var stageEl=$("stage"), castEl=$("cast"), propsEl=$("props"), heroWrap=$("heroWrap"), heroSpr=$("heroSpr"), heroName=$("heroName");
+var bubbleEl=$("bubble"), whoEl=$("whoTxt"), whatEl=$("whatTxt"), choicesEl=$("choices"), msgEl=$("msgTxt");
+var domBar=$("domBar"), domFill=$("domFill"), domNum=$("domNum"), domHint=$("domHint");
+var countBar=$("countBar"), countFill=$("countFill"), countTxt=$("countTxt");
+var bagBar=$("bagBar"), chaptersEl=$("chapters");
+
+/* rain */
+(function(){
+  var rb = $("rainbox"), s = "";
+  for (var i=0;i<26;i++){
+    var l = (i*37)%100, d = (i%7)*0.09, dur = 0.5 + (i%5)*0.07;
+    s += '<i style="left:'+l+'%;animation-delay:'+d+'s;animation-duration:'+dur+'s"></i>';
+  }
+  rb.innerHTML = s;
+})();
+
+var toastTimer = null;
+function toast(txt, ms){
+  var t = $("toast"); t.textContent = txt; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, ms || 2400);
+}
+function burstAt(xPct, yPct){
+  if (reduced) return;
+  var b = document.createElement("span"); b.className = "burst";
+  b.style.left = xPct+"%"; b.style.top = yPct+"%";
+  for (var i=0;i<8;i++){
+    var p = document.createElement("i");
+    var ang = (Math.PI*2/8)*i, dist = 34 + (i%3)*14;
+    p.style.setProperty("--bx", Math.cos(ang)*dist+"px");
+    p.style.setProperty("--by", Math.sin(ang)*dist+"px");
+    p.style.animationDelay = (i*0.02)+"s";
+    b.appendChild(p);
+  }
+  stageEl.appendChild(b);
+  setTimeout(function(){ b.remove(); }, 800);
+}
+
+/* ================= 打字机 ================= */
+var typeRaf = null, typeFull = "", typeDone = true, typeCbs = [];
+function whenTyped(cb){ typeDone ? cb() : typeCbs.push(cb); }
+function typeFinish(){
+  if (typeRaf){ cancelAnimationFrame(typeRaf); typeRaf = null; }
+  if (!typeDone){
+    typeDone = true; whatEl.textContent = typeFull;
+    bubbleEl.classList.remove("typing");
+    var cbs = typeCbs; typeCbs = [];
+    cbs.forEach(function(cb){ cb(); });
+  }
+}
+function typeStart(full){
+  typeFull = full;
+  if (typeRaf){ cancelAnimationFrame(typeRaf); typeRaf = null; }
+  typeCbs = [];
+  if (reduced || !full){ typeDone = true; whatEl.textContent = full; bubbleEl.classList.remove("typing"); return; }
+  typeDone = false; whatEl.textContent = ""; bubbleEl.classList.add("typing");
+  var step = Math.max(2, Math.ceil(full.length/55)), i = 0, last = 0;
+  function frame(ts){
+    if (typeDone){ typeRaf = null; return; }
+    if (!last || ts - last >= 24){
+      last = ts || 0;
+      i = Math.min(full.length, i + step);
+      whatEl.textContent = full.slice(0, i);
+      if (i >= full.length){ typeFinish(); return; }
+    }
+    typeRaf = requestAnimationFrame(frame);
+  }
+  typeRaf = requestAnimationFrame(frame);
+}
+onTap(bubbleEl, function(){ if (!typeDone) typeFinish(); });
+
+/* ================= 场景 ================= */
+var lastSceneId = null;
+function renderCast(list, speakerSp){
+  var shown = (list || []).filter(function(sp){ return sp !== speakerSp; });
+  castEl.innerHTML = "";
+  shown.forEach(function(sp, i){
+    var m = document.createElement("div");
+    m.className = "member small";
+    var pos, scl = .82, bot = 36;
+    if (shown.length <= 1) pos = 84;
+    else if (shown.length === 2) pos = i === 0 ? 13 : 87;
+    else { pos = [10, 90, 28][i] || 50; if (i === 2){ scl = .7; bot = 50; } }
+    m.style.left = pos + "%";
+    m.style.bottom = bot + "px";
+    m.style.transform = "translateX(-50%) scale(" + scl + ")";
+    m.innerHTML = sprHTML(sp, 2);
+    castEl.appendChild(m);
+  });
+}
+function renderScene(id, node){
+  var sc = ADV_SCENE[id];
+  heroWrap.classList.remove("fx-shake","fx-jump","fx-dash","fx-rise");
+  if (!sc){
+    /* 无场景定义的节点：沿用上一幕的舞台氛围与配角（滤掉说话人防重影），
+       但主角必须换成本节点的说话人——旧逻辑在这里直接 return，
+       说话人会被上一幕的人占着台（多个节点中招） */
+    var prevSc = lastSceneId ? ADV_SCENE[lastSceneId] : null;
+    renderCast(prevSc ? (prevSc.cast || []) : [], node.sp);
+    heroSpr.innerHTML = sprHTML(node.sp, HERO_SCALE);
+    heroName.textContent = node.who;
+    heroWrap.classList.remove("enter"); void heroWrap.offsetWidth; heroWrap.classList.add("enter");
+    return;
+  }
+  lastSceneId = id;
+  stageEl.className = "stage mood-" + sc.mood + " swap";
+  setTimeout(function(){ stageEl.classList.remove("swap"); }, 30);
+  $("sceneLabel").textContent = sc.label;
+  $("stars").hidden = !(sc.mood === "night" || sc.mood === "dark");
+  $("lamp").hidden = !(sc.mood === "office" || sc.mood === "night");
+  $("rainbox").hidden = sc.mood !== "rain";
+  renderCast(sc.cast || [node.sp], node.sp);
+  heroSpr.innerHTML = sprHTML(node.sp, HERO_SCALE);
+  heroName.textContent = node.who;
+  heroWrap.classList.remove("enter"); void heroWrap.offsetWidth; heroWrap.classList.add("enter");
+}
+
+/* ================= 支配度 & 倒计时 ================= */
+var countTimer = null;
+function clearCount(){
+  if (countTimer){ clearInterval(countTimer); countTimer = null; }
+  countBar.hidden = true;
+}
+function renderDom(node){
+  var boss = !!(node && node.boss);
+  domBar.hidden = !boss;
+  if (!boss){ clearCount(); return; }
+  domFill.style.width = adv.dom + "%";
+  domFill.classList.toggle("danger", adv.dom >= 70);
+  domNum.textContent = adv.dom + "%";
+  domHint.textContent = adv.dom >= 70 ? "她的声音盖过了一切——想想属于你自己的事！" :
+    adv.dom >= 35 ? "她的命令，开始在你脑子里回响……" : "她的声音，还只是声音。";
+}
+function renderMeta(){
+  $("hudStep").textContent = adv.steps;
+  $("hudEnds").textContent = endCount() + " / " + Object.keys(ADV_ENDINGS).length;
+  renderBag(); renderChapters();
+}
+function renderBag(){
+  var held = Object.keys(ADV_CLUES).filter(function(k){ return adv.clues[k]; });
+  bagBar.innerHTML = '<span class="lbl">线索背包</span>';
+  if (!held.length){
+    bagBar.innerHTML += '<span class="clue-chip none">暂无线索</span>';
+  } else {
+    held.forEach(function(k){
+      var c = document.createElement("span");
+      c.className = "clue-chip"; c.textContent = ADV_CLUES[k];
+      bagBar.appendChild(c);
+    });
+  }
+}
+var chaptersOpen = false;
+function renderChapters(){
+  var reached = ADV_CHECKPOINTS.filter(function(cp){ return adv.cps[cp.id]; });
+  $("btnChapters").hidden = !reached.length;
+  chaptersEl.hidden = !(chaptersOpen && reached.length);
+  chaptersEl.innerHTML = '<span class="lbl">从章节重开：</span>';
+  reached.forEach(function(cp){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cpbtn"; b.textContent = cp.label;
+    onTap(b, function(){ startFrom(cp.id); });
+    chaptersEl.appendChild(b);
+  });
+}
+
+/* ================= 表演节点 ================= */
+var PERF = {
+  coreStrike: [ {sp:"denji", fx:"fx-dash"}, {sp:"denji", fx:"fx-shake", burst:true}, {sp:"pochita", fx:"fx-jump"} ],
+  fightWin:   [ {sp:"denji", fx:"fx-dash"}, {sp:"denji", fx:"fx-shake", burst:true}, {sp:"power", fx:"fx-jump"} ],
+  smellLure:  [ {sp:"pochita", fx:"fx-shake"}, {sp:"pochita", fx:"fx-jump"} ],
+  smellBottle:[ {sp:"pochita", fx:"fx-dash"}, {sp:"pochita", fx:"fx-jump", burst:true} ],
+  smellAmbush:[ {sp:"beam", fx:"fx-rise"}, {sp:"beam", fx:"fx-shake", burst:true} ]
+};
+var perfState = null;
+function startPerf(id, node, done){
+  var beats = PERF[id];
+  if (!beats || reduced){ done(); return; }
+  perfState = { beats: beats, i: 0, node: node, done: done };
+  perfStateDone = done;
+  choicesEl.innerHTML = "";
+  $("perfHint").hidden = false;
+  playBeat();
+}
+function playBeat(){
+  var b = perfState.beats[perfState.i];
+  heroSpr.innerHTML = sprHTML(b.sp, HERO_SCALE);
+  heroName.textContent = perfState.node.who;
+  heroWrap.classList.remove("fx-shake","fx-jump","fx-dash","fx-rise");
+  void heroWrap.offsetWidth;
+  heroWrap.classList.add(b.fx);
+  setAct(true);
+  if (b.burst) burstAt(50, 42);
+}
+onTap(stageEl, function(){
+  if (searchState) return;
+  if (!perfState) return;
+  perfState.i++;
+  if (perfState.i >= perfState.beats.length){
+    perfState = null;
+    $("perfHint").hidden = true;
+    setAct(false);
+    renderScene(adv.node, ADV_NODES[adv.node]);
+    var d = perfStateDone; perfStateDone = null;
+    if (d) d();
+  } else playBeat();
+});
+var perfStateDone = null;
+
+/* ================= 搜查时刻 ================= */
+var SEARCHES = {
+  hotelNote: {
+    label: "旧档案室 · 搜查",
+    mood: "room", castSp: "kishibe",
+    deco: [ { cls:"d-rug", x:16, y:85, w:210, h:26 } ],
+    spots: [
+      { cls:"p-shelf", x:29, y:13, hit:false,
+        miss:"书架上全是历年的任务报告，按年份码得整整齐齐——可你要找的那一份，不在架子上。" },
+      { cls:"p-frame", x:56, y:14, hit:false,
+        miss:"墙上挂着特异课的合影，边框落了灰。照片里的人，一大半已经不在了。" },
+      { cls:"p-window", x:76, y:15, hit:false,
+        miss:"窗台上只有灰，玻璃上还留着上次下雨的水痕。" },
+      { cls:"p-box", x:6, y:74, hit:false,
+        miss:"纸箱里是淘汰的旧装备，霉味冲得人直皱眉——没有档案。" },
+      { cls:"p-desk", x:24, y:64, hit:false,
+        miss:"桌上只有几张空白表格和一支没水的笔。" },
+      { cls:"p-lamp", x:30, y:52, hit:false,
+        miss:"台灯还亮着，灯下压着一张值班表——昨晚有人在这儿熬了夜。" },
+      { cls:"p-drawers", x:47, y:56, hit:false,
+        miss:"抽屉里塞满回形针和旧电池，翻到底也没有纸。" },
+      { cls:"p-files", x:59, y:68, hit:false,
+        miss:"一摞待归档的文件夹，最上面那份是食堂菜单——找错地方了。" },
+      { cls:"p-cabinet", x:5, y:13, sway:true, hit:true,
+        found:"找到了——一摞落灰的旧档案，酒店任务的记录就在里面，有一行被红笔圈了出来！" }
+    ]
+  },
+  caramel: {
+    label: "咖啡馆吧台 · 搜查",
+    mood: "room", castSp: "rezeV",
+    deco: [ { cls:"d-pendants", x:32, y:12 }, { cls:"d-wallshelf", x:63, y:18, w:96, h:9 } ],
+    spots: [
+      { cls:"p-counter", x:3, y:66, hit:false,
+        miss:"吧台擦得发亮，倒映着吊灯的光——除了你的倒影，什么都没留下。" },
+      { cls:"p-cake", x:5, y:28, hit:false,
+        miss:"玻璃柜里码着蛋糕，最上层空着一格——那是小红的布丁被顺走的位置。" },
+      { cls:"p-menu", x:24, y:30, hit:false,
+        miss:"手写菜单牌：今日推荐是焦糖玛奇朵。字迹是蕾塞的，一笔一划很认真。" },
+      { cls:"p-plant", x:80, y:24, hit:false,
+        miss:"窗边的绿萝长得正好，叶子上还挂着浇花的水珠。" },
+      { cls:"p-sugar", x:14, y:56, hit:false,
+        miss:"糖罐满满的。香味恶魔要是闻到这个，怕是当场缴械。" },
+      { cls:"p-cup", x:36, y:61, hit:false,
+        miss:"杯底剩一口咖啡，已经凉了。" },
+      { cls:"p-pudding", x:62, y:59, hit:false,
+        miss:"一盒布丁——是小红被顺走又找回来的那盒？还是别碰为妙。" },
+      { cls:"p-note", x:44, y:54, sway:true, hit:true,
+        found:"吧台边压着蕾塞的小本子，最新一页写着一行小字——正是你要的情报。" }
+    ]
+  },
+  backDoor: {
+    label: "仓库后巷 · 搜查",
+    mood: "sunset", castSp: "violence",
+    deco: [ { cls:"d-puddle", x:24, y:88, w:140, h:16 } ],
+    spots: [
+      { cls:"p-sign", x:20, y:12, hit:false,
+        miss:"墙上钉着块褪色的牌子：『仓库重地，闲人免进』——这牌子比门还要旧。" },
+      { cls:"p-window", x:5, y:15, hit:false,
+        miss:"气窗太高了，踮脚也够不着，更别说钻进去。" },
+      { cls:"p-pipe", x:48, y:18, hit:false,
+        miss:"水管锈得厉害，接口处一滴一滴往下漏——除了水，什么也藏不住。" },
+      { cls:"p-crate", x:28, y:56, hit:false,
+        miss:"木条箱里塞满空酒瓶。……这个量，岸边队长得记头功。" },
+      { cls:"p-pile", x:6, y:64, hit:false,
+        miss:"一堆杂物：空箱子、旧轮胎，还有半袋发霉的饲料。没有门。" },
+      { cls:"p-barrel", x:56, y:64, hit:false,
+        miss:"油桶空了大半，桶盖上趴着一只打盹的野猫——它瞥你一眼，又睡了。" },
+      { cls:"p-cover", x:38, y:82, hit:false,
+        miss:"井盖严丝合缝，那是比姆的地盘——他已经去探路了，别抢他的活。" },
+      { cls:"p-door", x:62, y:12, sway:true, hit:true,
+        found:"后门虚掩着，锁舌根本没扣上——暴力魔人没骗人，这门常年没上锁！" }
+    ]
+  }
+};
+var searchState = null;
+function startSearch(clueKey, dest, choice){
+  var def = SEARCHES[clueKey];
+  searchState = { clue: clueKey, dest: dest, choice: choice, misses: 0 };
+  stageEl.className = "stage mood-" + def.mood;
+  $("sceneLabel").textContent = def.label;
+  $("searchTip").hidden = false;
+  $("tapHint").style.display = "none";
+  $("stars").hidden = true; $("lamp").hidden = true; $("rainbox").hidden = true;
+  castEl.innerHTML = "";
+  var m = document.createElement("div");
+  m.className = "member small"; m.style.left = "85%"; m.style.bottom = "36px";
+  m.innerHTML = sprHTML(def.castSp, 2);
+  castEl.appendChild(m);
+  heroWrap.style.visibility = "hidden";
+  propsEl.hidden = false; propsEl.innerHTML = "";
+  (def.deco || []).forEach(function(d){
+    var dv = document.createElement("div");
+    dv.className = "deco " + d.cls;
+    dv.style.left = d.x + "%"; dv.style.top = d.y + "%";
+    if (d.w) dv.style.width = typeof d.w === "number" ? d.w + "px" : d.w;
+    if (d.h) dv.style.height = typeof d.h === "number" ? d.h + "px" : d.h;
+    propsEl.appendChild(dv);
+  });
+  def.spots.forEach(function(sp){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "prop" + (sp.sway ? " sway" : "");
+    b.style.left = sp.x + "%"; b.style.top = sp.y + "%";
+    b.setAttribute("aria-label", "搜查这里");
+    b.innerHTML = '<span class="vis ' + sp.cls + '"></span><span class="hit"></span>';
+    onTap(b, function(){ tapSpot(sp); });
+    propsEl.appendChild(b);
+  });
+  whoEl.textContent = "搜查";
+  typeStart("四下看看——点一点场景里让你在意的东西。找错了也没关系，慢慢找。");
+  choicesEl.innerHTML = "";
+  msgEl.textContent = "搜查中：找到关键的东西，才能继续。";
+  clearCount();
+}
+function endSearch(){
+  searchState = null;
+  propsEl.hidden = true; propsEl.innerHTML = "";
+  $("searchTip").hidden = true;
+  $("tapHint").style.display = "";
+  heroWrap.style.visibility = "";
+}
+function tapSpot(sp){
+  if (!searchState) return;
+  if (sp.hit){
+    var st = searchState, c = st.choice;
+    burstAt(50, 40);
+    toast(sp.found, 2600);
+    endSearch();
+    setTimeout(function(){
+      if (c.set) adv.flags[c.set] = true;
+      if (!adv.clues[st.clue]){ adv.clues[st.clue] = true; toast("获得线索：" + ADV_CLUES[st.clue], 2200); }
+      if (typeof c.dom === "number" && c.dom) adv.dom = Math.max(0, Math.min(100, adv.dom + c.dom));
+      showNode(st.dest);
+    }, reduced ? 60 : 700);
+  } else {
+    searchState.misses++;
+    toast(sp.miss, 2100);
+    if (searchState.misses >= 3){
+      var target = propsEl.querySelector(".prop.sway .vis");
+      if (target) target.style.animationDuration = "1.1s";
+    }
+  }
+}
+
+/* ================= 主引擎（与原版规则一致） ================= */
+function pickText(node){
+  var text = node.text;
+  if (node.textDom) node.textDom.forEach(function(td){ if (adv.dom >= td.min) text = td.text; });
+  if (node.extraIf && adv.flags[node.extraIf.flag]) text += "\n" + node.extraIf.text;
+  if (node.extraIf2 && adv.flags[node.extraIf2.flag]) text += "\n" + node.extraIf2.text;
+  return text;
+}
+function showNode(id, opts){
+  opts = opts || {};
+  var node = ADV_NODES[id];
+  if (!node) return;
+  var from = adv.node;
+  adv.node = id;
+  if (!opts.restore){
+    adv.steps++;
+    if (from && from !== id){
+      var e = from + ">" + id;
+      if (SAVE.edges.indexOf(e) < 0) SAVE.edges.push(e);
+    }
+  }
+  markVisited(id);
+  for (var ci=0; ci<ADV_CHECKPOINTS.length; ci++){
+    if (ADV_CHECKPOINTS[ci].id === id && !adv.cps[id]){
+      adv.cps[id] = true;
+      adv.snaps[id] = { flags: JSON.parse(JSON.stringify(adv.flags)), clues: JSON.parse(JSON.stringify(adv.clues)), steps: adv.steps, dom: adv.dom };
+    }
+  }
+  renderScene(id, node);
+  renderDom(node);
+  bubbleEl.classList.toggle("ending", !!node.end);
+  whoEl.textContent = node.who;
+  var text = pickText(node);
+  choicesEl.innerHTML = "";
+  if (node.end){
+    typeStart(text);
+    finishEnding(node);
+  } else if (PERF[id] && !opts.restore){
+    typeStart(text);
+    startPerf(id, node, function(){ buildChoices(id, node); });
+  } else {
+    typeStart(text);
+    buildChoices(id, node);
+  }
+  renderMeta();
+  snapshotRun(); persist();
+}
+function buildChoices(id, node){
+  choicesEl.innerHTML = "";
+  clearCount();
+  if (node.end) return;
+  if (node.choices){
+    $("hudState").textContent = "剧情进行中";
+    var btns = [], picked = false;
+    node.choices.forEach(function(c, ci){
+      if ((c.need && !adv.clues[c.need]) || (c.need2 && !adv.clues[c.need2])){
+        var pb = document.createElement("button");
+        pb.type = "button"; pb.className = "choice"; pb.disabled = true;
+        pb.textContent = "？？？（缺少线索）";
+        choicesEl.appendChild(pb); btns.push(pb);
+        return;
+      }
+      if (c.needFlag && !adv.flags[c.needFlag]) return;
+      if (c.noFlag && adv.flags[c.noFlag]) return;
+      if (typeof c.needDomMax === "number" && adv.dom > c.needDomMax) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "choice" + (c.flash ? " flash" : "");
+      b.style.animationDelay = (70*ci) + "ms";
+      b.disabled = true;
+      if (c.need || c.needFlag) {
+        var tg = document.createElement("span"); tg.className = "tag"; tg.textContent = c.flash ? "闪回" : "线索";
+        b.appendChild(tg);
+      }
+      b.appendChild(document.createTextNode(c.t));
+      if (c.sub){
+        var sm = document.createElement("small"); sm.textContent = c.sub; b.appendChild(sm);
+      }
+      onTap(b, function(){
+        if (picked) return; picked = true;
+        clearCount();
+        btns.forEach(function(x){ x.disabled = true; x.classList.toggle("dim", x !== b); });
+        b.classList.add("picked");
+        setTimeout(function(){ applyChoice(c); }, reduced ? 0 : 200);
+      });
+      btns.push(b); choicesEl.appendChild(b);
+    });
+    whenTyped(function(){ btns.forEach(function(x){ if (!picked && x.textContent.indexOf("缺少线索") < 0) x.disabled = false; }); });
+    if (node.boss){
+      whenTyped(function(){
+        if (picked) return;
+        countBar.hidden = false;
+        var t0 = Date.now(), lastSec = -1;
+        countTimer = setInterval(function(){
+          if (picked){ clearCount(); return; }
+          var left = 12000 - (Date.now() - t0);
+          if (left <= 0){
+            clearCount(); picked = true;
+            btns.forEach(function(x){ x.disabled = true; x.classList.add("dim"); });
+            adv.dom = Math.max(0, Math.min(100, adv.dom + 12));
+            renderDom(node);
+            msgEl.textContent = "你沉默得太久了——她的声音又渗进来一层。（支配度 +12%）";
+            var g0 = node.choices[0].go, shared = true;
+            node.choices.forEach(function(c){ if (c.go !== g0) shared = false; });
+            var dest = shared ? g0 : "endPet";
+            if (adv.dom >= 100 && ADV_NODES[dest] && !ADV_NODES[dest].end) dest = "endPet";
+            setTimeout(function(){ showNode(dest); }, reduced ? 60 : 650);
+            return;
+          }
+          countFill.style.transform = "scaleX(" + (left/12000) + ")";
+          var sec = Math.ceil(left/1000);
+          if (sec !== lastSec){ lastSec = sec; countTxt.textContent = "她的注视 " + sec + " 秒 · 沉默也算回答"; }
+        }, 100);
+      });
+    }
+  } else if (node.next){
+    $("hudState").textContent = "剧情进行中";
+    var nb = document.createElement("button");
+    nb.type = "button"; nb.className = "choice"; nb.textContent = "继续 ▶"; nb.disabled = true;
+    onTap(nb, function(){ showNode(node.next); });
+    choicesEl.appendChild(nb);
+    whenTyped(function(){ nb.disabled = false; });
+  }
+  renderMeta();
+}
+function applyChoice(c){
+  if (c.clue && SEARCHES[c.clue] && !adv.clues[c.clue]){
+    startSearch(c.clue, c.go, c);
+    return;
+  }
+  if (c.set) adv.flags[c.set] = true;
+  if (c.clue && !adv.clues[c.clue]){
+    adv.clues[c.clue] = true;
+    toast("获得线索：" + ADV_CLUES[c.clue], 2000);
+  }
+  if (typeof c.dom === "number" && c.dom) adv.dom = Math.max(0, Math.min(100, adv.dom + c.dom));
+  var dest = c.go;
+  if (adv.dom >= 100 && ADV_NODES[dest] && !ADV_NODES[dest].end) dest = "endPet";
+  showNode(dest);
+}
+function finishEnding(node){
+  var e = ADV_ENDINGS[node.end];
+  var fresh = !SAVE.endings[node.end];
+  SAVE.endings[node.end] = true;
+  $("hudState").textContent = "结局：" + e.name;
+  msgEl.innerHTML = "";
+  msgEl.textContent = (e.note || (e.death ? "你死了。" : "你活了下来。")) +
+    (fresh ? " 新结局已记入收集（" + endCount() + " / " + Object.keys(ADV_ENDINGS).length + "）！" : " 这个结局你已经收集过了。") +
+    "点「从头再来」换条路线，或用下方「从章节重开」跳回关键章节——线索和旗标会按当时恢复。";
+  $("btnRestart").hidden = false;
+  $("btnExtra").hidden = false;
+  renderMeta(); snapshotRun(); persist();
+  var big = $("endCardBig");
+  big.classList.toggle("bad", !!(e.death || e.tag));
+  $("endStamp").innerHTML = e.death ? "死亡<br/>结局" : (e.tag ? e.tag + "<br/>结局" : "结局<br/>达成");
+  $("endName").textContent = e.name;
+  $("endNote").textContent = e.note || (e.death ? "这条路走到了尽头——换个选择，也许能活下去。" : "你活了下来。这条路的故事，到这里告一段落。");
+  $("endCount").textContent = "结局收集 " + endCount() + " / " + Object.keys(ADV_ENDINGS).length + (fresh ? " · 新解锁！" : "");
+  setTimeout(function(){ $("endOverlay").hidden = false; }, reduced ? 60 : 900);
+}
+
+/* ================= 开局 / 章节 ================= */
+function resetRun(){
+  adv.flags = {}; adv.clues = {}; adv.cps = {}; adv.snaps = {}; adv.dom = 0; adv.steps = 0;
+  endSearch(); clearCount();
+  $("endOverlay").hidden = true;
+  $("btnRestart").hidden = true;
+}
+function startMain(){
+  resetRun(); adv.started = true;
+  $("btnMain").hidden = true; $("btnExtra").hidden = true; $("btnContinue").hidden = true;
+  msgEl.textContent = "入职手续办好了。从这一刻起，你的每个选择都算数。";
+  showNode("start");
+}
+function startExtra(){
+  resetRun(); adv.started = true;
+  $("btnMain").hidden = true; $("btnExtra").hidden = true; $("btnContinue").hidden = true;
+  msgEl.textContent = "一封没有署名的信，一场全镇晚饭保卫战——电次和波奇塔已经等你了。";
+  showNode("smellStart");
+}
+function startFrom(cpId){
+  var snap = adv.snaps[cpId];
+  adv.started = true;
+  chaptersOpen = false;
+  if (snap){
+    adv.flags = JSON.parse(JSON.stringify(snap.flags));
+    adv.clues = JSON.parse(JSON.stringify(snap.clues));
+    adv.steps = snap.steps; adv.dom = snap.dom || 0;
+    var keep = false;
+    ADV_CHECKPOINTS.forEach(function(cp){
+      if (cp.id === cpId) keep = true;
+      else if (keep){ delete adv.cps[cp.id]; delete adv.snaps[cp.id]; }
+    });
+  } else { adv.flags = {}; adv.clues = {}; adv.steps = 0; adv.dom = 0; }
+  endSearch(); clearCount();
+  $("endOverlay").hidden = true;
+  $("btnMain").hidden = true; $("btnExtra").hidden = true; $("btnContinue").hidden = true;
+  $("btnRestart").hidden = false;
+  msgEl.textContent = "已从章节重开。";
+  showNode(cpId);
+}
+function continueRun(){
+  var r = SAVE.run;
+  if (!r) return;
+  adv.started = true;
+  adv.flags = r.flags || {}; adv.clues = r.clues || {}; adv.steps = r.steps || 0;
+  adv.cps = r.cps || {}; adv.snaps = r.snaps || {}; adv.dom = r.dom || 0;
+  $("btnMain").hidden = true; $("btnExtra").hidden = true; $("btnContinue").hidden = true;
+  $("btnRestart").hidden = false;
+  msgEl.textContent = "回到上次的那一幕。";
+  showNode(r.node, { restore:true });
+}
+onTap($("btnChapters"), function(){ chaptersOpen = !chaptersOpen; renderChapters(); });
+onTap($("btnMain"), startMain);
+onTap($("btnExtra"), startExtra);
+onTap($("btnRestart"), startMain);
+onTap($("btnContinue"), continueRun);
+onTap($("btnEndRestart"), startMain);
+onTap($("btnEndClose"), function(){ $("endOverlay").hidden = true; });
+onTap($("btnEndGallery"), function(){ $("endOverlay").hidden = true; openGallery(); });
+
+/* ================= 结局图鉴 ================= */
+var END_HINTS = {
+  e_betray: "提示：在八楼，把同伴交出去试试。",
+  e_dawn: "提示：在八楼，有人需要你回头断后。",
+  e_truth: "提示：深夜走廊，对她说出那句心里话。",
+  e_solo: "提示：决战时，一个人绕后单挑。",
+  e_good: "提示：决战时，跟大家一起上。",
+  e_secret: "提示：集齐两条心意线索，决战前先绕去咖啡馆。",
+  e_rebel: "提示：在办公室里，把支配度压到 55% 以下再回答。",
+  e_together: "提示：在最后的对峙里，扯断自己的契约线。",
+  e_pet: "提示：在办公室里，彻底顺从她。",
+  e_smell_good: "提示：番外篇里，把晚饭送回全镇人手里。",
+  e_smell_bad: "提示：番外篇里，独吞赏金面包试试。"
+};
+function endNodeText(endId){
+  for (var k in ADV_NODES) if (ADV_NODES[k].end === endId) return ADV_NODES[k].text || "";
+  return "";
+}
+function openGallery(){
+  var grid = $("endsGrid"); grid.innerHTML = "";
+  $("gallerySub").textContent = "已收集 " + endCount() + " / " + Object.keys(ADV_ENDINGS).length + " · 解锁的卡能回放那一幕的第一句";
+  Object.keys(ADV_ENDINGS).forEach(function(k){
+    var e = ADV_ENDINGS[k], got = !!SAVE.endings[k];
+    var card = document.createElement("div");
+    card.className = "end-card" + (got ? " got" : "") + (got && (e.death || e.tag) ? " bad" : "");
+    if (got){
+      var first = endNodeText(k).split("\n")[0];
+      if (first.length > 42) first = first.slice(0, 42) + "…";
+      card.innerHTML = "";
+      var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = e.name; card.appendChild(nm);
+      var rp = document.createElement("div"); rp.className = "rp"; rp.textContent = "「" + first + "」"; card.appendChild(rp);
+      var st = document.createElement("span"); st.className = "stamp-mini";
+      st.textContent = e.death ? "死亡结局" : (e.tag || "已收集");
+      card.appendChild(st);
+    } else {
+      card.innerHTML = '<div class="sil">？？？</div>';
+      var rp2 = document.createElement("div"); rp2.className = "rp"; rp2.textContent = END_HINTS[k] || ""; card.appendChild(rp2);
+    }
+    grid.appendChild(card);
+  });
+  $("gallerySheet").hidden = false;
+}
+onTap($("btnGallery"), openGallery);
+
+/* ================= 路线图 ================= */
+function buildMap(){
+  var layers = {};
+  function bfs(startId){
+    var depth = {}; depth[startId] = 0;
+    var q = [startId];
+    while (q.length){
+      var cur = q.shift(), n = ADV_NODES[cur];
+      if (!n) continue;
+      var nexts = [];
+      if (n.next) nexts.push(n.next);
+      if (n.choices) n.choices.forEach(function(c){ nexts.push(c.go); });
+      nexts.forEach(function(nx){
+        if (ADV_NODES[nx] && depth[nx] === undefined){ depth[nx] = depth[cur] + 1; q.push(nx); }
+      });
+    }
+    return depth;
+  }
+  var dMain = bfs("start"), dExtra = bfs("smellStart");
+  var pos = {};
+  function layout(depthMap, yOff){
+    var byDepth = {};
+    Object.keys(depthMap).forEach(function(id){
+      var d = depthMap[id];
+      (byDepth[d] = byDepth[d] || []).push(id);
+    });
+    var maxD = Math.max.apply(null, Object.keys(byDepth).map(Number));
+    var maxRow = 0;
+    Object.keys(byDepth).forEach(function(d){
+      if (byDepth[d].length - 1 > maxRow) maxRow = byDepth[d].length - 1;
+      byDepth[d].forEach(function(id, i){
+        pos[id] = { x: 30 + i * 38, y: yOff + Number(d) * 30 };
+      });
+    });
+    return { w: 30 + maxRow * 38 + 30, h: yOff + (maxD + 1) * 30 };
+  }
+  var a = layout(dMain, 20);
+  var b = layout(dExtra, a.h + 26);
+  var W = Math.max(a.w, b.w), H = b.h + 14;
+  var visitedSet = {}; SAVE.visited.forEach(function(v){ visitedSet[v] = true; });
+  var edgeSet = {}; SAVE.edges.forEach(function(e){ edgeSet[e] = true; });
+  var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="分支路线图">';
+  Object.keys(ADV_NODES).forEach(function(id){
+    var n = ADV_NODES[id]; if (!pos[id]) return;
+    var nexts = [];
+    if (n.next) nexts.push(n.next);
+    if (n.choices) n.choices.forEach(function(c){ nexts.push(c.go); });
+    nexts.forEach(function(nx){
+      if (!pos[nx]) return;
+      var hot = edgeSet[id + ">" + nx];
+      s += '<line x1="' + pos[id].x + '" y1="' + pos[id].y + '" x2="' + pos[nx].x + '" y2="' + pos[nx].y + '" stroke="' + (hot ? "#e8a33d" : "rgba(140,140,160,.28)") + '" stroke-width="' + (hot ? 2.2 : 1) + '"/>';
+    });
+  });
+  Object.keys(pos).forEach(function(id){
+    var p = pos[id], cur = adv.node === id, vis = visitedSet[id];
+    var fill = cur ? "#e8a33d" : (vis ? "#e8a33d" : "none");
+    var stroke = cur ? "#fff" : (vis ? "#e8a33d" : "rgba(150,150,170,.6)");
+    s += '<g data-node="' + id + '" style="cursor:pointer">' +
+      (cur ? '<circle cx="' + p.x + '" cy="' + p.y + '" r="10" fill="none" stroke="#e8a33d" stroke-width="1.6" opacity=".7"/>' : "") +
+      '<circle cx="' + p.x + '" cy="' + p.y + '" r="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.6"/>' +
+      '<circle cx="' + p.x + '" cy="' + p.y + '" r="13" fill="transparent"/></g>';
+  });
+  s += "</svg>";
+  $("mapBox").innerHTML = s;
+  $("mapInfo").textContent = adv.node ? "当前所在：" + ((ADV_SCENE[adv.node] || {}).label || adv.node) : "还没出发——金点是你走过的地方。";
+  var gs = $("mapBox").querySelectorAll("g[data-node]");
+  for (var i=0;i<gs.length;i++){
+    (function(g){
+      onTap(g, function(){
+        var id = g.getAttribute("data-node");
+        var sc = ADV_SCENE[id];
+        $("mapInfo").textContent = (sc ? sc.label : id) + (visitedSet[id] ? " · 你走过这一幕" : " · 还没走过这一幕");
+      });
+    })(gs[i]);
+  }
+}
+onTap($("btnMap"), function(){ buildMap(); $("mapSheet").hidden = false; });
+document.querySelectorAll("[data-close]").forEach(function(b){
+  onTap(b, function(){ $(b.getAttribute("data-close")).hidden = true; });
+});
+
+/* ================= 初始化 ================= */
+loadSave();
+heroSpr.innerHTML = sprHTML("makimaV", HERO_SCALE);
+renderMeta();
+renderDom(null);
+if (SAVE.run){
+  $("btnContinue").hidden = false;
+  $("btnContinue").textContent = "继续上次进度 · " + ((ADV_SCENE[SAVE.run.node] || {}).label || "进行中");
+  msgEl.textContent = "上次的故事停在半路——点「继续上次进度」接着走，或重新开局。";
+}
+</script>
+</body>
+</html>
