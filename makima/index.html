@@ -182,6 +182,7 @@
       .tag.dom { background: var(--gold); color: #fff; }
       .tag.spot { background: var(--good); color: #fff; }
       .pips { display: flex; gap: 6px; margin-top: 7px; }
+      .pips[hidden] { display: none; }
       .pips .pip { font-size: 12px; font-weight: 900; background: #e7dcc8; color: #6b5636; border-radius: 8px; padding: 3px 9px; }
       .pips .pip.done { background: var(--good); color: #fff; }
       .pips .pip.now { outline: 2px solid var(--gold); }
@@ -7372,7 +7373,10 @@ function renderBubble() {
   stageEl.classList.toggle("reverse", !!o.reverse);
   stageEl.classList.toggle("swipeMode", o.type === "swipe");
   $("swipeHint").textContent = o.type === "swipe" ? SWIPE_ARROWS[o.dir] + "　在舞台上" + SWIPES[o.dir] + "　" + SWIPE_ARROWS[o.dir] : "";
-  /* 小签：组合令显示要做的顺序（已按反令换算），连点显示进度 */
+  /* 小签：先彻底清空上轮残留（子节点＋隐藏），再按当前命令重建——
+     单步命令时区域必须为空，绝不能把上轮组合令的步骤签留给玩家看 */
+  bubPips.innerHTML = "";
+  bubPips.hidden = true;
   if (o.type === "combo") {
     bubPips.hidden = false;
     bubPips.innerHTML = o.effSeq.map(function (a, i) {
@@ -7381,7 +7385,7 @@ function renderBubble() {
   } else if (o.type === "multi" && !o.fake) {
     bubPips.hidden = false;
     bubPips.innerHTML = '<span class="pip now">连点 ' + o.tapCount + " / " + o.tapNeed + "</span>";
-  } else bubPips.hidden = true;
+  }
   /* 注视垫：只有「看着我」时出现 */
   gazePad.classList.toggle("show", o.type === "gaze");
   gazePadTxt.textContent = o.fake && !o.impostor ? "别 按 · 这 是 假 令" : "按 住 · 看 着 她";
@@ -7499,6 +7503,22 @@ function genOrder() {
   }
   return o;
 }
+/* 轮次级 UI 统一复位：每轮新命令渲染前调用一次，清掉上一轮的一切残留——
+   步骤小签、倒计时环的进度与警告色、注视垫填充、长按填充、连点角标、漂分残影。
+   覆盖所有切轮路径（组合/单步/反令/支配/加时/重开/过场返回），renderBubble 随后按当前命令重建。 */
+function resetRoundUi() {
+  bubPips.innerHTML = "";
+  bubPips.hidden = true;
+  ringWrap.style.setProperty("--p", 1);
+  ringWrap.classList.remove("warn", "urgent");
+  gazeFill.style.width = "0%";
+  actBtns.forEach(function (b) {
+    var f = b.querySelector(".holdfill"); if (f) f.style.width = "0%";
+    var bd = b.querySelector(".tapbadge"); if (bd) bd.hidden = true;
+    b.classList.remove("target");
+  });
+  floatEl.classList.remove("go");
+}
 function nextRound() {
   if (!G || !G.playing) return;
   if (G.mode === "story" && G.cleared >= 20) { finishGame(true); return; }
@@ -7512,6 +7532,7 @@ function nextRound() {
   G.order = genOrder();
   G.grace = 0.35; G.tickAt = 0.35; G.holdProg = 0; G.pressedAct = null; G.padHeld = false;
   hidePeekers();
+  resetRoundUi();
   var o = G.order;
   if (o.fake && !o.impostor) {
     showPeeker(o.speaker, Math.random() < 0.5 ? "L" : "R");
