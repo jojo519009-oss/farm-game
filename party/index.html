@@ -7416,10 +7416,11 @@ drawSprite(g, m.anim.frame(), m.x == null? m.canvas.width / 2: m.x, m.y == null?
 }
 TF.tick();
 if (SCENE) {
-if (SCENE.update) SCENE.update(dt, ts);
+var sc = SCENE;
+if (sc.update) sc.update(dt, ts);
 var sg = stageCtx;
 sg.clearRect(0, 0, 390, 430);
-if (SCENE.draw) SCENE.draw(sg);
+if (SCENE && SCENE.draw) SCENE.draw(sg);
 }
 }
 requestAnimationFrame(rafLoop);
