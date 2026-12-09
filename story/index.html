@@ -446,15 +446,18 @@ function onTap(el, fn){
 
 /* ================= 精灵原帧 ================= */
 var SPR_H = {};
-/* 精灵条统一 512×44（玛奇玛原 46 行：待机帧内容都在第 3–46 行，已把整条上移 2 行
-   归一到 44 行，画面落点不变；旧 46 行是全场唯一与众不同的高度，真机上只有她不显示） */
+/* 精灵条统一规格：512×44、RGBA、同一种编码器重制（PIL 默认 zlib 级别）。
+   教训：原图由合成管线以最高压缩（zlib 78da）写出，真机 WebKit 上整张不绘制
+   （只剩空框＋影子＋名牌，桌面 Chromium/WebKitGTK 均复现不出）；玛奇玛上轮单独
+   重编码（789c）后真机恢复，其余人随后被证实同病。故全员按玛奇玛的有效规格
+   统一重制并换 -v2 新文件名绕开真机旧缓存，像素内容逐字节未动。 */
 /* 主角立绘倍率：2.8 倍时精灵高 123px，
    连同阴影与名牌，头顶距舞台上沿仍留 110px 以上空隙，任何场次都不贴边、不被舞台边框裁切 */
 var HERO_SCALE = 2.8;
 function sprHTML(name, scale){
   var h = SPR_H[name] || 44, w = 32;
   var dw = w*scale, dh = h*scale;
-  return '<div class="spr" style="width:'+dw+'px;height:'+dh+'px"><img data-spr="'+name+'" src="assets/sprites/'+name+'.png" alt="" draggable="false" style="width:'+(512*scale)+'px;height:'+dh+'px"></div>';
+  return '<div class="spr" style="width:'+dw+'px;height:'+dh+'px"><img data-spr="'+name+'" src="assets/sprites/'+name+'-v2.png" alt="" draggable="false" style="width:'+(512*scale)+'px;height:'+dh+'px"></div>';
 }
 /* 精灵帧动画改由 CSS 关键帧驱动（transform 百分比，合成层执行），
    不再有每 260ms 全页 querySelectorAll + 逐个写 style 的 JS 定时器。
@@ -463,7 +466,7 @@ document.addEventListener("visibilitychange", function(){
   document.body.classList.toggle("doc-hidden", document.hidden);
 });
 ["makima","denji","power","aki","himeno","kishibe","rezeV","kobeni","pochita","beam","violence","angel"].forEach(function(n){
-  var im = new Image(); im.src = "assets/sprites/" + n + ".png";
+  var im = new Image(); im.src = "assets/sprites/" + n + "-v2.png";
 });
 function setAct(on){
   var imgs = document.querySelectorAll("#heroSpr img, #cast img");
