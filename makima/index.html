@@ -7212,11 +7212,11 @@ function makeAnimator(container, scale) {
     if (!a.char || !a.key) return;
     var anim = a.char.ANIMS[a.key]; if (!anim) return;
     var fr = anim.frames[a.idx]; if (!fr) return;
-    var img = a.char.compose(fr.layers);
-    if (img !== a.frame) {
-      a.frame = img;
+    var sp = unwrapSprite(a.char.compose(fr.layers));
+    if (sp.img !== a.frame) {
+      a.frame = sp.img;
       a.ctx.clearRect(0, 0, cv.width, cv.height);
-      a.ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      a.ctx.drawImage(sp.img, sp.ox, 0, a.char.PW, a.char.PH, 0, 0, cv.width, cv.height);
     }
   };
   animators.push(a);
@@ -7244,13 +7244,21 @@ function stepAnimators(dt) {
     a.draw();
   }
 }
+/* 精灵合成结果归一：9 人 compose 直接返回 PW×PH 画布；天使/比姆/波奇塔返回
+   { img, ox }（图层可越出逻辑画布，ox 是逻辑原点在成图内的横向偏移）。
+   两个绘制入口（舞台 animator / 头像特写）一律先过这里拆包，
+   按逻辑坐标裁切时把 ox 加回源 x——否则对象喂给 drawImage 直接抛 TypeError。 */
+function unwrapSprite(res) {
+  if (res && res.img) return { img: res.img, ox: res.ox || 0 };
+  return { img: res, ox: 0 };
+}
 /* 头像特写（计时光环 / 眼睛特写共用原帧裁切） */
 function drawHead(dstCtx, charId, sx, sy, sw, sh, dw, dh) {
   var ch = CHARS[charId]; if (!ch) return;
-  var img = ch.compose(ch.ANIMS.idle.frames[0].layers);
+  var sp = unwrapSprite(ch.compose(ch.ANIMS.idle.frames[0].layers));
   dstCtx.imageSmoothingEnabled = false;
   dstCtx.clearRect(0, 0, dw, dh);
-  dstCtx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+  dstCtx.drawImage(sp.img, sx + sp.ox, sy, sw, sh, 0, 0, dw, dh);
 }
 
 /* ---------------- DOM ---------------- */
