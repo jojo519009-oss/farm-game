@@ -7034,6 +7034,34 @@ function sfxBark() {
 function sfxSnap() { noiseBurst(0.05, 0.25); tone(1500, 0.1, "sine", 0.1, 2400, 0.03); }
 function sfxCoin() { tone(1568, 0.09, "square", 0.09); tone(2093, 0.16, "square", 0.09, null, 0.07); }
 
+/* ================= 打包语音（预生成音频 · 无英文 TTS 的设备靠它发声） =================
+   台词在构建期由 Piper 神经 TTS（en-US Amy 女声 / Ryan 男声，非真人克隆）逐句生成，
+   与 LEVELS 全部任务台词一一映射；播放优先级：打包音频 → 设备 speechSynthesis → 显示原文。 */
+var AUDIO_MAP = {"A b-burger... p-please, a burger...":{"f":"f001.mp3"},"A c-cake... I-I want a cake...":{"f":"f002.mp3"},"A cola with ice, please.":{"m":"m001.mp3"},"A cola with ice. And a burger.":{"m":"m002.mp3"},"A cola. No ice.":{"m":"m003.mp3"},"A sandwich. And two cakes.":{"m":"m004.mp3"},"A-are you o-okay?":{"f":"f003.mp3"},"Aki is so serious, right? I want two cookies.":{"f":"f004.mp3"},"And a cake! More cake!":{"f":"f005.mp3"},"And cake! More cake!":{"f":"f006.mp3"},"Are you free today?":{"f":"f007.mp3"},"Are you hungry, Power?":{"f":"f008.mp3"},"Are you hungry?":{"m":"m005.mp3"},"Are you okay?":{"f":"f009.mp3"},"B-bread and... and w-water...":{"f":"f010.mp3"},"Bread! I want bread!":{"m":"m006.mp3"},"Bring me tea! Tea for me!":{"f":"f011.mp3"},"Bring me three cookies, but only one coffee.":{"f":"f012.mp3"},"Bring me two sandwiches!":{"f":"f013.mp3"},"Bring me two teas and one cake, please.":{"f":"f014.mp3"},"Cake! Cake!":{"m":"m007.mp3"},"Close the window and turn on the lamp.":{"f":"f015.mp3"},"Coffee, please.":{"m":"m008.mp3"},"Cola! I want a cola!":{"m":"m009.mp3"},"Cookies! Two cookies!":{"m":"m010.mp3"},"Do you have any cake?":{"f":"f016.mp3"},"Do you like cake?":{"m":"m011.mp3"},"Do you like peace?":{"m":"m012.mp3"},"Do you want a burger?":{"f":"f017.mp3"},"Do you want any juice?":{"f":"f018.mp3"},"Do you want coffee?":{"f":"f019.mp3"},"Donut! I want a donut!":{"m":"m013.mp3"},"First close the door, then sit down.":{"f":"f020.mp3"},"First ring the bell, then open the window.":{"f":"f021.mp3"},"Ghosts are not scary, you know. I want a juice.":{"f":"f022.mp3"},"Give me a coffee.":{"m":"m014.mp3"},"Give me a donut! Now!":{"f":"f023.mp3"},"Give me milk! I am the great Power!":{"f":"f024.mp3"},"Give me the blue cup, not the red cup.":{"f":"f025.mp3"},"Give me the red book, not the blue one.":{"f":"f026.mp3"},"Give me three burgers!":{"f":"f027.mp3"},"Give me three cookies.":{"m":"m015.mp3"},"Give me two donuts!":{"f":"f028.mp3"},"Give me two sandwiches, please.":{"m":"m016.mp3"},"Give me water, please.":{"m":"m017.mp3"},"How many colas?":{"m":"m018.mp3"},"I am a little hungry. I want bread and milk.":{"f":"f029.mp3"},"I am fine, thank you.":{"f":"f030.mp3"},"I am very hungry.":{"m":"m019.mp3"},"I don't want a donut. I want a cookie.":{"f":"f031.mp3"},"I don't want any cola. I want some water.":{"f":"f032.mp3"},"I don't want any donuts. I want some cookies.":{"f":"f033.mp3"},"I don't want any juice. I want some cookies.":{"f":"f034.mp3"},"I don't want any tea. I want some milk.":{"f":"f035.mp3"},"I don't want coffee. I want tea.":{"f":"f036.mp3"},"I don't want one cake. I want two cakes.":{"f":"f037.mp3"},"I don't want tea. I want coffee, please.":{"f":"f038.mp3"},"I don't want the red cup. I want the blue cup.":{"f":"f039.mp3"},"I don't want two colas. I want one cola.":{"f":"f040.mp3"},"I had a long day. I want a sandwich and a coffee.":{"f":"f041.mp3"},"I want a burger, please.":{"f":"f042.mp3"},"I want a burger.":{"m":"m020.mp3"},"I want a cake.":{"f":"f043.mp3","m":"m021.mp3"},"I want a coffee, please.":{"f":"f044.mp3"},"I want a cola!":{"f":"f045.mp3","m":"m022.mp3"},"I want a cola.":{"f":"f046.mp3"},"I want a cookie and a cola!":{"f":"f047.mp3"},"I want a donut and a cola.":{"m":"m023.mp3"},"I want a donut, please.":{"m":"m024.mp3"},"I want a donut.":{"f":"f048.mp3"},"I want a juice, please.":{"m":"m025.mp3"},"I want a juice.":{"f":"f049.mp3"},"I want a sandwich and a juice.":{"m":"m026.mp3"},"I want a sandwich, please.":{"m":"m027.mp3"},"I want a sandwich!":{"m":"m028.mp3"},"I want a sandwich.":{"f":"f050.mp3","m":"m029.mp3"},"I want bread and a burger!":{"f":"f051.mp3"},"I want bread and tea.":{"m":"m030.mp3"},"I want bread and water.":{"f":"f052.mp3"},"I want bread, not cake.":{"f":"f053.mp3"},"I want bread, please.":{"m":"m031.mp3"},"I want cake.":{"m":"m032.mp3"},"I want juice, not cola.":{"f":"f054.mp3"},"I want juice, please.":{"f":"f055.mp3"},"I want juice!":{"m":"m033.mp3"},"I want milk and bread.":{"m":"m034.mp3"},"I want milk, please.":{"f":"f056.mp3"},"I want milk.":{"m":"m035.mp3"},"I want more cake.":{"f":"f057.mp3"},"I want some bread.":{"f":"f058.mp3"},"I want some cake, please.":{"f":"f059.mp3"},"I want some cookies.":{"f":"f060.mp3"},"I want some juice, please.":{"f":"f061.mp3"},"I want some sandwiches.":{"f":"f062.mp3"},"I want tea, not coffee. And a cake.":{"f":"f063.mp3"},"I want tea, not coffee. And no cake.":{"f":"f064.mp3"},"I want tea, please.":{"f":"f065.mp3"},"I want tea!":{"m":"m036.mp3"},"I want that blue cup.":{"f":"f066.mp3"},"I want the red cup. Not the blue one.":{"m":"m037.mp3"},"I want three burgers!":{"m":"m038.mp3"},"I want three donuts!":{"f":"f067.mp3"},"I want two burgers and a cola, please.":{"m":"m039.mp3"},"I want two burgers.":{"m":"m040.mp3"},"I want two cakes and a juice!":{"f":"f068.mp3"},"I want two cakes, please.":{"f":"f069.mp3"},"I want two cookies.":{"m":"m041.mp3"},"I want two donuts, please.":{"f":"f070.mp3"},"I want water, please.":{"m":"m042.mp3"},"I-I want a-a coffee, p-please...":{"f":"f071.mp3"},"Ice or no ice?":{"m":"m043.mp3"},"Is there any milk?":{"f":"f072.mp3"},"It is raining outside. I want a hot coffee.":{"f":"f073.mp3"},"It wants: Bread.":{"f":"f074.mp3"},"It wants: Burger.":{"f":"f075.mp3"},"It wants: Cake.":{"f":"f076.mp3"},"It wants: Cola.":{"f":"f077.mp3"},"It wants: Cookie.":{"f":"f078.mp3"},"It wants: Donut.":{"f":"f079.mp3"},"It wants: Juice.":{"f":"f080.mp3"},"It wants: Milk.":{"f":"f081.mp3"},"It wants: Sandwich.":{"f":"f082.mp3"},"It wants: Tea.":{"f":"f083.mp3"},"J-juice... I want j-juice, please...":{"f":"f084.mp3"},"M-milk... I want m-milk, please...":{"f":"f085.mp3"},"Milk! I want milk!":{"m":"m044.mp3"},"No, I want a sandwich.":{"f":"f086.mp3"},"No, I want some tea.":{"f":"f087.mp3"},"No, I want tea.":{"f":"f088.mp3"},"Not a burger. I want a sandwich.":{"f":"f089.mp3"},"Not milk. I want water, please.":{"f":"f090.mp3"},"One cola with ice, one cola, no ice.":{"m":"m045.mp3"},"Open the window, but keep the door closed.":{"f":"f091.mp3"},"Peace. And a cake, please.":{"m":"m046.mp3"},"Put the blue cup under the table.":{"m":"m047.mp3"},"Put the book on the table.":{"m":"m048.mp3"},"Put the bread next to the book.":{"m":"m049.mp3"},"Put the cake behind the book.":{"m":"m050.mp3"},"Put the cola under the table.":{"m":"m051.mp3"},"Put the cookie behind the book.":{"m":"m052.mp3"},"Put the juice behind the book.":{"m":"m053.mp3"},"Put the juice under the table.":{"m":"m054.mp3"},"Put the red cup next to the book.":{"m":"m055.mp3"},"Put the sandwich on the table.":{"m":"m056.mp3"},"Put the tea on the table.":{"m":"m057.mp3"},"Ring the bell twice, not three times.":{"f":"f092.mp3"},"Sit down first, then read the red book.":{"f":"f093.mp3"},"T-tea... I want t-tea, please...":{"f":"f094.mp3"},"T-two c-cakes... p-please...":{"f":"f095.mp3"},"T-two cookies... p-please...":{"f":"f096.mp3"},"T-two d-donuts... please...":{"f":"f097.mp3"},"Tea, please. I like tea.":{"m":"m058.mp3"},"The book is on the table.":{"m":"m059.mp3"},"The cup is under the table.":{"m":"m060.mp3"},"The new cake looks good. I want two cakes.":{"f":"f098.mp3"},"The weather is nice today. I want a coffee.":{"f":"f099.mp3"},"This café is my favorite place. I want a cake.":{"f":"f100.mp3"},"Three cookies and a coffee.":{"m":"m061.mp3"},"Turn off the lamp, then open the door.":{"f":"f101.mp3"},"Two burgers! Please!":{"m":"m062.mp3"},"Two colas with ice.":{"m":"m063.mp3"},"Two colas with ice. In blue cups.":{"m":"m064.mp3"},"Two colas. No ice.":{"m":"m065.mp3"},"Two cookies, please.":{"f":"f102.mp3"},"Two teas. In red cups.":{"m":"m066.mp3"},"Um... I-I want a s-sandwich...":{"f":"f103.mp3"},"W-what do you w-want?":{"f":"f104.mp3"},"Water the flower, but do not touch the bell.":{"f":"f105.mp3"},"Water. In the blue cup.":{"m":"m067.mp3"},"What do you want to drink?":{"f":"f106.mp3"},"What do you want, Power?":{"f":"f107.mp3"},"What do you want?":{"f":"f108.mp3","m":"m068.mp3"},"Where is the book?":{"m":"m069.mp3"},"Where is the cup?":{"m":"m070.mp3"},"Which cup do you want?":{"f":"f109.mp3"},"With ice, please.":{"m":"m071.mp3"},"Working with Aki is fun. I want a burger.":{"f":"f110.mp3"},"Yes, I am free today.":{"f":"f111.mp3"},"Yes, I like cake.":{"m":"m072.mp3"},"Yes, I love peace.":{"m":"m073.mp3"},"Yes, I want a burger.":{"f":"f112.mp3"},"Yes, there is some milk.":{"f":"f113.mp3"},"Yes, we have some cake.":{"f":"f114.mp3"},"You look tired. I want a tea, please.":{"f":"f115.mp3"}};
+var curAudio = null;
+function audioNormText(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+function audioGenderOf(charId) { var L = charId ? LEVEL_BY_ID[charId] : null; return (L && L.gender) || "f"; }
+function audioFileFor(text, charId) {
+  var e = AUDIO_MAP[audioNormText(text)];
+  if (!e) return null;
+  return e[audioGenderOf(charId)] || e.f || e.m || null;
+}
+/* 本句有没有声音可放：打包音频或设备 TTS 任一可用 */
+function voiceFor(text, charId) { return !!audioFileFor(text, charId) || ttsAvailable(); }
+function stopAudio() { if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } }
+/* 打包音频与设备 TTS 都发不出声时的最后兜底：把原文亮出来（与无语音设备的既有兜底同款） */
+function revealTextFallback() {
+  try {
+    if (typeof HL !== "undefined") { HL.gen++; stopHighlight(); }
+    if (!G || !G.cur || G.peeked) return;
+    var task = G.cur.task;
+    if (!task || task.t === "clue") return;
+    var txt = document.getElementById("bubbleText");
+    if (txt && txt.classList.contains("hidden")) { txt.textContent = displayTextOf(task); txt.classList.remove("hidden"); }
+    var note = document.getElementById("bubbleNote");
+    if (note && !/没有英文语音/.test(note.textContent || "")) { note.textContent = "这台设备没有英文语音，已直接显示原文。"; note.classList.remove("hidden"); }
+  } catch (e) {}
+}
 /* ================= 语音（speechSynthesis · 按角色人设选声） ================= */
 var enVoice = null, ttsMode = "unknown"; /* ok | novoice | none */
 var charVoices = {}; /* charId -> 该角色专属的系统英文嗓（按性别分池轮换分配） */
@@ -7107,7 +7135,8 @@ function speak(text, rate, pitch, times, slow, charId, hooks) {
   if (save.mute) return Math.min(est, 2600);
   /* 音色是异步加载的：发声前（首次点击链路内）再取一次，没就绪就现挑现分配 */
   if ("speechSynthesis" in window && (!ttsAvailable() || (charId && !charVoices[charId]))) pickVoice();
-  if (!ttsAvailable()) return Math.min(est, 2600);
+  var aFile = audioFileFor(text, charId);
+  if (!aFile && !ttsAvailable()) return Math.min(est, 2600);
   /* 新会话开始前，先把上一个会话的收尾回调结掉（逐词高亮等靠它收尾） */
   if (speakEndHook) { var prevFinish = speakEndHook; speakEndHook = null; try { prevFinish(); } catch (e) {} }
   clearSpeakWatch();
@@ -7120,36 +7149,71 @@ function speak(text, rate, pitch, times, slow, charId, hooks) {
     if (hooks && hooks.end) { try { hooks.end(); } catch (e) {} }
   }
   speakEndHook = finish;
-  try {
-    speechSynthesis.cancel();
-    var v = (charId && charVoices[charId]) || enVoice;
-    for (var i = 0; i < total; i++) {
-      var u = new SpeechSynthesisUtterance(text);
-      u.voice = v; u.lang = v.lang;
-      u.rate = slow ? Math.min(0.75, (rate || 1) * 0.8) : (rate || 1);
-      u.pitch = pitch || 1;
-      u.onend = function () { doneCount++; if (doneCount >= total) finish(); };
-      u.onerror = finish;
-      if (hooks && hooks.boundary) {
-        u.onboundary = (function (hk, seq) {
-          return function (e) { if (speakSeq === seq) { try { hk.boundary(e.charIndex || 0); } catch (err) {} } };
-        })(hooks, mySeq);
+  stopAudio();
+  /* watchdog：按文本长度估算上限，超时自动停一切并推进（音频/TTS 共用） */
+  var cap = Math.min(30000, Math.max(5000, est * 2 + 2500));
+  speakWatchTimer = setTimeout(function () {
+    if (speakSeq !== mySeq || ended) return;
+    stopAudio();
+    try { speechSynthesis.cancel(); } catch (e) {}
+    finish();
+  }, cap);
+  function tryTts() {
+    if (!ttsAvailable()) return false;
+    try {
+      speechSynthesis.cancel();
+      var v = (charId && charVoices[charId]) || enVoice;
+      for (var i = 0; i < total; i++) {
+        var u = new SpeechSynthesisUtterance(text);
+        u.voice = v; u.lang = v.lang;
+        u.rate = slow ? Math.min(0.75, (rate || 1) * 0.8) : (rate || 1);
+        u.pitch = pitch || 1;
+        u.onend = function () { doneCount++; if (doneCount >= total) finish(); };
+        u.onerror = finish;
+        if (hooks && hooks.boundary) {
+          u.onboundary = (function (hk, seq) {
+            return function (e) { if (speakSeq === seq) { try { hk.boundary(e.charIndex || 0); } catch (err) {} } };
+          })(hooks, mySeq);
+        }
+        speechSynthesis.speak(u);
       }
-      speechSynthesis.speak(u);
-    }
-    /* watchdog：按文本长度估算上限，超时自动 cancel 并推进 */
-    var cap = Math.min(30000, Math.max(5000, est * 2 + 2500));
-    speakWatchTimer = setTimeout(function () {
+      return true;
+    } catch (e) { return false; }
+  }
+  if (aFile) {
+    /* 第一级：打包音频。语速用 playbackRate 对齐角色 rate 与慢速重听，音高保持原声；
+       加载/播放失败静默降级到设备 TTS，再不行亮原文，绝不卡流程。 */
+    try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+    var au = new Audio("assets/audio/" + aFile);
+    curAudio = au;
+    try { au.preservesPitch = true; } catch (e) {}
+    var pr = slow ? Math.min(0.75, (rate || 1) * 0.8) : (rate || 1);
+    au.playbackRate = Math.max(0.5, Math.min(1.6, pr));
+    var played = 0, aFailed = false;
+    au.onended = function () {
       if (speakSeq !== mySeq || ended) return;
-      try { speechSynthesis.cancel(); } catch (e) {}
-      finish();
-    }, cap);
-  } catch (e) { finish(); }
+      played++;
+      if (played >= total) { if (curAudio === au) curAudio = null; finish(); return; }
+      try { au.currentTime = 0; var rp = au.play(); if (rp && rp.catch) rp.catch(function () {}); } catch (e) { finish(); }
+    };
+    au.onerror = function () {
+      if (aFailed || speakSeq !== mySeq || ended) return;
+      aFailed = true;
+      if (curAudio === au) curAudio = null;
+      if (!tryTts()) { revealTextFallback(); finish(); }
+    };
+    var pp = null;
+    try { pp = au.play(); } catch (e) { au.onerror(); }
+    if (pp && pp.catch) pp.catch(function () { if (speakSeq === mySeq && !ended) au.onerror(); });
+  } else if (!tryTts()) {
+    finish();
+  }
   return est;
 }
 function stopSpeak() {
-  /* 切关/静音/退出统一走这里：cancel 朗读、清 watchdog、作废挂起回调 */
+  /* 切关/静音/退出统一走这里：cancel 朗读、停打包音频、清 watchdog、作废挂起回调 */
   clearSpeakWatch(); speakEndHook = null;
+  stopAudio();
   try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
   speakSeq++;
 }
@@ -7883,7 +7947,7 @@ function setupBubble(speakerLvl, task, entry) {
   if (task.t === "clue") {
     txt.textContent = "Woof! Woof!"; txt.classList.remove("hidden");
     note.textContent = "它不会说英语——看它闻的方向猜。"; note.classList.remove("hidden");
-  } else if (!ttsAvailable()) {
+  } else if (!voiceFor(speakTextOf(task), speakerLvl.id)) {
     txt.textContent = displayTextOf(task); txt.classList.remove("hidden");
     note.textContent = "这台设备没有英文语音，已直接显示原文。"; note.classList.remove("hidden");
   }
@@ -7891,7 +7955,7 @@ function setupBubble(speakerLvl, task, entry) {
     note.textContent = "（声音闷闷的，竖起耳朵）"; note.classList.remove("hidden");
   }
   var peekBtn = document.getElementById("btnPeek");
-  peekBtn.disabled = task.t === "clue" || !ttsAvailable();
+  peekBtn.disabled = task.t === "clue" || !voiceFor(speakTextOf(task), speakerLvl.id);
   document.getElementById("btnReplay").disabled = task.t === "clue";
 }
 function setWave(on, ms) {
@@ -7990,7 +8054,7 @@ function doSpeak(isReplay) {
   var times = task.repeat || 1;
   var text = speakTextOf(task);
   var hooks = null;
-  if (ttsAvailable() && !save.mute) {
+  if (voiceFor(text, speakerLvl.id) && !save.mute) {
     /* 判定前严防泄题：听令/方位/动作题只亮无字节奏块；
        带真词的高亮只给拼句题的提问句（不泄答案）和已付费看过原文的本题 */
     var reveal = task.t === "build" || G.peeked;
@@ -8187,7 +8251,7 @@ function trayAdd(id) {
       note.classList.remove("hidden");
       /* 加单同样是听力内容：本题判定前气泡只给无字节奏块，不显示原文 */
       var aHooks = null;
-      if (ttsAvailable() && !save.mute) {
+      if (voiceFor(task.addon.text, G.lvl.id) && !save.mute) {
         var aHl = startHighlight(task.addon.text, estSpeakMs(task.addon.text, G.lvl.rate, 1), 1, G.qi, !!G.peeked);
         if (aHl) aHooks = aHl;
       }
@@ -8453,7 +8517,7 @@ function answerDone(ok) {
   if (ok) {
     var gain = 100;
     var firstTry = G.replays === 0 && !G.peeked;
-    if (firstTry && ttsAvailable() && task.t !== "clue") gain += 30;      /* 一次听对 */
+    if (firstTry && (ttsAvailable() || !!audioFileFor(speakTextOf(task), speakerId)) && task.t !== "clue") gain += 30;      /* 一次听对（打包音频同样算听对） */
     if (!G.peeked) gain += Math.min(50, G.streak * 10);                                        /* 连对加成 */
     if (G.peeked) gain = Math.max(40, gain - 30);                                              /* 看原文扣分 */
     if (G.vipTask) { gain *= 2; G.vipTask = false; }                                           /* VIP 事件：本题双倍 */
