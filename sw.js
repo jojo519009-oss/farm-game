@@ -3,7 +3,7 @@
    静态资源（图标 / manifest）缓存优先。改版时同步 bump VER，
    旧缓存会在 activate 时清掉。路径全部相对，兼容根目录与
    子路径（如 GitHub Pages 的 /farm-game/）两种托管。 */
-var VER = "v52";
+var VER = "v53";
 var CACHE = "erico-farm-" + VER;
 var CORE = [
   "./",
