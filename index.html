@@ -3230,6 +3230,77 @@
 <script>!function(){"use strict";try{"function"==typeof window.__diagLayer&&window.__diagLayer("导航扁平化",!0,"已加载")}catch(e){}var css=document.createElement("style");css.textContent=".topnav{position:static;top:auto;transform:none;opacity:1;pointer-events:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;align-items:center;gap:5px;margin:10px 0 14px;padding:6px 8px;border:1.5px solid rgba(201,168,106,.55);border-radius:10px;background:rgba(253,246,224,.96);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 8px rgba(122,74,33,.08);scrollbar-width:none}.topnav.nav-hidden{transform:none;opacity:1;pointer-events:auto}.topnav button{flex:none;min-height:32px;padding:4px 10px;font-size:.8rem;line-height:1.25}@media (max-width:560px){.topnav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;align-items:center;gap:5px;padding:6px}.topnav button{flex:none;width:auto;min-height:30px;padding:3px 10px;font-size:.76rem;letter-spacing:0;white-space:nowrap}}",document.head.appendChild(css)}();</script>
 
 <script>!function(){"use strict";var HKEY="erico-farm-install-hint-v1";function isStandalone(){try{if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)return!0;if(window.matchMedia&&window.matchMedia("(display-mode: fullscreen)").matches)return!0}catch(e){}return!(!window.navigator||!0!==window.navigator.standalone)}if(!isStandalone()){var dismissed=!1;try{dismissed="1"===localStorage.getItem(HKEY)}catch(e){}if(!dismissed){var ua=navigator.userAgent||"",isIOS=/iphone|ipad|ipod/i.test(ua)||/macintosh/i.test(ua)&&"ontouchend"in document,isAndroid=/android/i.test(ua);if(isIOS||isAndroid||/mobile/i.test(ua)){try{"function"==typeof window.__diagLayer&&window.__diagLayer("安装引导",!0,"已加载")}catch(e){}var css=document.createElement("style");css.textContent=".ih-bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:150;box-sizing:border-box;max-width:calc(100vw - 20px);background:#fdf6e0;color:#4a2f14;border:2px solid #c9a86a;border-radius:12px;box-shadow:0 8px 24px rgba(30,18,8,.35);display:flex;align-items:center;gap:10px;padding:9px 10px;font-size:.86rem;line-height:1.45}.ih-bar img{width:34px;height:34px;border-radius:8px;flex:none;image-rendering:pixelated}.ih-bar .ih-txt{flex:1}.ih-go{flex:none;background:#7a4a21;color:#fdf6e0;border:none;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.85rem;cursor:pointer;min-height:36px}.ih-x{flex:none;background:transparent;border:none;color:#8a6a3f;font-size:1.1rem;line-height:1;cursor:pointer;padding:6px 8px;min-height:36px}@media (prefers-reduced-motion: no-preference){.ih-bar{animation:ihUp .3s ease}}@keyframes ihUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}",document.head.appendChild(css);var deferredPrompt=null,bar=null,padBase=null,padAdded=0;window.addEventListener("resize",function(){if(bar&&padAdded){var cs1=null;try{cs1=getComputedStyle(document.body)}catch(e){}cs1&&(padBase=Math.max(0,(parseFloat(cs1.paddingBottom)||0)-padAdded)),reserveSpace()}}),window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault(),deferredPrompt=ev;var btn=document.getElementById("ihGo");btn&&(btn.style.display="")}),window.addEventListener("appinstalled",function(){markDismissed(),hide()});var waited=0,timer=setInterval(function(){waited+=400,dismissed||isStandalone()?clearInterval(timer):document.getElementById("welcomeOv")?waited>=6e4&&clearInterval(timer):(clearInterval(timer),setTimeout(build,900))},400)}}}function markDismissed(){dismissed=!0;try{localStorage.setItem(HKEY,"1")}catch(e){}}function reserveSpace(){if(bar){var h=bar.offsetHeight||0;if(h){if(null===padBase){var cs0=null;try{cs0=getComputedStyle(document.body)}catch(e){}padBase=cs0&&parseFloat(cs0.paddingBottom)||0}padAdded=h+14,document.body.style.paddingBottom=padBase+padAdded+"px";try{document.documentElement.style.setProperty("--ih-avoid",padAdded+"px")}catch(e){}}}}function hide(){bar&&(bar.remove(),bar=null),function(){null!==padBase&&(document.body.style.paddingBottom=""),padBase=null,padAdded=0;try{document.documentElement.style.removeProperty("--ih-avoid")}catch(e){}}()}function build(){if(!(bar||dismissed||isStandalone())){(bar=document.createElement("div")).className="ih-bar",bar.id="installHintBar";var img=document.createElement("img");img.src="assets/icon-192.png",img.alt="",bar.appendChild(img);var txt=document.createElement("span");if(txt.className="ih-txt",isIOS){var iosTxt="先用 Safari 打开此链接，再点分享 →「添加到主屏幕」；在微信或 Muse 里直接加会跳登录页。";/Version\/[\d.]+.*Safari\//i.test(ua)||(iosTxt+="点右上角「···」选「在浏览器打开」。"),txt.textContent=iosTxt}else txt.textContent=deferredPrompt?"把「特异4课的农场」装到主屏幕，像软件一样打开。":"点浏览器菜单 →「安装应用 / 添加到主屏幕」，就能像软件一样打开。";if(bar.appendChild(txt),!isIOS){var go=document.createElement("button");go.type="button",go.className="ih-go",go.id="ihGo",go.textContent="安装",go.style.display=deferredPrompt?"":"none",go.addEventListener("click",function(){if(deferredPrompt){var p=deferredPrompt;deferredPrompt=null;try{p.prompt(),p.userChoice&&p.userChoice.then&&p.userChoice.then(function(choice){choice&&"accepted"===choice.outcome&&(markDismissed(),hide())})}catch(e){}}}),bar.appendChild(go)}var x=document.createElement("button");x.type="button",x.className="ih-x",x.setAttribute("aria-label","关闭"),x.textContent="✕",x.addEventListener("click",function(){markDismissed(),hide()}),bar.appendChild(x),document.body.appendChild(bar),reserveSpace()}}}();</script>
+<script>
+/* 安卓安装引导分流层（追加层）：在既有安装提示条之上按浏览器家族换文案。
+   - 有 beforeinstallprompt：一键安装优先，文案回到一键版，教程不挡路。
+   - 微信/QQ 内置浏览器：装不了，先引导去外部浏览器打开。
+   - 其余家族：各自的菜单路径。iOS 与桌面端不进入本层，既有分支不改。 */
+(function () {
+  "use strict";
+  var ua = navigator.userAgent || "";
+  if (!/android/i.test(ua) || /iphone|ipad|ipod/i.test(ua)) return;
+  function family() {
+    if (/MicroMessenger/i.test(ua)) return "wechat";
+    if (/(^|\s)QQ\/[\d.]/i.test(ua)) return "qqinapp";
+    if (/EdgA\//i.test(ua)) return "edge";
+    if (/SamsungBrowser\//i.test(ua)) return "samsung";
+    if (/Quark\//i.test(ua)) return "quark";
+    if (/UCBrowser\/|UCWEB/i.test(ua)) return "uc";
+    if (/MQQBrowser\/|QQBrowser\//i.test(ua)) return "qqbrowser";
+    if (/HuaweiBrowser\//i.test(ua)) return "huawei";
+    if (/MiuiBrowser\//i.test(ua)) return "miui";
+    if (/Firefox\//i.test(ua)) return "firefox";
+    if (/Chrome\/|Chromium\//i.test(ua)) return "chrome";
+    return "other";
+  }
+  var fam = family();
+  var INAPP = (fam === "wechat" || fam === "qqinapp");
+  var TEXT = {
+    wechat: "微信里装不了：点右上角「···」→「在浏览器中打开」，再回来装到主屏幕。",
+    qqinapp: "QQ 里装不了：点右上角「···」→「在浏览器中打开」，再回来装到主屏幕。",
+    edge: "点底部「···」菜单 →「添加到手机」，就能像软件一样打开。",
+    samsung: "点底部「☰」菜单 →「添加页面至」→「主屏幕」，就能像软件一样打开。",
+    firefox: "点「⋮」菜单 →「添加到主屏幕」，就能像软件一样打开。",
+    uc: "点底部菜单 →「添加到主屏幕」，就能像软件一样打开。",
+    qqbrowser: "点底部「≡」菜单 →「添加到主屏幕」，就能像软件一样打开。",
+    quark: "点底部「≡」菜单 →「添加到主屏幕」，就能像软件一样打开。",
+    huawei: "点底部「···」菜单 →「添加到主屏幕」，就能像软件一样打开。",
+    miui: "点底部「≡」菜单 →「添加到主屏幕」，就能像软件一样打开。",
+    chrome: "点右上角「⋮」菜单 →「安装应用 / 添加到主屏幕」，就能像软件一样打开。"
+  };
+  var ONE_TAP = "把「特异4课的农场」装到主屏幕，点右边「安装」就行。";
+  var myPrompt = null;
+  try { if (typeof window.__diagLayer === "function") window.__diagLayer("安装引导·安卓", true, fam); } catch (e) {}
+  window.addEventListener("beforeinstallprompt", function (ev) {
+    myPrompt = ev;
+    if (INAPP) return;
+    var bar = document.getElementById("installHintBar");
+    if (bar) {
+      var t = bar.querySelector(".ih-txt");
+      if (t) t.textContent = ONE_TAP;
+    }
+  });
+  function adjust() {
+    var bar = document.getElementById("installHintBar");
+    if (!bar) return false;
+    var t = bar.querySelector(".ih-txt");
+    var go = document.getElementById("ihGo");
+    if (INAPP) {
+      if (t) t.textContent = TEXT[fam];
+      if (go) go.style.display = "none";
+      return true;
+    }
+    if (myPrompt) { if (t) t.textContent = ONE_TAP; return true; }
+    if (TEXT[fam] && t) t.textContent = TEXT[fam];
+    return true;
+  }
+  var waited = 0;
+  var timer = setInterval(function () {
+    waited += 500;
+    if (adjust() || waited >= 120000) clearInterval(timer);
+  }, 500);
+})();
+</script>
 
 <script>!function(){"use strict";function probe(){try{fetch("sw.js",{method:"HEAD"}).then(function(r){r&&r.ok&&function(){try{var p=navigator.serviceWorker.register("sw.js");p&&"function"==typeof p.catch&&p.catch(function(){})}catch(e){}}()},function(){})}catch(e){}}"serviceWorker"in navigator&&("complete"===document.readyState?probe():window.addEventListener("load",probe))}();</script>
 
