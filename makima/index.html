@@ -7883,20 +7883,56 @@ function renderHome() {
 }
 
 /* ---------------- 输入 ----------------
-   真机触摸三路兜底（修「连点停在 1/3」）：同一次点按只计一次——
-   pointerdown / touchstart 谁先到谁计数，110ms 内同键的重复事件视为
-   同一次按压丢弃；click 只在 350ms 内没有任何 down 事件时才计数，
-   专兜 pointerdown 被宿主 WebView 手势吞掉的场合。长按的 pressedAct
-   由 pointer 与 touch 两套 down/up 共同维护，一套失灵另一套顶上。 */
+   真点击门控（修「上下滑动误触」）：游戏操作只认「真点击」——
+   pointerdown / touchstart 只记按压起点并置物理按压态（长按蓄力的
+   pressedAct/physAct 靠它），不提交判定；抬手（pointerup / touchend）
+   时起点到位移 <10px 才提交 answer()。按压中 pointermove / touchmove
+   位移超 10px、pointercancel、滑出按钮，都取消本次按压：从按钮起手
+   滑动页面不再误触发，页面照常滚动（按钮仍是 touch-action:
+   manipulation，滚动不锁）。去重：pointer 与 touch 双路谁先到谁记
+   起点，同一次按压只记一次；click 只兜「down 事件全被宿主 WebView
+   手势吞掉」的场合（800ms 内有过真实 down 绝不当第二次输入）；
+   绝不在 touchstart 上 preventDefault。注视垫同理：按住成立靠
+   padDown，手指滑动超 10px 视为松手（padUp→注视中断），微移不超
+   阈值不中断。 */
 var lastCountAt = {}, lastDownAt = {};
-function downEvent(act) {
+var pressByAct = {}; /* act -> {x, y, t, cancelled} 进行中的按压 */
+function pressDist(x1, y1, x2, y2) { var dx = x2 - x1, dy = y2 - y1; return Math.sqrt(dx * dx + dy * dy); }
+function pressStart(act, x, y) {
   var n = performance.now();
   lastDownAt[act] = n;
+  var p = pressByAct[act];
+  if (p && n - p.t < 1000) return; /* 双路 down 去重；超 1s 的残留按压视为已失效，自愈重记 */
+  pressByAct[act] = { x: x, y: y, t: n, cancelled: false };
   physAct[act] = true;
   if (G) G.pressedAct = act;
-  if (n - (lastCountAt[act] || 0) > 110) { lastCountAt[act] = n; answer(act); }
 }
-function upEvent(act) { physAct[act] = false; if (G && G.pressedAct === act) G.pressedAct = null; }
+function pressMove(act, x, y) {
+  var p = pressByAct[act];
+  if (!p || p.cancelled) return;
+  if (pressDist(p.x, p.y, x, y) > 10) { /* 滑动：取消本次按压，长按蓄力同步断开 */
+    p.cancelled = true;
+    physAct[act] = false;
+    if (G && G.pressedAct === act) G.pressedAct = null;
+  }
+}
+function pressEnd(act, x, y, submit) {
+  var p = pressByAct[act];
+  delete pressByAct[act];
+  physAct[act] = false;
+  if (G && G.pressedAct === act) G.pressedAct = null;
+  if (!p || p.cancelled || !submit) return;
+  if (pressDist(p.x, p.y, x, y) >= 10) return; /* 抬手点离起点 ≥10px＝滑动收尾，不提交 */
+  var n = performance.now();
+  if (n - (lastCountAt[act] || 0) < 60) return; /* 防同一击被 pointer/touch 两路 up 重复提交 */
+  lastCountAt[act] = n;
+  answer(act);
+}
+function pressCancel(act) {
+  delete pressByAct[act];
+  physAct[act] = false;
+  if (G && G.pressedAct === act) G.pressedAct = null;
+}
 function clickEvent(act) {
   var n = performance.now();
   /* 慢 WebView 的合成 click 可能迟到 350ms 以上：800ms 内有过真实 down
@@ -7904,28 +7940,51 @@ function clickEvent(act) {
   if (n - (lastDownAt[act] || 0) < 800) return;
   if (n - (lastCountAt[act] || 0) > 300) { lastCountAt[act] = n; answer(act); }
 }
+function wireActBtn(el, act) {
+  el.addEventListener("pointerdown", function (e) { e.preventDefault(); pressStart(act, e.clientX, e.clientY); });
+  el.addEventListener("touchstart", function (e) { var t = e.touches[0]; if (t) pressStart(act, t.clientX, t.clientY); }, { passive: true });
+  el.addEventListener("pointermove", function (e) { pressMove(act, e.clientX, e.clientY); });
+  el.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t) pressMove(act, t.clientX, t.clientY); }, { passive: true });
+  el.addEventListener("pointerup", function (e) { pressEnd(act, e.clientX, e.clientY, true); });
+  el.addEventListener("touchend", function (e) { var t = e.changedTouches[0]; if (t) pressEnd(act, t.clientX, t.clientY, true); });
+  ["pointercancel", "pointerleave"].forEach(function (ev) {
+    el.addEventListener(ev, function () { pressCancel(act); });
+  });
+  el.addEventListener("touchcancel", function () { pressCancel(act); });
+  el.addEventListener("click", function () { clickEvent(act); });
+  el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+}
 actBtns.forEach(function (b) {
   var act = b.getAttribute("data-act");
   var f = document.createElement("span"); f.className = "holdfill"; b.appendChild(f);
   var bd = document.createElement("span"); bd.className = "tapbadge"; bd.hidden = true; b.appendChild(bd);
-  b.addEventListener("pointerdown", function (e) { e.preventDefault(); downEvent(act); });
-  b.addEventListener("touchstart", function () { downEvent(act); }, { passive: true });
-  b.addEventListener("click", function () { clickEvent(act); });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
-    b.addEventListener(ev, function () { upEvent(act); });
-  });
-  b.addEventListener("touchend", function () { upEvent(act); });
-  b.addEventListener("touchcancel", function () { upEvent(act); });
-  b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  wireActBtn(b, act);
 });
-$("ignoreBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); downEvent("ignore"); });
-$("ignoreBtn").addEventListener("touchstart", function () { downEvent("ignore"); }, { passive: true });
-$("ignoreBtn").addEventListener("click", function () { clickEvent("ignore"); });
-gazePad.addEventListener("pointerdown", function (e) { e.preventDefault(); padDown(); });
-gazePad.addEventListener("touchstart", function () { padDown(); }, { passive: true });
-["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { gazePad.addEventListener(ev, function () { padUp(); }); });
-gazePad.addEventListener("touchend", function () { padUp(); });
-gazePad.addEventListener("touchcancel", function () { padUp(); });
+wireActBtn($("ignoreBtn"), "ignore");
+/* 注视垫：记起点，滑动超 10px 按松手处理 */
+var padPress = null; /* {x, y, t} */
+function padPressStart(x, y) {
+  var n = performance.now();
+  if (padPress && n - padPress.t < 6000) return; /* 双路去重；超 6s 的残留视为已失效 */
+  padPress = { x: x, y: y, t: n };
+  padDown();
+}
+function padPressMove(x, y) {
+  if (!padPress) return;
+  if (pressDist(padPress.x, padPress.y, x, y) > 10) { padPress = null; padUp(); }
+}
+function padPressEnd() {
+  if (!padPress) return;
+  padPress = null;
+  padUp();
+}
+gazePad.addEventListener("pointerdown", function (e) { e.preventDefault(); padPressStart(e.clientX, e.clientY); });
+gazePad.addEventListener("touchstart", function (e) { var t = e.touches[0]; if (t) padPressStart(t.clientX, t.clientY); }, { passive: true });
+gazePad.addEventListener("pointermove", function (e) { padPressMove(e.clientX, e.clientY); });
+gazePad.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t) padPressMove(t.clientX, t.clientY); }, { passive: true });
+["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { gazePad.addEventListener(ev, function () { padPressEnd(); }); });
+gazePad.addEventListener("touchend", function () { padPressEnd(); });
+gazePad.addEventListener("touchcancel", function () { padPressEnd(); });
 var swipeStart = null;
 stageEl.addEventListener("pointerdown", function (e) { swipeStart = { x: e.clientX, y: e.clientY }; });
 stageEl.addEventListener("pointerup", function (e) {
