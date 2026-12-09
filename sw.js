@@ -1,9 +1,9 @@
-/* 特异4课的农场 · 离线缓存 Service Worker
+/* 电锯人物语 · 离线缓存 Service Worker
    策略：HTML 网络优先（在线时永远拿最新版，断网回退缓存），
    静态资源（图标 / manifest）缓存优先。改版时同步 bump VER，
    旧缓存会在 activate 时清掉。路径全部相对，兼容根目录与
    子路径（如 GitHub Pages 的 /farm-game/）两种托管。 */
-var VER = "v51";
+var VER = "v52";
 var CACHE = "erico-farm-" + VER;
 var CORE = [
   "./",
