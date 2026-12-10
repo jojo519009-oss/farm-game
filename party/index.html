@@ -7906,7 +7906,7 @@ function leaderIsMe() { return S && S.round > 1 && leaderId() === "denji"; }
 function gameChairs(done) {
   var rivals = shuffle(S.entrants.filter(function (e) { return e.id !== "denji"; }).slice()).slice(0, 4);
   var racers = [{ id: "denji" }].concat(rivals).map(function (r, i) {
-    return { id: r.id, ang: i / 5 * Math.PI * 2, anim: makeAnim(charOf(r.id), "walk", true), x: 0, y: 0, seated: false, fallen: false, tx: 0, ty: 0 };
+    return { id: r.id, ang: i / 5 * Math.PI * 2, anim: makeAnim(charOf(r.id), "walk", true) || makeAnim(charOf(r.id), "run", true) || makeAnim(charOf(r.id), "idle", true), x: 0, y: 0, seated: false, fallen: false, tx: 0, ty: 0 };
   });
   var chairsAt = [0, 1, 2, 3].map(function (i) { var a = i / 4 * Math.PI * 2 + .4; return { x: 195 + Math.cos(a) * 52, y: 235 + Math.sin(a) * 30 }; });
   var state = "music", t0 = 0, finished = false, dashT = -1;
@@ -7965,7 +7965,7 @@ function gameChairs(done) {
   }, 1700 + Math.random() * 2200);
   SCENE = {
     update: function (dt) {
-      racers.forEach(function (r) { r.anim.update(dt); });
+      racers.forEach(function (r) { if (r.anim) r.anim.update(dt); });
       if (state === "music") racers.forEach(function (r) { r.ang += dt * 0.0016; });
       racers.forEach(function (r) {
         if (dashT >= 0 && (r.seated || r.fallen)) { r.x += (r.tx - r.x) * .22; r.y += (r.ty - r.y) * .22; }
@@ -7982,8 +7982,8 @@ function gameChairs(done) {
       g.font = "800 15px sans-serif"; g.fillStyle = "#8a683c"; g.textAlign = "center";
       g.fillText(state === "music" ? "♪ ♪ 音乐响着，大家绕椅子转圈 ♪ ♪" : state === "go" ? "！！音乐停了！！" : "", 195, 40);
       racers.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (r) {
-        if (r.fallen) { g.save(); g.translate(r.x, 356); g.rotate(.5); drawSprite(g, r.anim.frame(), 0, 6, 2.1, false); g.restore(); }
-        else { drawSprite(g, r.anim.frame(), r.x, r.y + 30, 2.1, Math.cos(r.ang) > 0); if (r.id === "denji") drawSawForm(g, r.anim.frame(), r.x, r.y + 30, 2.1, Math.cos(r.ang) > 0); }
+        if (r.fallen) { g.save(); g.translate(r.x, 356); g.rotate(.5); drawSprite(g, r.anim && r.anim.frame(), 0, 6, 2.1, false); g.restore(); }
+        else { drawSprite(g, r.anim && r.anim.frame(), r.x, r.y + 30, 2.1, Math.cos(r.ang) > 0); if (r.id === "denji") drawSawForm(g, r.anim && r.anim.frame(), r.x, r.y + 30, 2.1, Math.cos(r.ang) > 0); }
         g.font = "700 11px sans-serif"; g.fillStyle = r.id === "denji" ? "#c23b22" : "#7a5f52"; g.textAlign = "center";
         g.fillText(r.id === "denji" ? "你" : nameOf(r.id), r.x, (r.fallen ? 368 : r.y + 44));
       });
