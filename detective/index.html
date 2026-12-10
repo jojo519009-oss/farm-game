@@ -8,7 +8,8 @@
     <title>谁是恶魔</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" /></noscript>
     <style>
       :root {
         color-scheme: light dark;
@@ -56,7 +57,7 @@
       html { -webkit-text-size-adjust: 100%; }
       body {
         margin: 0;
-        font-family: "Noto Sans SC", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-family: "Noto Sans SC", system-ui, -apple-system, "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
         color: var(--ink);
         background:
           repeating-linear-gradient(93deg, rgba(0,0,0,.045) 0 2px, transparent 2px 90px),
@@ -76,7 +77,7 @@
       button { font-family: inherit; cursor: pointer; }
       button:disabled { cursor: not-allowed; opacity: .45; }
       .wrap { max-width: 1060px; margin: 0 auto; padding: 14px 14px 60px; }
-      h1, h2, h3, .serif { font-family: "Noto Serif SC", "Songti SC", serif; }
+      h1, h2, h3, .serif { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; }
 
       /* ---------- career strip ---------- */
       .career {
@@ -85,7 +86,7 @@
         padding: 8px 12px; backdrop-filter: blur(2px);
       }
       .career .rank-badge {
-        font-family: "Noto Serif SC", serif; font-weight: 900; color: #fff;
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; color: #fff;
         background: linear-gradient(150deg, var(--red), var(--red-deep));
         padding: 4px 12px; border-radius: 6px; letter-spacing: .06em;
         box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), var(--card-shadow);
@@ -113,7 +114,7 @@
       .case-cover .stamp-file {
         position: absolute; right: 14px; top: 12px; transform: rotate(7deg);
         border: 2px solid var(--red); color: var(--red); border-radius: 4px;
-        font-family: "Noto Serif SC", serif; font-weight: 900; padding: 2px 10px;
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; padding: 2px 10px;
         letter-spacing: .3em; font-size: .8rem; opacity: .85;
       }
       .case-cover h1 { margin: 2px 0 4px; font-size: clamp(2rem, 8.5vw, 3.2rem); font-weight: 900; letter-spacing: .04em; }
@@ -134,18 +135,18 @@
       }
       @media (prefers-color-scheme: dark) { .mode-card { background: rgba(0,0,0,.14); } }
       .mode-card.sel { border-color: var(--red); box-shadow: 0 0 0 2px rgba(179,55,44,.25); }
-      .mode-card b { display: block; font-family: "Noto Serif SC", serif; font-size: 1.02rem; margin-bottom: 2px; }
+      .mode-card b { display: block; font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 1.02rem; margin-bottom: 2px; }
       .mode-card span { font-size: .8rem; color: var(--ink-soft); line-height: 1.5; display: block; }
       .mode-card:disabled { opacity: .55; }
       .big-start {
         width: 100%; margin-top: 12px; border: none; border-radius: 10px; min-height: 3.2rem;
         background: linear-gradient(160deg, var(--red), var(--red-deep)); color: #fff;
-        font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 1.2rem; letter-spacing: .14em;
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; font-size: 1.2rem; letter-spacing: .14em;
         box-shadow: var(--card-shadow);
       }
       .big-start:active { transform: translateY(1px); }
       .howto { margin-top: 14px; background: var(--log-bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px; }
-      .howto summary { font-family: "Noto Serif SC", serif; font-weight: 700; padding: 6px 0; cursor: pointer; color: var(--desk-ink); }
+      .howto summary { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 700; padding: 6px 0; cursor: pointer; color: var(--desk-ink); }
       @media (prefers-color-scheme: dark) { .howto summary { color: var(--paper); } }
       .howto p, .howto li { font-size: .86rem; line-height: 1.7; color: var(--desk-ink); }
       @media (prefers-color-scheme: dark) { .howto p, .howto li { color: var(--paper2); } }
@@ -168,7 +169,7 @@
       .case-banner h2 { margin: 0 0 2px; font-size: 1.12rem; font-weight: 900; }
       .case-banner p { margin: 0; font-size: .85rem; color: var(--ink-soft); line-height: 1.6; }
       .play-msg {
-        font-family: "Noto Serif SC", serif; font-weight: 700; font-size: .98rem;
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 700; font-size: .98rem;
         color: var(--desk-ink); margin: 8px 2px;
       }
       @media (prefers-color-scheme: dark) { .play-msg { color: var(--gold); } }
@@ -187,7 +188,7 @@
       .stage .s-char { flex: 0 0 74px; display: flex; align-items: flex-end; justify-content: center; }
       .stage .s-char canvas { width: 74px; height: auto; image-rendering: pixelated; }
       .stage .s-id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-      .stage .s-who { font-family: "Noto Serif SC", serif; font-weight: 900; color: #ffd98a; font-size: .95rem; }
+      .stage .s-who { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; color: #ffd98a; font-size: .95rem; }
       .stage .s-what { font-size: .92rem; line-height: 1.65; margin-top: 3px; word-break: break-word; }
       .stage .s-what .cursor { display: inline-block; width: .55em; height: 1em; background: #ffd98a; vertical-align: -0.12em; animation: blink .7s steps(1) infinite; }
       @keyframes blink { 50% { opacity: 0; } }
@@ -216,7 +217,7 @@
       .card .tape {
         position: absolute; top: -7px; left: 50%; transform: translateX(-50%) rotate(-2deg);
         background: rgba(233, 220, 170, .92); border: 1px dashed rgba(120, 95, 40, .4);
-        font-family: "Noto Serif SC", serif; font-weight: 900; font-size: .86rem;
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; font-size: .86rem;
         padding: 1px 14px; z-index: 2; white-space: nowrap; color: var(--ink);
       }
       .card .susbar { height: 7px; background: rgba(46,36,23,.16); border-radius: 4px; margin: 9px 2px 4px; overflow: hidden; }
@@ -228,7 +229,7 @@
       .card.out .photo canvas { opacity: .55; }
       .card.out::after {
         content: "出局"; position: absolute; right: 6px; top: 34px; transform: rotate(14deg);
-        border: 2px solid var(--red); color: var(--red); font-family: "Noto Serif SC", serif;
+        border: 2px solid var(--red); color: var(--red); font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
         font-weight: 900; padding: 0 7px; border-radius: 3px; background: rgba(253,250,240,.75); z-index: 3;
       }
       .card.caught::after { content: "附身者"; }
@@ -251,7 +252,7 @@
       .tab {
         border: 1px solid var(--line); border-bottom: none; border-radius: 9px 9px 0 0;
         background: rgba(0,0,0,.14); color: var(--desk-ink); padding: 7px 16px;
-        font-family: "Noto Serif SC", serif; font-weight: 700; font-size: .9rem; min-height: 2.5rem;
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 700; font-size: .9rem; min-height: 2.5rem;
       }
       @media (prefers-color-scheme: dark) { .tab { color: var(--paper2); } }
       body.night .tab { color: #cfc4e8; }
@@ -265,7 +266,7 @@
       .log .who { font-weight: 700; color: var(--red-deep); }
       .log .sys { color: var(--ink-soft); font-size: .82rem; }
       .log .alarm { color: var(--red-deep); font-weight: 700; }
-      .log .daymark { font-family: "Noto Serif SC", serif; font-weight: 900; color: var(--ink); border-top: 1px dashed var(--paper-edge); padding-top: 6px; }
+      .log .daymark { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; color: var(--ink); border-top: 1px dashed var(--paper-edge); padding-top: 6px; }
       .clue-list { list-style: none; margin: 0; padding: 0; }
       .clue-list li {
         padding: 7px 9px; margin-bottom: 6px; border-radius: 6px; font-size: .85rem; line-height: 1.55;
@@ -303,7 +304,7 @@
       .bperson.target { border-color: var(--red); box-shadow: 0 0 0 2px rgba(179,55,44,.3); }
       .bperson .bp-head { display: flex; align-items: center; gap: 8px; }
       .bperson canvas { width: 34px; height: auto; image-rendering: pixelated; }
-      .bperson .bp-name { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: .9rem; }
+      .bperson .bp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; font-size: .9rem; }
       .bperson .bp-pins { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
       .pin-note {
         font-size: .72rem; line-height: 1.4; background: #fdf3c9; border: 1px solid #d8c26a;
@@ -339,7 +340,7 @@
       .gbtn {
         border: none; border-radius: 9px; padding: 9px 20px; min-height: 2.8rem;
         background: linear-gradient(160deg, var(--red), var(--red-deep)); color: #fff;
-        font-family: "Noto Serif SC", serif; font-weight: 900; font-size: .98rem; letter-spacing: .05em;
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; font-size: .98rem; letter-spacing: .05em;
         box-shadow: var(--card-shadow);
       }
       .gbtn.ghost { background: var(--paper); color: var(--ink); border: 1.5px solid #8a6f3c; box-shadow: none; }
@@ -363,7 +364,7 @@
       }
       .quiz .q-expr.calm { color: #b8e0c8; border-color: rgba(140,220,170,.5); }
       .quiz .q-body { padding: 12px 14px 14px; }
-      .quiz .q-who { font-family: "Noto Serif SC", serif; font-weight: 900; color: #ffd98a; margin: 0 0 6px; }
+      .quiz .q-who { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; color: #ffd98a; margin: 0 0 6px; }
       .quiz .q-q { margin: 0 0 5px; font-size: .86rem; color: #bdb2d9; }
       .quiz .q-a { margin: 0 0 10px; font-size: .95rem; line-height: 1.7; min-height: 3.2em; }
       .quiz .q-a.broken { color: #ffb3a3; }
@@ -374,7 +375,7 @@
         flex: 1 1 96px; border: 1.5px solid #574a75; background: rgba(255,255,255,.06); color: #e8e2f5;
         border-radius: 10px; padding: 9px 8px; text-align: center;
       }
-      .approach b { display: block; font-family: "Noto Serif SC", serif; font-size: 1rem; margin-bottom: 2px; }
+      .approach b { display: block; font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 1rem; margin-bottom: 2px; }
       .approach span { font-size: .72rem; color: #bdb2d9; line-height: 1.45; display: block; }
       .approach:active { background: rgba(255,217,138,.16); }
       .quiz.shake { animation: shake .4s ease; }
@@ -386,7 +387,7 @@
         border: 1px solid var(--paper-edge); border-radius: 12px; padding: 12px 14px;
         box-shadow: var(--card-shadow); color: var(--ink);
       }
-      .minigame .mg-title { font-family: "Noto Serif SC", serif; font-weight: 900; margin-bottom: 4px; }
+      .minigame .mg-title { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; margin-bottom: 4px; }
       .minigame .mg-note { font-size: .82rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 8px; }
       .cam-screen {
         position: relative; height: 118px; border-radius: 8px; overflow: hidden;
@@ -425,7 +426,7 @@
       .big-stamp {
         position: absolute; right: 16px; top: 14px; transform: rotate(9deg);
         border: 3px solid var(--red); color: var(--red); border-radius: 6px;
-        font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 1.25rem;
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; font-size: 1.25rem;
         padding: 4px 14px; letter-spacing: .18em; background: rgba(253,250,240,.6);
       }
       .big-stamp.iron { border-color: var(--brass); color: var(--brass); background: rgba(253, 243, 201, .75); animation: stampin .45s ease; }
@@ -433,7 +434,7 @@
       @keyframes stampin { 0% { transform: rotate(9deg) scale(2.4); opacity: 0; } 100% { transform: rotate(9deg) scale(1); opacity: 1; } }
       .replay { margin-top: 14px; }
       .replay h3 { font-size: 1.05rem; margin: 0 0 8px; font-weight: 900; }
-      .replay .rp-day { font-family: "Noto Serif SC", serif; font-weight: 900; margin: 12px 0 5px; color: var(--red-deep); }
+      .replay .rp-day { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; margin: 12px 0 5px; color: var(--red-deep); }
       .replay ul { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--paper-edge); }
       .replay li { font-size: .86rem; line-height: 1.65; margin-bottom: 5px; position: relative; }
       .replay li::before { content: ""; position: absolute; left: -19px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--paper-edge); }

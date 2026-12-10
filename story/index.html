@@ -7,7 +7,9 @@
 <link rel="icon" href="data:," />
 <title>分支剧情冒险</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" /></noscript>
 <style>
 :root{
   --bg:#14161f; --bg2:#1b1e2b; --panel:#212433; --panel2:#282c40;
@@ -29,7 +31,7 @@
 html,body{margin:0;padding:0}
 body{
   background:var(--bg); color:var(--ink);
-  font-family:"Noto Sans SC",system-ui,sans-serif;
+  font-family:"Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   -webkit-tap-highlight-color:transparent;
 }
@@ -180,8 +182,8 @@ button{font-family:inherit; cursor:pointer; min-height:44px; touch-action:pan-y}
   margin-top:8px; background:var(--bubble); border:1px solid var(--line); border-radius:16px;
   padding:12px 15px 11px; box-shadow:var(--shadow); min-height:100px; cursor:pointer; touch-action:pan-y;
 }
-.bubble .who{font-family:"Noto Serif SC",serif; font-weight:900; color:var(--amber); font-size:.95rem}
-.bubble .what{display:block; margin-top:5px; font-family:"Noto Serif SC",serif; font-size:1.02rem; line-height:1.75; white-space:pre-wrap}
+.bubble .who{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif; font-weight:900; color:var(--amber); font-size:.95rem}
+.bubble .what{display:block; margin-top:5px; font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif; font-size:1.02rem; line-height:1.75; white-space:pre-wrap}
 .bubble.typing .what::after{content:"▌"; color:var(--amber); animation:blink .7s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .bubble .tap-hint{display:block; margin-top:7px; font-size:.7rem; color:var(--ink-dim); text-align:right}
@@ -227,14 +229,14 @@ button{font-family:inherit; cursor:pointer; min-height:44px; touch-action:pan-y}
   animation:sheetup .3s ease both;
 }
 @keyframes sheetup{from{transform:translateY(40px); opacity:0}}
-.sheet-card h3{margin:2px 0 4px; font-family:"Noto Serif SC",serif; font-size:1.15rem}
+.sheet-card h3{margin:2px 0 4px; font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif; font-size:1.15rem}
 .sheet-card .sub{font-size:.8rem; color:var(--ink-dim); margin:0 0 12px}
 .sheet-close{float:right}
 .ends-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px}
 .end-card{border:1.5px solid var(--line); border-radius:14px; padding:11px 12px; background:var(--panel)}
 .end-card.got{border-color:var(--amber)}
 .end-card.bad{border-color:var(--red)}
-.end-card .nm{font-family:"Noto Serif SC",serif; font-weight:900; font-size:.95rem}
+.end-card .nm{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif; font-weight:900; font-size:.95rem}
 .end-card .rp{font-size:.76rem; color:var(--ink-dim); line-height:1.55; margin-top:4px}
 .end-card .sil{font-size:1.5rem; letter-spacing:.3em; color:var(--ink-dim); text-align:center; padding:6px 0 2px}
 .end-card .stamp-mini{display:inline-block; margin-top:6px; font-size:.66rem; font-weight:700; border:1.5px solid var(--amber); color:var(--amber); border-radius:6px; padding:1px 7px; transform:rotate(-4deg)}
@@ -261,13 +263,13 @@ button{font-family:inherit; cursor:pointer; min-height:44px; touch-action:pan-y}
 .end-card-big.bad{border-color:var(--red)}
 @keyframes endin{from{transform:scale(.8); opacity:0}}
 .end-card-big .freeze{font-size:.74rem; letter-spacing:.35em; color:var(--ink-dim)}
-.end-card-big h3{font-family:"Noto Serif SC",serif; font-size:1.5rem; margin:8px 0 6px}
+.end-card-big h3{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif; font-size:1.5rem; margin:8px 0 6px}
 .end-card-big .note{font-size:.88rem; color:var(--ink-dim); line-height:1.7}
 .end-card-big .count{margin-top:8px; font-size:.8rem; color:var(--amber); font-weight:700}
 .stamp{
   position:absolute; top:-20px; right:-8px; width:86px; height:86px; border-radius:50%;
   border:3.5px solid var(--amber); color:var(--amber); display:flex; align-items:center; justify-content:center;
-  font-family:"Noto Serif SC",serif; font-weight:900; font-size:.86rem; line-height:1.25; text-align:center;
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif; font-weight:900; font-size:.86rem; line-height:1.25; text-align:center;
   transform:rotate(14deg) scale(2.4); opacity:0; background:rgba(20,16,8,.38);
   animation:stampin .45s .35s cubic-bezier(.2,1.4,.4,1) both;
 }

@@ -7,7 +7,9 @@
     <link rel="icon" href="data:," />
     <title>电次的放学考试</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet" /></noscript>
     <style>
       button, [role="button"] { min-height: 2.25rem; }
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,13 +31,13 @@
       }
       html,body{ margin:0; padding:0; }
       body{
-        font-family:"Noto Sans SC",system-ui,sans-serif; color:var(--ink);
+        font-family:"Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink);
         background:
           radial-gradient(1200px 500px at 80% -10%, rgba(242,160,61,.25), transparent 60%),
           linear-gradient(180deg, var(--bg), var(--bg2));
         min-height:100vh;
       }
-      .disp{ font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif; letter-spacing:.04em; }
+      .disp{ font-family:"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",sans-serif; letter-spacing:.04em; }
       #app{ max-width:860px; margin:0 auto; padding:10px 12px 40px; }
       canvas.px{ image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
 
@@ -76,7 +78,7 @@
         background:var(--panel2); border:3px dashed var(--ink2); border-radius:12px; padding:10px 14px; }
       .rules b{ color:var(--accent); }
       .bigbtn{
-        font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif; font-size:24px; letter-spacing:.06em;
+        font-family:"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",sans-serif; font-size:24px; letter-spacing:.06em;
         background:var(--accent); color:#fff8ec; border:4px solid var(--line); border-radius:14px;
         padding:12px 34px; cursor:pointer; box-shadow:5px 5px 0 var(--shadow); margin-top:8px;
       }
@@ -250,7 +252,7 @@
       .freezeframe{ display:flex; gap:14px; align-items:flex-end; justify-content:center; background:linear-gradient(180deg,#f7b267,#a34a5e);
         border:3px solid var(--line); border-radius:12px; padding:14px 8px 6px; margin-top:8px; }
       .freezeframe canvas{ height:110px; width:auto; }
-      .sign{ font-family:"ZCOOL QingKe HuangYou",cursive; font-size:22px; color:var(--accent); text-align:right; margin-top:6px; }
+      .sign{ font-family:"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",cursive; font-size:22px; color:var(--accent); text-align:right; margin-top:6px; }
       .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
       .btnrow .bigbtn{ font-size:20px; padding:10px 24px; margin-top:0; }
       .btnrow .subbtn{ margin-top:0; }
@@ -460,7 +462,7 @@
       #timerWrap.rk3 #timerFill{ background:linear-gradient(90deg,#e79a06,#ffd34d); }
       #timerWrap.rk2 #timerFill{ background:linear-gradient(90deg,#3d9e63,#8fd14f); }
       #timerWrap.rk1 #timerFill{ background:linear-gradient(90deg,#5b84c4,#9db9e2); }
-      #rankBadge{ font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif; font-size:25px; letter-spacing:.04em; white-space:nowrap; min-width:104px; text-align:center;
+      #rankBadge{ font-family:"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",sans-serif; font-size:25px; letter-spacing:.04em; white-space:nowrap; min-width:104px; text-align:center;
         background:var(--panel); border:3px solid var(--line); border-radius:10px; padding:2px 10px 4px; box-shadow:2px 2px 0 var(--shadow); }
       #rankBadge.rk3{ color:#c47f04; border-color:#c47f04; }
       #rankBadge.rk2{ color:#2e7d46; }
@@ -473,7 +475,7 @@
       @keyframes timerblink{ 50%{ transform:scale(1.07); } }
       #decisionBar{ margin-top:12px; background:var(--panel); border:3px solid var(--line); border-radius:14px; box-shadow:3px 3px 0 var(--shadow); padding:10px 12px; }
       #bonusNote{ font-weight:900; font-size:15px; color:var(--accent); }
-      #scorePop{ position:fixed; z-index:75; font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif; font-size:30px; color:var(--gold);
+      #scorePop{ position:fixed; z-index:75; font-family:"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",sans-serif; font-size:30px; color:var(--gold);
         text-shadow:2px 2px 0 #7a4a12; pointer-events:none; transform:translate(-50%,0); }
       @media (prefers-reduced-motion: reduce){
         #timerWrap.danger #timerLabel{ animation:none; }
@@ -592,7 +594,7 @@
       #waxSeal{ display:none; width:64px; height:64px; margin:10px auto 0; border-radius:50%;
         background:radial-gradient(circle at 36% 32%, #e2543e, #a52a1c 70%); color:#ffe9c9;
         border:3px solid #7c1d12; box-shadow:2px 3px 0 rgba(51,36,26,.35), inset 0 0 0 4px rgba(255,233,201,.25);
-        font-family:"ZCOOL QingKe HuangYou",sans-serif; font-size:27px; align-items:center; justify-content:center; transform:rotate(-8deg); }
+        font-family:"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",sans-serif; font-size:27px; align-items:center; justify-content:center; transform:rotate(-8deg); }
       #waxSeal.show{ display:flex; }
       .shamestamp{ position:absolute; top:34px; right:6px; z-index:2; border:3px solid #d23b3b; color:#d23b3b;
         background:rgba(255,255,255,.6); font-weight:900; font-size:13px; padding:1px 8px; border-radius:6px; transform:rotate(10deg); letter-spacing:.1em; }
@@ -9040,17 +9042,17 @@ function buildCertCanvas(){
   x.strokeStyle = "#e9a13b"; x.lineWidth = 10; x.strokeRect(26, 26, W - 52, H - 52);
   x.strokeStyle = "#33241a"; x.lineWidth = 3; x.strokeRect(48, 48, W - 96, H - 96);
   x.fillStyle = "#33241a"; x.textAlign = "center";
-  x.font = "900 64px 'ZCOOL QingKe HuangYou','Noto Sans SC',sans-serif";
+  x.font = "900 64px 'ZCOOL QingKe HuangYou','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif";
   x.fillText("毕 业 证 书", W / 2, 150);
-  x.font = "700 25px 'Noto Sans SC',sans-serif"; x.fillStyle = "#6d5138";
+  x.font = "700 25px 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif"; x.fillStyle = "#6d5138";
   x.fillText("电次的放学考试 · 小镇小学", W / 2, 198);
   x.textAlign = "left";
-  x.font = "900 34px 'Noto Sans SC',sans-serif"; x.fillStyle = "#33241a";
+  x.font = "900 34px 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif"; x.fillStyle = "#33241a";
   x.fillText("学 生：电 次", 110, 300);
   x.fillText("总 分：" + G.score + " 分", 110, 368);
   x.fillText("称 号：" + rankFor(save.bestLevel, save.clears), 110, 436);
   x.fillText("全通关：十位出题人全部拿下", 110, 504);
-  x.font = "700 26px 'Noto Sans SC',sans-serif"; x.fillStyle = "#6d5138";
+  x.font = "700 26px 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif"; x.fillStyle = "#6d5138";
   var now = new Date();
   var ds = now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日";
   x.fillText("日 期：" + ds, 110, 566);
@@ -9066,9 +9068,9 @@ function buildCertCanvas(){
   x.beginPath(); x.arc(W - 168, 700, 52, 0, Math.PI * 2);
   x.fillStyle = "#b03024"; x.fill();
   x.strokeStyle = "#7c1d12"; x.lineWidth = 4; x.stroke();
-  x.fillStyle = "#ffe9c9"; x.font = "900 40px 'ZCOOL QingKe HuangYou',sans-serif"; x.textAlign = "center";
+  x.fillStyle = "#ffe9c9"; x.font = "900 40px 'ZCOOL QingKe HuangYou','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif"; x.textAlign = "center";
   x.fillText("印", W - 168, 716);
-  x.fillStyle = "#e2543e"; x.font = "34px 'ZCOOL QingKe HuangYou',cursive";
+  x.fillStyle = "#e2543e"; x.font = "34px 'ZCOOL QingKe HuangYou','Noto Sans SC','PingFang SC','Microsoft YaHei',cursive";
   x.textAlign = "right";
   x.fillText("监考签字：玛奇玛", W - 96, 830);
   return cv;

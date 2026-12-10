@@ -8,7 +8,8 @@
 <title>找真帕瓦</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" /></noscript>
 <style>
   :root{
     --bg:#f3ead9; --bg2:#eadfc6; --ink:#33241a; --ink-soft:#6d5741;
@@ -29,12 +30,12 @@
   body{
     background:linear-gradient(180deg,var(--bg),var(--bg2));
     color:var(--ink);
-    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    font-family:"Noto Sans SC","PingFang SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
     -webkit-tap-highlight-color:transparent;
   }
   button{font-family:inherit;min-height:44px;cursor:pointer}
   .wrap{max-width:920px;margin:0 auto;padding:14px 14px 40px}
-  h1,h2{font-family:"Noto Serif SC",serif}
+  h1,h2{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif}
   /* ---------- menu ---------- */
   .lead{font-size:1.02rem;line-height:1.8;margin:6px 2px 14px}
   .lead b{color:var(--accent-deep)}
@@ -2278,7 +2279,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
       var sc2 = 1.78, w2 = 32 * sc2, h2 = 44 * sc2;
       g.drawImage(fd, c.x - w2 / 2, BASE_Y - h2, w2, h2);
     } else if (c.kind === "gag" && c.gag) {
-      g.font = "900 21px 'Noto Sans SC',sans-serif";
+      g.font = "900 21px 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif";
       var twd = g.measureText(c.gag).width + 26;
       g.fillStyle = "#fffdf4"; g.strokeStyle = "#7a2d20"; g.lineWidth = 2;
       roundRect(g, c.x - twd / 2, BASE_Y - 96, twd, 34, 17); g.fill(); g.stroke();
@@ -2393,7 +2394,7 @@ return { ANIMS: ANIMS, compose: compose, PW: PW, PH: PH };
       ctx.beginPath(); ctx.ellipse(S.pawaX, 490 - ph / 2, pw * 0.42 * pulse, ph * 0.54 * pulse, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#e03428";
       ctx.beginPath(); ctx.arc(S.pawaX, 490 - ph - 26, 17 * pulse, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "900 26px 'Noto Sans SC',sans-serif";
+      ctx.fillStyle = "#fff"; ctx.font = "900 26px 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("！", S.pawaX, 490 - ph - 25);
       ctx.restore();

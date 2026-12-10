@@ -8,7 +8,8 @@
     <title>玛奇玛的命令</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" /></noscript>
     <style>
       :root {
         color-scheme: light dark;
@@ -42,7 +43,7 @@
       body {
         background: var(--bg);
         color: var(--ink);
-        font-family: "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-family: "Noto Sans SC", -apple-system, "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
         -webkit-tap-highlight-color: transparent;
         overscroll-behavior-y: none;
       }
@@ -135,10 +136,10 @@
       }
       #eyeBand.show { display: block; }
       #eyeBand canvas { width: 108px; height: 82px; image-rendering: pixelated; }
-      #eyeBand .eyeTxt { color: #e8c98a; font-family: "Noto Serif SC", serif; font-size: 13px; letter-spacing: 4px; margin-top: 2px; }
+      #eyeBand .eyeTxt { color: #e8c98a; font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 13px; letter-spacing: 4px; margin-top: 2px; }
       .domBanner {
         position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 8;
-        background: var(--accent-deep); color: #ffe9d9; font-family: "Noto Serif SC", serif; font-weight: 900;
+        background: var(--accent-deep); color: #ffe9d9; font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900;
         letter-spacing: 6px; font-size: 15px; padding: 5px 16px 5px 22px; border-radius: 3px; display: none;
         box-shadow: 0 4px 18px rgba(0,0,0,.5);
       }
@@ -170,7 +171,7 @@
         box-shadow: 0 4px 14px rgba(60,35,25,.14);
       }
       .bubble .who { font-size: 12px; font-weight: 900; color: #8c6a3f; letter-spacing: 1px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-      .bubble .what { font-family: "Noto Serif SC", serif; font-size: 21px; font-weight: 900; line-height: 1.35; margin-top: 2px; }
+      .bubble .what { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 21px; font-weight: 900; line-height: 1.35; margin-top: 2px; }
       .bubble.fake { background: #eef0e9; border-color: #5c6650; }
       .bubble.fake .who { color: #5c6650; }
       .bubble.mimic { background: #fdf6ec; border-color: #4a382c; }
@@ -188,7 +189,7 @@
       .pips .pip.now { outline: 2px solid var(--gold); }
       .sayLine { min-height: 24px; margin-top: 9px; font-size: 14px; color: var(--ink-dim); line-height: 1.5; }
       .sayLine b { color: var(--ink); }
-      .sayLine .her { color: var(--accent-deep); font-family: "Noto Serif SC", serif; font-weight: 700; }
+      .sayLine .her { color: var(--accent-deep); font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 700; }
       @media (prefers-color-scheme: dark) { .sayLine .her { color: #e88a80; } }
 
       /* ---------- Controls ---------- */
@@ -196,7 +197,7 @@
       #gazePad {
         display: none; width: 100%; height: 92px; border-radius: 16px; border: 2.5px dashed var(--accent);
         background: radial-gradient(ellipse at center, rgba(179,55,46,.14), rgba(179,55,46,.05));
-        color: var(--accent-deep); font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 19px; letter-spacing: 3px;
+        color: var(--accent-deep); font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; font-size: 19px; letter-spacing: 3px;
         position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
       }
       @media (prefers-color-scheme: dark) { #gazePad { color: #eda198; } }
@@ -234,12 +235,12 @@
       .screen.on { display: block; }
       .homeHero { text-align: center; padding: 14px 0 4px; }
       .homeHero .kicker { font-size: 12px; letter-spacing: 6px; color: var(--ink-dim); font-weight: 700; }
-      .homeHero h1 { font-family: "Noto Serif SC", serif; font-size: 40px; margin: 6px 0 2px; letter-spacing: 4px; }
+      .homeHero h1 { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 40px; margin: 6px 0 2px; letter-spacing: 4px; }
       .homeHero .sub { color: var(--ink-dim); font-size: 14px; line-height: 1.7; }
       .homeStage { position: relative; height: 218px; display: flex; justify-content: center; align-items: flex-end; }
       .homeStage .spr { position: static; height: 208px; aspect-ratio: 32 / 46; }
       .rankCard { background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px; padding: 13px 16px; margin-top: 6px; box-shadow: var(--shadow); }
-      .rankCard .rankName { font-family: "Noto Serif SC", serif; font-size: 22px; font-weight: 900; color: var(--accent-deep); }
+      .rankCard .rankName { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 22px; font-weight: 900; color: var(--accent-deep); }
       @media (prefers-color-scheme: dark) { .rankCard .rankName { color: #eda198; } }
       .rankCard .rankNext { font-size: 12.5px; color: var(--ink-dim); margin-top: 3px; line-height: 1.6; }
       .recGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
@@ -269,8 +270,8 @@
       }
       .card .sprBox { height: 148px; display: flex; justify-content: center; }
       .card .sprBox .spr { position: static; height: 148px; aspect-ratio: 32 / 46; }
-      .card h2 { font-family: "Noto Serif SC", serif; margin: 8px 0 4px; font-size: 24px; letter-spacing: 2px; }
-      .card .herLine { font-family: "Noto Serif SC", serif; font-size: 16.5px; line-height: 1.75; color: var(--accent-deep); margin: 8px 2px; }
+      .card h2 { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; margin: 8px 0 4px; font-size: 24px; letter-spacing: 2px; }
+      .card .herLine { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 16.5px; line-height: 1.75; color: var(--accent-deep); margin: 8px 2px; }
       @media (prefers-color-scheme: dark) { .card .herLine { color: #eda198; } }
       .card .note { font-size: 13.5px; color: var(--ink-dim); line-height: 1.7; text-align: left; }
       .card .note b { color: var(--ink); }
