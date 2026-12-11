@@ -7930,8 +7930,8 @@ function gameChairs(done) {
     });
     dashT = 0;
     later(function () {
-      if (rank >= 5) { sfxBad(); finish(Math.max(4, Math.min(24, Math.round(112 - (myMs - 170) * 0.26))), "反应 " + myMs + " 毫秒，全场最慢，没抢到椅子"); }
-      else { sfxGood(); finish(Math.max(30, Math.min(100, Math.round(112 - (myMs - 170) * 0.26) + (5 - rank) * 2)), "反应 " + myMs + " 毫秒，第 " + rank + " 个抢到椅子"); }
+      if (rank >= 5) { sfxBad(); finish(Math.max(4, Math.min(24, Math.round(112 - (myMs - 170) * 0.26))), "反应 " + Math.round(myMs) + " 毫秒，全场最慢，没抢到椅子"); }
+      else { sfxGood(); finish(Math.max(30, Math.min(100, Math.round(112 - (myMs - 170) * 0.26) + (5 - rank) * 2)), "反应 " + Math.round(myMs) + " 毫秒，第 " + rank + " 个抢到椅子"); }
     }, 700);
   }
   function tap() {
@@ -7943,9 +7943,9 @@ function gameChairs(done) {
     }
     if (state !== "go") return;
     state = "done"; myMs = TACC - t0;
-    if (TF.active()) { myMs = Math.max(60, myMs - 120); setMsg("电锯人形态！反应按 " + myMs + " 毫秒算，扑向椅子！"); }
-    else if (TF.weak()) { myMs += 150; setMsg("虚弱中扑出去——慢了半拍！（" + myMs + " 毫秒）"); }
-    else setMsg("你 " + myMs + " 毫秒扑向椅子！");
+    if (TF.active()) { myMs = Math.max(60, myMs - 120); setMsg("电锯人形态！反应按 " + Math.round(myMs) + " 毫秒算，扑向椅子！"); }
+    else if (TF.weak()) { myMs += 150; setMsg("虚弱中扑出去——慢了半拍！（" + Math.round(myMs) + " 毫秒）"); }
+    else setMsg("你 " + Math.round(myMs) + " 毫秒扑向椅子！");
     resolve();
   }
   setCtrls([{ label: "等音乐停……", id: "btnGame", fn: tap }]);

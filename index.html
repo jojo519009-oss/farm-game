@@ -3992,14 +3992,24 @@ function chatSection(){return document.querySelector('section[aria-labelledby="c
 function goChat(id){
   var sec=chatSection();if(!sec)return;
   if(sec.classList.contains("panel-folded")){var chip=sec.querySelector(".fold-chip");chip&&chip.click()}
-  function jump(beh){try{sec.scrollIntoView({behavior:beh,block:"start"})}catch(e){try{sec.scrollIntoView()}catch(e2){}}}
+  function jump(beh){
+    /* "auto" must be truly instant: html{scroll-behavior:smooth} would
+       otherwise turn the re-aim into an animated scroll whose destination
+       is computed before content-visibility sections finish growing
+       (same fix as the nav chips' aimScroll). */
+    if(beh==="auto"){var de=document.documentElement,prev=de.style.scrollBehavior;
+      de.style.scrollBehavior="auto";void de.offsetHeight;
+      try{sec.scrollIntoView({behavior:"auto",block:"start"})}catch(e){try{sec.scrollIntoView()}catch(e2){}}
+      de.style.scrollBehavior=prev;return}
+    try{sec.scrollIntoView({behavior:beh,block:"start"})}catch(e){try{sec.scrollIntoView()}catch(e2){}}}
   jump("smooth");
   /* content-visibility sections materialize while scrolling and grow the
      document, so re-aim twice after the layout settles */
   setTimeout(function(){jump("auto")},720);
   setTimeout(function(){
     jump("auto");
-    if(id){var tab=document.querySelector('#npcTabs .ntab[data-npc="'+id+'"]');
+    if(id){var tabId=id==="makimaV"?"makima":id==="rezeV"?"reze":id;
+    var tab=document.querySelector('#npcTabs .ntab[data-npc="'+tabId+'"]');
     if(tab&&tab.getAttribute("aria-pressed")!=="true")tab.click()}
   },1450);
 }
@@ -4016,6 +4026,36 @@ var csb=document.getElementById("charSaveIoBtn");
 csb&&csb.addEventListener("click",function(){
   var b=document.getElementById("saveIoBtn");if(b){b.click();return}
   var foot=document.querySelector("footer");foot&&foot.scrollIntoView({block:"end"});
+});
+}();
+</script>
+
+<style>
+/* ===== fab half-retract at rest (2026-12-11): the floating column sat
+   18px over card content (content right edge = vw-28, fab left = vw-46).
+   Rest state slides right 18px so the fab edge aligns with the content
+   edge: zero content overlap, ~28x44px still visible/tappable, moon and
+   arrow icons fully in view. Tap/hover/focus peeks it fully back out;
+   the scroll-drift slide-out (body.fab-drift, higher specificity) and
+   its ~650ms return are untouched - it now returns to the retracted
+   rest position instead of over the cards. */
+body #timeFab,body #backTop{transform:translateX(18px)}
+body.fab-peek:not(.fab-drift) #timeFab,body.fab-peek:not(.fab-drift) #backTop{transform:none}
+</style>
+<script>
+!function(){
+"use strict";
+var timer=null;
+function peek(){document.body.classList.add("fab-peek");clearTimeout(timer);
+  timer=setTimeout(function tick(){
+    var pop=document.getElementById("timePop");
+    if(pop&&!pop.hidden){timer=setTimeout(tick,800);return}
+    document.body.classList.remove("fab-peek")},1400)}
+["timeFab","backTop"].forEach(function(id){
+  var el=document.getElementById(id);if(!el)return;
+  el.addEventListener("pointerdown",peek,{passive:true});
+  el.addEventListener("mouseenter",peek);
+  el.addEventListener("focus",peek);
 });
 }();
 </script>
