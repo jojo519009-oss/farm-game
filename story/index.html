@@ -407,6 +407,16 @@ function $(id){ return document.getElementById(id); }
    绝不监听/取消 touchstart/touchmove，也不在任何触摸事件里 preventDefault
    （旧写法曾把从舞台/对白框起手的滑动直接掐死，是真机滑不动的主因）。
    click 仅作键盘/无指针序列时的兜底，与 pointerup 路径互相去重。 */
+/* 切换按钮组后吞掉同一次点按的尾随 click：pointerup 已执行 continueRun 并把
+   btnRestart 显示在手指原位置，合成 click 会重新命中它把进度清掉（真触摸必现，
+   合成 click 测不出）。仿看穿她们 swallowNextClick；不碰 touchstart、不 preventDefault。 */
+function swallowNextClick(){
+  var done = false;
+  function cleanup(){ if (done) return; done = true; document.removeEventListener("click", sw, true); clearTimeout(t); }
+  function sw(e){ e.stopPropagation(); e.preventDefault(); cleanup(); }
+  var t = setTimeout(cleanup, 500);
+  document.addEventListener("click", sw, true);
+}
 function onTap(el, fn){
   var lastAct = 0;
   var pId = null, sx = 0, sy = 0, spoiled = false;
@@ -480,16 +490,35 @@ function defaultSave(){
   return { endings:{}, visited:[], edges:[], run:null };
 }
 var SAVE = defaultSave();
+function cleanNum(v, lo, hi){ v = (typeof v === "number" && isFinite(v)) ? Math.floor(v) : lo; return Math.max(lo, Math.min(hi, v)); }
+function cleanObj(v){ return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; }
+function cleanRun(r){
+  var snaps = {};
+  var rawSnaps = cleanObj(r.snaps);
+  for (var k in rawSnaps){
+    if (!ADV_NODES[k] || !rawSnaps[k] || typeof rawSnaps[k] !== "object") continue;
+    snaps[k] = { flags: cleanObj(rawSnaps[k].flags), clues: cleanObj(rawSnaps[k].clues),
+                 steps: cleanNum(rawSnaps[k].steps, 0, 10000), dom: cleanNum(rawSnaps[k].dom, 0, 100) };
+  }
+  return { node: r.node, flags: cleanObj(r.flags), clues: cleanObj(r.clues),
+           steps: cleanNum(r.steps, 0, 10000), cps: cleanObj(r.cps), snaps: snaps,
+           dom: cleanNum(r.dom, 0, 100) };
+}
 function loadSave(){
   try {
     var raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return;
     var d = JSON.parse(raw);
     if (!d || typeof d !== "object") return;
-    SAVE.endings = (d.endings && typeof d.endings === "object") ? d.endings : {};
+    SAVE.endings = {};
+    if (d.endings && typeof d.endings === "object")
+      for (var ek in ADV_ENDINGS) if (d.endings[ek]) SAVE.endings[ek] = true;
     SAVE.visited = Array.isArray(d.visited) ? d.visited.filter(function(x){return ADV_NODES[x];}) : [];
-    SAVE.edges = Array.isArray(d.edges) ? d.edges.filter(function(x){return typeof x === "string";}) : [];
-    if (d.run && typeof d.run === "object" && ADV_NODES[d.run.node]) SAVE.run = d.run;
+    SAVE.edges = Array.isArray(d.edges) ? d.edges.filter(function(x){
+      if (typeof x !== "string") return false;
+      var p = x.split(">"); return p.length === 2 && ADV_NODES[p[0]] && ADV_NODES[p[1]];
+    }) : [];
+    if (d.run && typeof d.run === "object" && ADV_NODES[d.run.node]) SAVE.run = cleanRun(d.run);
   } catch(e){ SAVE = defaultSave(); }
 }
 function persist(){
@@ -838,6 +867,7 @@ function startSearch(clueKey, dest, choice){
 }
 function endSearch(){
   searchState = null;
+  if (msgEl && msgEl.textContent.indexOf("搜查中") === 0) msgEl.textContent = "";
   propsEl.hidden = true; propsEl.innerHTML = "";
   $("searchTip").hidden = true;
   $("tapHint").style.display = "";
@@ -1014,6 +1044,7 @@ function finishEnding(node){
   msgEl.textContent = (e.note || (e.death ? "你死了。" : "你活了下来。")) +
     (fresh ? " 新结局已记入收集（" + endCount() + " / " + Object.keys(ADV_ENDINGS).length + "）！" : " 这个结局你已经收集过了。") +
     "点「从头再来」换条路线，或用下方「从章节重开」跳回关键章节——线索和旗标会按当时恢复。";
+  swallowNextClick();
   $("btnRestart").hidden = false;
   $("btnExtra").hidden = false;
   renderMeta(); snapshotRun(); persist();
@@ -1060,6 +1091,7 @@ function startFrom(cpId){
     });
   } else { adv.flags = {}; adv.clues = {}; adv.steps = 0; adv.dom = 0; }
   endSearch(); clearCount();
+  swallowNextClick();
   $("endOverlay").hidden = true;
   $("btnMain").hidden = true; $("btnExtra").hidden = true; $("btnContinue").hidden = true;
   $("btnRestart").hidden = false;
@@ -1069,6 +1101,7 @@ function startFrom(cpId){
 function continueRun(){
   var r = SAVE.run;
   if (!r) return;
+  swallowNextClick();
   adv.started = true;
   adv.flags = r.flags || {}; adv.clues = r.clues || {}; adv.steps = r.steps || 0;
   adv.cps = r.cps || {}; adv.snaps = r.snaps || {}; adv.dom = r.dom || 0;

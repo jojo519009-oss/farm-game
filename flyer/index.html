@@ -148,10 +148,10 @@
   .steps3 div b{display:block;color:var(--acid);font-size:12.5px;margin-bottom:2px;}
   /* ---------- 接力进度条：头像完整显示 + 2 字简称，绝不省略号 ---------- */
   #progWrap{background:var(--panel);border:2px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow);padding:7px 6px 6px;margin-bottom:var(--sp-2);}
-  #progChips{display:flex;gap:2px;}
+  #progChips{display:flex;gap:1px;}
   .chip{flex:1;min-width:0;text-align:center;border:2px solid transparent;border-radius:var(--r-sm);padding:3px 0 3px;display:flex;flex-direction:column;align-items:center;overflow:visible;}
   .chip canvas{width:27px;max-width:100%;height:auto;flex:none;image-rendering:pixelated;display:block;}
-  .chip .cn{font-size:10px;font-weight:900;color:#cdbcf0;line-height:1.3;white-space:nowrap;}
+  .chip .cn{font-size:9px;letter-spacing:-.02em;font-weight:900;color:#cdbcf0;line-height:1.3;white-space:nowrap;}
   .chip.done{opacity:.38;filter:grayscale(1);}
   .chip.next{border-color:var(--gold);background:rgba(255,182,39,.14);animation:chipPulse .6s infinite alternate;}
   .chip.cur{border-color:var(--red);background:rgba(229,56,47,.25);}
@@ -209,6 +209,17 @@
   #ovlTitle .bigBtn{margin-top:12px;}
   #ovlTitle .ghostBtn{margin-top:8px;}
   #btnGallery{background:rgba(20,12,30,.92);}
+  /* 首屏压缩（390 图鉴按钮须完整入舞台）：只收标题浮层内间距/字号，不动舞台与玩法 */
+  #ovlTitle{padding-top:6px!important;padding-bottom:10px;}
+  #ovlTitle .ttl{font-size:clamp(36px,11vw,54px);}
+  #ovlTitle .ttl .sm{margin-bottom:4px;}
+  #ovlTitle .sub{margin-top:4px;font-size:13px;line-height:1.45;}
+  #ovlTitle .goalLine{margin-top:5px;font-size:13.5px;line-height:1.4;padding:5px 9px;}
+  #ovlTitle .steps3{margin-top:5px;}
+  #ovlTitle .steps3 div{padding:5px 6px;font-size:11px;line-height:1.38;}
+  #ovlTitle .recLine{margin-top:3px;line-height:1.35;padding:2px 9px;}
+  #ovlTitle .bigBtn{margin-top:8px;min-height:46px;padding:9px 24px;}
+  #ovlTitle .ghostBtn{margin-top:6px;min-height:44px;padding:8px 18px;}
   #galGrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);width:100%;max-width:430px;overflow-y:auto;max-height:296px;padding:2px;text-align:left;}
   .galCard{background:var(--panel);border:2px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow);padding:6px;min-width:0;}
   .galCard img{width:100%;display:block;border-radius:6px;}
@@ -8279,8 +8290,8 @@ function buildProg(){
   var wrap=document.getElementById("progChips"); if(!wrap) return;
   wrap.innerHTML=""; progChips=[];
   var ids=["denji"].concat(RELAYS.map(function(r){ return r.id; }));
-  /* 进度条一律 2 字简称，任何宽度都不截断、不出省略号 */
-  var SHORT={denji:"电次",power:"帕瓦",aki:"秋",himeno:"姬野",kobeni:"小红",angel:"天使",beam:"比姆",violence:"暴力",reze:"蕾塞",kishibe:"岸边",makima:"玛奇",pochita:"波奇"};
+  /* 进度条简称（玛奇玛/波奇塔用全名，9px 字号装得下），不截断、不出省略号 */
+  var SHORT={denji:"电次",power:"帕瓦",aki:"秋",himeno:"姬野",kobeni:"小红",angel:"天使",beam:"比姆",violence:"暴力",reze:"蕾塞",kishibe:"岸边",makima:"玛奇玛",pochita:"波奇塔"};
   var nms=ids.map(function(id){ return SHORT[id]||id; });
   ids.forEach(function(id,i){
     var chip=document.createElement("div"); chip.className="chip";

@@ -157,7 +157,17 @@
         box-shadow: 0 18px 50px rgba(0,0,0,.5);
         max-height: 92%; overflow-y: auto;
       }
-      #menuOv { background: rgba(16, 11, 8, .5); }
+      #menuOv { background: rgba(16, 11, 8, .5); padding: 6px; }
+      /* 菜单卡首屏压缩（390 图鉴按钮须完整可点）：只收菜单卡，不动图鉴/结算卡 */
+      #menuOv .card { max-height: 98%; padding: 14px 16px; }
+      #menuOv .card h1 { font-size: 27px; }
+      #menuOv .card .sub { margin-bottom: 6px; }
+      #menuOv .card p.how { font-size: 13px; line-height: 1.55; margin: 6px 0; }
+      #menuOv .records { margin: 8px 0; }
+      #menuOv .records .rec { padding: 6px 4px; }
+      #menuOv #titleprog { margin-top: 4px; }
+      #menuOv .bigbtn { margin-top: 8px; min-height: 48px; padding: 11px; }
+      #menuOv .ghostbtn { margin-top: 6px; min-height: 44px; padding: 9px; }
       .card h1 { margin: 0 0 2px; font-size: 30px; font-weight: 900; letter-spacing: .04em; }
       .card h1 .bomb-ico { color: var(--red); }
       .card .sub { color: var(--amber); font-weight: 800; letter-spacing: .35em; font-size: 12px; margin-bottom: 10px; }
@@ -7484,9 +7494,12 @@ function drawChar(c) {
   ctx.fillStyle = "rgba(0,0,0,.45)";
   var label = c.def.name + (c.def.player ? "（你）" : "");
   var tw = ctx.measureText(label).width + 14;
-  roundRect(dx - tw / 2, dy + 40, tw, 24, 8); ctx.fill();
+  /* 名牌避让两侧摊位/路灯（x<92 与 x>W-92）：贴边者内移，底色加深不透条纹 */
+  var lx = Math.max(92 + tw / 2, Math.min(W - 92 - tw / 2, dx));
+  ctx.fillStyle = "rgba(0,0,0,.72)";
+  roundRect(lx - tw / 2, dy + 40, tw, 24, 8); ctx.fill();
   ctx.fillStyle = c.def.player ? "#ffd23e" : "#f5ead9";
-  ctx.fillText(label, dx, dy + 58);
+  ctx.fillText(label, lx, dy + 58);
 }
 function roundRect(x, y, w, h, r) {
   ctx.beginPath();

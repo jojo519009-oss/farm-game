@@ -7158,7 +7158,7 @@ return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === 
 var SAVE_KEY = "ma-qi-ma-de-ming-ling-v1";
 function defSave() { return { bestRounds: 0, bestCombo: 0, bestScore: 0, clears: 0, endlessRounds: 0, endlessScore: 0 }; }
 function loadSave() {
-  try { var s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === "object") { var d = defSave(); for (var k in d) if (typeof s[k] === "number") d[k] = s[k]; return d; } } catch (e) {}
+  try { var s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === "object") { var d = defSave(); var cap = { bestRounds: 20, bestCombo: 999, bestScore: 999999, clears: 9999, endlessRounds: 999, endlessScore: 9999999 }; for (var k in d) if (typeof s[k] === "number" && isFinite(s[k])) d[k] = Math.min(cap[k], Math.max(0, Math.floor(s[k]))); return d; } } catch (e) {}
   return defSave();
 }
 var SAVE = loadSave();

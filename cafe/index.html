@@ -654,22 +654,41 @@ function rezeStopWalk() {
   rezeSetFrame("reze");
 }
 
-/* 输入：pointerdown + touchstart + click 兜底去重（防 iOS WebView 吞点击） */
+/* 输入：真点击门控（仿玛奇玛命令）——pointerup 且位移 <10px 才算点按，
+   从选项/上菜/问蕾塞等按钮起手滑动只滚动、不误选不误触发；
+   绝不在 touchstart 上 preventDefault（会掐死滚动）。
+   click 仅作键盘/无指针序列兜底，与 pointerup 路径互相去重。
+   performance.now 而非 Date.now：某些 WebView/测试环境会冻结 Date.now，
+   冻结后差值恒为 0，去重会把第二次点击永久吞掉。 */
 function onTap(el, fn) {
-  var last = 0;
-  function h(e) {
-    /* performance.now 而非 Date.now：某些 WebView/测试环境会冻结
-       Date.now，冻结后差值恒为 0，去重会把第二次点击永久吞掉 */
+  var last = 0, pId = null, sx = 0, sy = 0, spoiled = false;
+  function act(e) {
     var now = performance.now();
     if (now - last < 400) return;
     last = now;
-    if (e && e.cancelable) e.preventDefault();
     try{ ac(); SFX.click(); buzz(10); }catch(_e){}
     fn(e);
   }
-  el.addEventListener("pointerdown", h);
-  el.addEventListener("touchstart", h, { passive: false });
-  el.addEventListener("click", h);
+  el.addEventListener("pointerdown", function(e) {
+    pId = e.pointerId; sx = e.clientX; sy = e.clientY; spoiled = false;
+  });
+  el.addEventListener("pointermove", function(e) {
+    if (pId === null || e.pointerId !== pId || spoiled) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (dx * dx + dy * dy >= 100) spoiled = true; /* 位移达到 10px：滑动，不是点按 */
+  });
+  el.addEventListener("pointerup", function(e) {
+    if (pId === null || e.pointerId !== pId) { pId = null; spoiled = false; return; }
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    var ok = !spoiled && (dx * dx + dy * dy) < 100;
+    pId = null; spoiled = false;
+    if (ok) act(e);
+  });
+  el.addEventListener("pointercancel", function() { pId = null; spoiled = false; }); /* 滚动接管：取消本次点按 */
+  el.addEventListener("click", function(e) {
+    if (performance.now() - last < 1000) return; /* 同一次点按已由 pointerup 处理 */
+    act(e);
+  });
 }
 function mkBtn(text, cls, fn) {
   var b = document.createElement("button");
@@ -1416,7 +1435,13 @@ setActive(slot);
 /* ================= 音效/震动开关 ================= */
 (function(){
   var m=document.getElementById("muteBtn"), v=document.getElementById("vibeBtn");
-  function bind(el, fn){ if(!el) return; var last=0; function h(e){ var n=performance.now(); if(n-last<400) return; last=n; if(e&&e.cancelable) e.preventDefault(); fn(e); } el.addEventListener("pointerdown",h); el.addEventListener("touchstart",h,{passive:false}); el.addEventListener("click",h); }
+  function bind(el, fn){ if(!el) return; var last=0,pId=null,sx=0,sy=0,spoiled=false;
+    function act(e){ var n=performance.now(); if(n-last<400) return; last=n; fn(e); }
+    el.addEventListener("pointerdown",function(e){ pId=e.pointerId; sx=e.clientX; sy=e.clientY; spoiled=false; });
+    el.addEventListener("pointermove",function(e){ if(pId===null||e.pointerId!==pId||spoiled) return; var dx=e.clientX-sx,dy=e.clientY-sy; if(dx*dx+dy*dy>=100) spoiled=true; });
+    el.addEventListener("pointerup",function(e){ if(pId===null||e.pointerId!==pId){ pId=null; spoiled=false; return; } var dx=e.clientX-sx,dy=e.clientY-sy; var ok=!spoiled&&(dx*dx+dy*dy)<100; pId=null; spoiled=false; if(ok) act(e); });
+    el.addEventListener("pointercancel",function(){ pId=null; spoiled=false; });
+    el.addEventListener("click",function(e){ if(performance.now()-last<1000) return; act(e); }); }
   bind(m, function(){ S.muted=!S.muted; save(); updateCtrlBtns(); if(!S.muted){ try{ ac(); SFX.select(); }catch(e){} } });
   bind(v, function(){ S.vibeOn = S.vibeOn===false ? true : false; save(); updateCtrlBtns(); if(S.vibeOn) buzz(20); });
   updateCtrlBtns();

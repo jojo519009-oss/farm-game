@@ -82,13 +82,13 @@
       /* ---------- 地图 ---------- */
       .mapgrid{ display:flex; flex-direction:column; gap:10px; padding-bottom:8px; }
       .lvl{
-        display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+        display:flex; align-items:center; gap:12px; width:100%; text-align:left; box-sizing:border-box;
         background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:10px 12px;
         color:var(--ink); min-height:76px; position:relative;
       }
       .lvl:active{ transform:translateY(1px); }
       .lvl.locked{ opacity:.55; }
-      .lvl .face{ width:56px; height:56px; border-radius:12px; background:var(--panel2);
+      .lvl .face{ width:56px; height:72px; border-radius:12px; background:var(--panel2);
         border:2px solid var(--tile-line); display:flex; align-items:flex-end; justify-content:center; overflow:hidden; flex:none; }
       .lvl .face canvas{ image-rendering:pixelated; }
       .lvl .nm{ font-size:18px; font-weight:700; }
@@ -7057,7 +7057,7 @@ function revealTextFallback() {
     var task = G.cur.task;
     if (!task || task.t === "clue") return;
     var txt = document.getElementById("bubbleText");
-    if (txt && txt.classList.contains("hidden")) { txt.textContent = displayTextOf(task); txt.classList.remove("hidden"); }
+    if (txt) { txt.textContent = displayTextOf(task); txt.classList.remove("hidden"); }
     var note = document.getElementById("bubbleNote");
     if (note && !/没有英文语音/.test(note.textContent || "")) { note.textContent = "这台设备没有英文语音，已直接显示原文。"; note.classList.remove("hidden"); }
   } catch (e) {}

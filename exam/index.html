@@ -605,6 +605,38 @@
         .hill1,.hill2,.farlayer,h1.game-title,#opts.shake1 .optbtn,#opts.shake2 .optbtn,#opts.shake3 .optbtn,#opts.floaty .optbtn,.cshead{ animation:none; }
         #banner.show #bannerBig{ animation-duration:.01s; }
       }
+      /* ---- 窄屏一屏答题：压缩顶栏/HUD/路线/舞台/计时/选项，使四选项+闻一闻在 390x844 内可见（题面气泡不离屏） ---- */
+      @media (max-width:560px){
+        #app{ padding:8px 12px 24px; }
+        .topbar{ gap:6px; margin-bottom:6px; }
+        .topbar .spacer{ display:none; }
+        .chip{ font-size:12px; padding:3px 8px; border-width:2px; }
+        .iconbtn{ font-size:12.5px; padding:4px 9px; border-width:2px; }
+        #hud{ font-size:12.5px; padding:5px 9px; gap:3px 9px; margin-bottom:6px; }
+        #road{ margin:2px 0 6px; gap:4px; }
+        .roadchip{ padding:3px 1px 1px; border-width:2px; }
+        .roadchip canvas{ height:22px; }
+        #stage{ height:212px; }
+        #stage .ground{ height:48px; }
+        #qmActor canvas, #denjiActor canvas, .actor canvas{ height:102px; }
+        #pochitaActor{ bottom:28px; }
+        #pochitaActor canvas{ height:44px; }
+        #bubble{ top:8px; left:8px; right:8px; padding:8px 12px 8px 24px; min-height:0; }
+        #bubbleText{ font-size:15px; line-height:1.45; }
+        #qImg canvas{ height:56px; }
+        #timerWrap{ margin-top:8px; gap:7px; }
+        #timerLabel{ font-size:13px; min-width:86px; padding:2px 7px; border-width:2px; }
+        #timerTrack{ height:15px; border-width:2px; }
+        #rankBadge{ font-size:20px; min-width:86px; padding:1px 7px 2px; border-width:2px; }
+        #decisionBar{ margin-top:8px; padding:8px 10px; }
+        #opts{ gap:8px; margin-top:8px; }
+        .optbtn{ min-height:48px; padding:8px 12px; font-size:15px; gap:8px; }
+        .optbtn .letter{ width:26px; height:26px; }
+        #partnerBar{ margin-top:8px; gap:8px; flex-wrap:nowrap; }
+        #sniffBtn{ flex:1.25; min-width:0; font-size:13.5px; padding:8px 6px; }
+        #breadChip{ flex:1; min-width:0; font-size:12.5px; padding:4px 8px; gap:5px; }
+        #breadChip canvas{ height:24px; }
+      }
     </style>
   </head>
   <body>

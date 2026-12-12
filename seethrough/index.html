@@ -1293,7 +1293,19 @@ function loadSave(){
     var s = JSON.parse(raw), d = defSave();
     if(!s || typeof s !== "object") return d;
     for(var k in d){ if(s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
-    if(!Array.isArray(d.codex)) d.codex = [];
+    /* 数值清洗：异形/负数钳制，图鉴白名单去重，累计答对不得超过累计判定 */
+    function num(v, hi){ return (typeof v === "number" && isFinite(v)) ? Math.max(0, Math.min(hi, Math.floor(v))) : 0; }
+    d.bestScore = num(d.bestScore, 999999);
+    d.bestStreak = num(d.bestStreak, 9999);
+    d.bestRound = num(d.bestRound, 9999);
+    d.totalJudged = num(d.totalJudged, 999999);
+    d.totalCorrect = num(d.totalCorrect, 999999);
+    if(d.totalJudged > 0) d.totalCorrect = Math.min(d.totalCorrect, d.totalJudged);
+    else d.totalJudged = d.totalCorrect; /* 旧存档 totalJudged 从未写入：以答对数作判定下限迁移，不清玩家进度 */
+    var seen = {};
+    d.codex = (Array.isArray(d.codex) ? d.codex : []).filter(function(id){
+      if(typeof id !== "string" || seen[id]) return false; seen[id] = true; return true;
+    }); /* 假卡白名单过滤在 CARDS 定义后做（此处 CARDS 尚未赋值） */
     return d;
   }catch(e){ return defSave(); }
 }
@@ -1346,6 +1358,9 @@ var CARDS = {
   r_double:{own:"蕾塞", name:"双层伪装", ds:"高手局：连「被你看穿的那层心思」都是装的。第一反应别全信，往深再看一层。"},
   r_twist:{own:"蕾塞", name:"言外之意", ds:"高手局：反话、借物喻人、说东指西、说一半留一半——她的话要绕个弯听，弯过去的那一头才是真心。"}
 };
+
+/* 存档图鉴假卡清洗：只留 CARDS 白名单内的卡（loadSave 时 CARDS 尚未赋值，故在此补滤） */
+SAVE.codex = SAVE.codex.filter(function(id){ return !!CARDS[id]; });
 
 /* ================= 帕瓦题库：抓谎 =================
    perf: calm 稳 / look 眼神飘 / scratch 挠头 / sweat 冒汗 / fast 背稿 / big 夸张 */
@@ -1666,20 +1681,35 @@ function swallowNextClick(){
   var t = setTimeout(cleanup, 500);
   document.addEventListener("click", sw, true);
 }
+/* 真点击门控（仿玛奇玛命令/分支剧情）：pointerup 且位移 <10px 才算点按，
+   从答案按钮起手滑动只滚动、不提交；绝不在 touchstart 上 preventDefault（会掐死滚动）。
+   click 仅作键盘/无指针序列兜底，与 pointerup 路径互相去重。 */
 function bindTap(el, fn){
-  var last = 0, lastDown = 0;
-  function h(e){
+  var last = 0, pId = null, sx = 0, sy = 0, spoiled = false;
+  el.addEventListener("pointerdown", function(e){
+    pId = e.pointerId; sx = e.clientX; sy = e.clientY; spoiled = false;
+  });
+  el.addEventListener("pointermove", function(e){
+    if(pId === null || e.pointerId !== pId || spoiled) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if(dx * dx + dy * dy >= 100) spoiled = true; /* 位移达到 10px：滑动，不是点按 */
+  });
+  el.addEventListener("pointerup", function(e){
+    if(pId === null || e.pointerId !== pId){ pId = null; spoiled = false; return; }
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    var ok = !spoiled && (dx * dx + dy * dy) < 100;
+    pId = null; spoiled = false;
+    if(!ok) return;
     var now = Date.now();
-    if(e && e.type === "click" && now - lastDown < 700) return; /* 同一次按压的尾随 click */
     if(now - last < 110) return;
-    last = now;
-    if(e && (e.type === "pointerdown" || e.type === "touchstart")) lastDown = now;
-    if(e && e.type === "touchstart") e.preventDefault();
-    fn(e);
-  }
-  el.addEventListener("pointerdown", h);
-  el.addEventListener("touchstart", h, {passive:false});
-  el.addEventListener("click", h);
+    last = now; fn(e);
+  });
+  el.addEventListener("pointercancel", function(){ pId = null; spoiled = false; }); /* 滚动接管：取消本次点按 */
+  el.addEventListener("click", function(e){
+    var now = Date.now();
+    if(now - last < 1000) return; /* 同一次点按已由 pointerup 处理 */
+    last = now; fn(e);
+  });
 }
 function pressFx(el){ el.addEventListener("pointerdown", function(){ sClick(); }); }
 
@@ -1846,7 +1876,7 @@ function answerPawa(sayTruth){
   var q = G.cur.q;
   var good = (sayTruth === q.truth);
   var fast = (Date.now() - G.ansAt) <= 6000;
-  G.judged++;
+  G.judged++; SAVE.totalJudged++; storeSave();
   setFx(null);
   if(good){
     G.correct++; SAVE.totalCorrect++;
@@ -1890,7 +1920,7 @@ function answerReze(oi){
   var r = G.cur.q;
   var good = (oi === r.ans);
   var fast = (Date.now() - G.ansAt) <= 6000;
-  G.judged++;
+  G.judged++; SAVE.totalJudged++; storeSave();
   setFx(null);
   if(good){
     G.correct++; SAVE.totalCorrect++;

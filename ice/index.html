@@ -4374,9 +4374,9 @@ CHARS.angel = (function () {
         var s = SEG[l.n];
         if (s) g.drawImage(s.img, l.x - minX, s.dy + l.y);
       });
-      var out = { img: c, ox: -minX };
-      composeCache[key] = out;
-      return out;
+      c.ox = -minX; /* 统一返回 canvas；ox=原 32 宽坐标原点在画布中的 x（翅膀展开时画布更宽，绘制端据此对齐锚点） */
+      composeCache[key] = c;
+      return c;
     }
 
     /* ============ 五组动作（帧表） ============ */
@@ -5383,9 +5383,8 @@ CHARS.beam = (function () {
         var s = SEG[l.n];
         if (s) g.drawImage(s.img, l.x, s.dy + l.y);
       });
-      var out = { img: c, ox: 0 };
-      composeCache[key] = out;
-      return out;
+      composeCache[key] = c;
+      return c;
     }
 
     /* ============ 五组动作（帧表） ============ */
@@ -6962,9 +6961,8 @@ CHARS.pochita = (function () {
         var s = SEG[l.n];
         if (s) g.drawImage(s.img, l.x, s.dy + l.y);
       });
-      var out = { img: c, ox: 0 };
-      composeCache[key] = out;
-      return out;
+      composeCache[key] = c;
+      return c;
     }
 
     /* ============ 五组动作（帧表） ============ */
@@ -7052,13 +7050,24 @@ function loadSave() {
     var raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       var p = JSON.parse(raw);
-      if (p && typeof p === "object") {
-        if (typeof p.unlocked === "number") d.unlocked = clamp(p.unlocked, 1, 6);
-        if (p.stars) d.stars = p.stars;
-        if (p.best) d.best = p.best;
-        if (p.dex) d.dex = p.dex;
-        if (typeof p.totalPerfect === "number") d.totalPerfect = p.totalPerfect;
-        if (typeof p.bestScore === "number") d.bestScore = p.bestScore;
+      if (p && typeof p === "object" && !Array.isArray(p)) {
+        /* 异形字段自愈：类型/范围不对的一律回默认，不让坏存档卡死进局或显示乱码 */
+        var num = function (v) { return (typeof v === "number" && isFinite(v) && v >= 0) ? Math.floor(v) : null; };
+        var u = num(p.unlocked); if (u !== null) d.unlocked = clamp(u, 1, 6);
+        var lvMap = function (src, cap) {
+          var o = {};
+          if (src && typeof src === "object" && !Array.isArray(src)) {
+            for (var n = 1; n <= 6; n++) { var v = num(src[n]); if (v !== null && v > 0) o[n] = cap ? Math.min(v, cap) : v; }
+          }
+          return o;
+        };
+        d.stars = lvMap(p.stars, 3);
+        d.best = lvMap(p.best, 0);
+        if (p.dex && typeof p.dex === "object" && !Array.isArray(p.dex)) {
+          for (var k in p.dex) if (p.dex[k]) d.dex[k] = true;
+        }
+        var tp = num(p.totalPerfect); if (tp !== null) d.totalPerfect = tp;
+        var bs = num(p.bestScore); if (bs !== null) d.bestScore = bs;
       }
     }
   } catch (e) {}
@@ -7146,6 +7155,8 @@ var FAIL_LINES = {
 };
 
 /* ---------------- 精灵动画播放器 ---------------- */
+/* 守卫：个别小样 compose 曾返回 {img,ox} 对象而非 canvas，绘制前统一解包，防一帧坏图拖垮 RAF 链 */
+function frameCanvas(r) { return r && r.img ? r.img : r; }
 function makeAnim(charKey, animKey, loop) {
   var C = CHARS[charKey];
   var A = C && C.ANIMS[animKey];
@@ -7155,23 +7166,26 @@ function makeAnim(charKey, animKey, loop) {
       var total = 0, i;
       for (i = 0; i < this.A.frames.length; i++) total += this.A.frames[i].dur;
       var tt = this.loop ? (this.t % total) : Math.min(this.t, total - 1);
-      var acc = 0;
+      var acc = 0, fr = this.A.frames[this.A.frames.length - 1];
       for (i = 0; i < this.A.frames.length; i++) {
         acc += this.A.frames[i].dur;
-        if (tt < acc) return this.C.compose(this.A.frames[i].layers);
+        if (tt < acc) { fr = this.A.frames[i]; break; }
       }
-      return this.C.compose(this.A.frames[this.A.frames.length - 1].layers);
+      return frameCanvas(this.C.compose(fr.layers));
     },
     update: function (ms) { this.t += ms; }
   };
 }
 function drawSprite(g, img, cx, feetY, scale, flip) {
+  img = frameCanvas(img);
+  if (!img || !img.width || !img.height) return; /* 一帧坏图只跳过这一只，不抛错中断整帧绘制 */
   var w = img.width * scale, h = img.height * scale;
   g.save();
   g.translate(cx, feetY);
   if (flip) g.scale(-1, 1);
   g.imageSmoothingEnabled = false;
-  g.drawImage(img, -w / 2, -h, w, h);
+  /* 带 ox 的宽画布（天使展开翅膀）按原 32 宽坐标中心对齐 cx，其余按画布中心 */
+  g.drawImage(img, img.ox != null ? -(16 + img.ox) * scale : -w / 2, -h, w, h);
   g.restore();
 }
 
@@ -7312,8 +7326,9 @@ function renderDex() {
       var g = d.cvs.getContext("2d");
       g.clearRect(0, 0, 64, 88);
       g.imageSmoothingEnabled = false;
-      var img = d.anim.frame();
-      g.drawImage(img, 0, 0, 64, 88);
+      var img = frameCanvas(d.anim.frame());
+      if (!img || !img.width) return; /* 坏帧只跳过这一张卡，图鉴动画链不断 */
+      g.drawImage(img, -(img.ox || 0) * 2, 0, img.width * 2, 88);
       if (d.locked) {
         g.globalCompositeOperation = "source-in";
         g.fillStyle = "#23262e"; g.fillRect(0, 0, 64, 88);
@@ -7529,13 +7544,13 @@ function endFail(cause, title) {
   var kc = $("failKob"), kg = kc.getContext("2d");
   kg.clearRect(0, 0, 192, 264); kg.imageSmoothingEnabled = false;
   var kAnim = makeAnim("kobeni", "crouch", false);
-  kg.drawImage(kAnim.A.frames[0] && kAnim.C.compose(kAnim.A.frames[0].layers), 0, 0, 192, 264);
+  kg.drawImage(frameCanvas(kAnim.C.compose(kAnim.A.frames[0].layers)), 0, 0, 192, 264);
   var cc = $("failCulprit"), cg = cc.getContext("2d");
   cg.clearRect(0, 0, 128, 176); cg.imageSmoothingEnabled = false;
   var culpritChar = (cause === "denji" || cause === "power" || cause === "beam") ? cause : null;
   if (culpritChar) {
     var cAnim = makeAnim(culpritChar, "idle", false);
-    cg.drawImage(cAnim.C.compose(cAnim.A.frames[0].layers), 0, 0, 128, 176);
+    cg.drawImage(frameCanvas(cAnim.C.compose(cAnim.A.frames[0].layers)), 0, 0, 128, 176);
     cc.style.display = "";
   } else cc.style.display = "none";
   $("failRows").innerHTML =
@@ -7569,7 +7584,7 @@ function finishRun() {
   var rc = $("resSprite"), rg = rc.getContext("2d");
   rg.clearRect(0, 0, 128, 176); rg.imageSmoothingEnabled = false;
   var vAnim = makeAnim("violence", "nod", false);
-  rg.drawImage(vAnim.C.compose(vAnim.A.frames[0].layers), 0, 0, 128, 176);
+  rg.drawImage(frameCanvas(vAnim.C.compose(vAnim.A.frames[0].layers)), 0, 0, 128, 176);
   $("resPraise").textContent = pick(PRAISE);
   var sh = "";
   for (var s = 0; s < 3; s++) sh += s < stars ? "★" : '<span class="off">★</span>';
@@ -8330,7 +8345,7 @@ function drawGame() {
   g2.translate(KX, GROUND);
   g2.rotate(G.a * 0.0032);
   g2.imageSmoothingEnabled = false;
-  g2.drawImage(kobAnim.frame(), -48, -132, 96, 132);
+  var kobImg = frameCanvas(kobAnim.frame()); if (kobImg && kobImg.width) g2.drawImage(kobImg, -48, -132, 96, 132);
   g2.restore();
   /* 塔 + 倾斜环 */
   var P = towerPivot(), th = towerHeight(G.balls);

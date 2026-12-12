@@ -327,6 +327,17 @@
   .dexanimlabel { font-size: 16px; font-weight: 800; margin-top: 8px; }
   .dexanimline { font-size: 13px; color: var(--muted); min-height: 20px; }
   @media (prefers-reduced-motion: reduce) { .titleup { animation: none; } }
+  /* 窄屏首屏压缩：说明/HUD 收紧、底部四钮一行，使按钮行在 390x844 完整入屏（画布尺寸不动） */
+  @media (max-width: 480px) {
+    main { padding-top: 8px; }
+    .howto { margin-bottom: 8px; font-size: 13px; line-height: 1.5; padding: 8px 12px; }
+    .hudcard { padding: 9px 12px; margin-bottom: 8px; }
+    .route { margin: 4px 2px 6px; }
+    .hudgrid { row-gap: 6px; }
+    .controls { flex-wrap: nowrap; gap: 6px; margin-top: 8px; }
+    .controls .btn { min-width: 0; min-height: 46px; padding: 8px 2px; font-size: 13.5px; white-space: nowrap; }
+    .controls #hintBtn { flex: 1.7; }
+  }
 </style>
 </head>
 <body>
