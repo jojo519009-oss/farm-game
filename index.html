@@ -3306,12 +3306,13 @@ html.lite .wx-mote,html.lite .ptcl{animation:none!important}</style>
   }
 
   /* ---------- 自有存档 ---------- */
-  function defState() { return { v: 1, stamps: {}, lastPostDay: "" }; }
+  function defState() { return { v: 1, stamps: {}, lastPostDay: "", bondLink: null }; }
   function loadState() {
     var S = defState(), d = readJSON(LKEY);
     if (d) {
       if (d.stamps && typeof d.stamps === "object") S.stamps = d.stamps;
       if (typeof d.lastPostDay === "string") S.lastPostDay = d.lastPostDay;
+      if (d.bondLink && typeof d.bondLink === "object") S.bondLink = d.bondLink;
     }
     return S;
   }
@@ -3369,7 +3370,7 @@ html.lite .wx-mote,html.lite .ptcl{animation:none!important}</style>
   if (!document.getElementById("linkageCss")) {
     var st = document.createElement("style");
     st.id = "linkageCss";
-    st.textContent = ".vp-stamps{color:#7a5b12}";
+    st.textContent = ".vp-stamps{color:#7a5b12}.bonds-recent{color:#7a5b12;font-weight:700}";
     document.head.appendChild(st);
   }
   if ("function" == typeof window.renderProfile) {
@@ -3384,6 +3385,149 @@ html.lite .wx-mote,html.lite .ptcl{animation:none!important}</style>
     }
   }
 
+
+  /* ---------- 关系网 × 子游戏：玩谁的主场，谁跟大家更热乎 ----------
+     只读子游戏存档：有可靠局数计数器的用计数差值，其余用精选进度字段指纹。
+     基线/每日上限存进本联动存档的 bondLink 扩展字段，不新增存档键；
+     首次扫描只建基线（含“暂无存档”哨兵），历史成绩不倒算。 */
+  var BOND_IDS = ["denji", "makimaV", "power", "aki", "himeno", "kobeni", "angel", "beam", "violence", "rezeV", "pochita", "kishibe"];
+  var BOND_GAMES = [
+    { id: "words", name: "爆破单词", key: "bao-po-dan-ci-v1", hosts: [], fields: ["bestGrade", "bestScore", "stamps"] },
+    { id: "flyer", name: "恶魔飞人", key: "e-mo-fei-ren-v1", hosts: ["denji"], fields: ["best", "bestCombo", "bestGrade", "cards"] },
+    { id: "detective", name: "谁是恶魔", key: "shui-shi-e-mo-v1", hosts: [], counter: "plays" },
+    { id: "ice", name: "冰淇淋护送", key: "bing-qi-lin-hu-song-v1", hosts: ["kobeni"], fields: ["unlocked", "stars", "best", "dex", "totalPerfect", "bestScore"] },
+    { id: "party", name: "团建大乱斗", key: "tuan-jian-da-luan-dou-v1", hosts: [], counter: "seasons" },
+    { id: "power", name: "找真帕瓦", key: "zhao-zhen-pa-wa-v1", hosts: ["power"], counter: "plays" },
+    { id: "makima", name: "玛奇玛的命令", key: "ma-qi-ma-de-ming-ling-v1", hosts: ["makimaV"], fields: ["bestRounds", "bestCombo", "bestScore", "clears", "endlessRounds", "endlessScore"] },
+    { id: "cafe", name: "蕾塞的咖啡馆", key: "lei-sai-ka-fei-guan-v1", hosts: ["rezeV"], counter: "servedTotal" },
+    { id: "exam", name: "放学考试", key: "fang-xue-kao-shi-v1", hosts: ["denji"], fields: ["bestLevel", "bestCorrect", "bestStreak", "clears", "dex", "bestScore", "totalBonusWins", "totalBonusPlayed", "revenge", "revengeWins", "bestRevenge"] },
+    { id: "bomb", name: "炸弹别停", key: "zha-dan-bie-ting-v1", hosts: ["rezeV"], counter: "games" },
+    { id: "english", name: "英语跑腿", key: "ying-yu-pao-tui-v1", hosts: ["denji"], fields: ["cleared", "score", "best", "vocab", "cards", "tips", "grades", "rush"] },
+    { id: "seethrough", name: "看穿她们", key: "kan-chuan-ta-men-v1", hosts: ["power", "rezeV"], fields: ["bestScore", "bestStreak", "bestRound", "totalCorrect", "codex"] },
+    { id: "story", name: "分支剧情冒险", key: "fen-zhi-ju-qing-v1", hosts: [], fields: ["endings", "visited", "edges", "run"] }
+  ];
+  function bondState() {
+    if (!state.bondLink || typeof state.bondLink !== "object" || !state.bondLink.base || typeof state.bondLink.base !== "object") {
+      state.bondLink = { v: 1, base: {}, day: "", used: {}, count: 0, recent: "", init: false };
+    }
+    var BL = state.bondLink;
+    if (!BL.used || typeof BL.used !== "object") BL.used = {};
+    if (typeof BL.day !== "string") BL.day = "";
+    if (typeof BL.recent !== "string") BL.recent = "";
+    BL.count = num(BL.count);
+    BL.init = !!BL.init;
+    return BL;
+  }
+  function stableStr(v) {
+    if (Array.isArray(v)) return "[" + v.map(stableStr).join(",") + "]";
+    if (v && typeof v === "object") {
+      return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stableStr(v[k]); }).join(",") + "}";
+    }
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  function fingerprint(game, d) {
+    var picked = {};
+    game.fields.forEach(function (f) {
+      var v = d[f];
+      /* 飞人名场面卡是图片数据，只取已解锁卡名，避免把大图塞进指纹计算 */
+      if (game.id === "flyer" && f === "cards") v = v && typeof v === "object" ? Object.keys(v).sort() : [];
+      picked[f] = v === undefined ? null : v;
+    });
+    var text = stableStr(picked), h = 2166136261;
+    for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16) + ":" + text.length;
+  }
+  function readBondGame(game) {
+    var raw = null;
+    try { raw = localStorage.getItem(game.key); } catch (e) { return { absent: true }; }
+    if (!raw) return { absent: true };
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e) { return { absent: true }; }
+    if (!d || typeof d !== "object" || Array.isArray(d)) return { absent: true };
+    if (game.counter) {
+      var c = Number(d[game.counter]);
+      if (!isFinite(c) || c < 0) return { absent: true };
+      return { counter: Math.floor(c) };
+    }
+    return { fp: fingerprint(game, d) };
+  }
+  function pickN(pool, n) {
+    var a = pool.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a.slice(0, n);
+  }
+  function settleBondGame(game) {
+    var bonds = window.__bonds;
+    var pairs = [], partners = [];
+    if (game.hosts.length === 1) {
+      partners = pickN(BOND_IDS.filter(function (id) { return id !== game.hosts[0]; }), 2);
+      pairs = partners.map(function (id) { return [game.hosts[0], id, 2]; });
+    } else if (game.hosts.length === 2) {
+      partners = pickN(BOND_IDS.filter(function (id) { return game.hosts.indexOf(id) < 0; }), 2);
+      pairs = [[game.hosts[0], partners[0], 3], [game.hosts[1], partners[1], 3]];
+    } else {
+      var chosen = pickN(BOND_IDS, 4);
+      pairs = [[chosen[0], chosen[1], 2], [chosen[2], chosen[3], 2]];
+    }
+    var focal = game.hosts[0] || pairs[0][0];
+    var involved = {};
+    game.hosts.forEach(function (id) { involved[id] = 1; });
+    pairs.forEach(function (pr) { involved[pr[0]] = 1; involved[pr[1]] = 1; });
+    var jealous = null;
+    var candidates = BOND_IDS.filter(function (id) {
+      return !involved[id] && bonds.score(focal, id) < 0;
+    }).sort(function (a, b) { return bonds.score(focal, a) - bonds.score(focal, b); });
+    if (candidates.length && Math.random() < 0.3) {
+      jealous = { id: candidates[0], delta: Math.random() < 0.5 ? -1 : -2 };
+    }
+    var warmText;
+    if (game.hosts.length === 1) {
+      warmText = NAMES[game.hosts[0]] + "和" + partners.map(function (id) { return NAMES[id]; }).join("、") + "更热乎了";
+    } else if (game.hosts.length === 2) {
+      warmText = NAMES[game.hosts[0]] + "和" + NAMES[partners[0]] + "、" + NAMES[game.hosts[1]] + "和" + NAMES[partners[1]] + "更热乎了";
+    } else {
+      warmText = NAMES[pairs[0][0]] + "和" + NAMES[pairs[0][1]] + "、" + NAMES[pairs[1][0]] + "和" + NAMES[pairs[1][1]] + "更热乎了";
+    }
+    var BL = bondState();
+    BL.recent = "🎮 最近：你玩了《" + game.name + "》，" + warmText + "。" + (jealous ? NAMES[jealous.id] + "有点眼红。" : "");
+    window.__bondLinkRecent = BL.recent;
+    pairs.forEach(function (pr) { bonds.credit(pr[0], pr[1], pr[2]); });
+    if (jealous) bonds.credit(focal, jealous.id, jealous.delta);
+  }
+  function scanBondLink() {
+    try {
+      var BL = bondState(), changed = false;
+      var fd = farmDay() || ("real:" + todayStr());
+      if (BL.day !== fd) { BL.day = fd; BL.used = {}; BL.count = 0; changed = true; }
+      var bondsReady = !!(window.__bonds && "function" == typeof window.__bonds.credit && "function" == typeof window.__bonds.score);
+      BOND_GAMES.forEach(function (game) {
+        var cur = readBondGame(game);
+        if (!BL.init) { BL.base[game.id] = cur; return; }
+        if (cur.absent) return;
+        var base = BL.base[game.id];
+        if (!base || typeof base !== "object") { BL.base[game.id] = cur; changed = true; return; }
+        var played = !!base.absent || (game.counter ? cur.counter > num(base.counter) : cur.fp !== base.fp);
+        if (!played) {
+          if (game.counter && cur.counter < num(base.counter)) { BL.base[game.id] = cur; changed = true; }
+          return;
+        }
+        if (BL.used[game.id]) { BL.base[game.id] = cur; changed = true; return; }
+        if (BL.count >= 3 || !bondsReady) return; /* 超上限先排队，下一农场日再结算 */
+        settleBondGame(game);
+        BL.base[game.id] = cur;
+        BL.used[game.id] = 1;
+        BL.count++;
+        changed = true;
+      });
+      if (!BL.init) { BL.init = true; changed = true; }
+      window.__bondLinkRecent = BL.recent || "";
+      if (changed) saveState();
+    } catch (e) {}
+  }
+  window.__bondLinkRecent = bondState().recent || "";
+
   /* ---------- 扫描 ---------- */
   function scan() {
     var list = computeStamps(), changed = false, td = todayStr();
@@ -3394,10 +3538,11 @@ html.lite .wx-mote,html.lite .ptcl{animation:none!important}</style>
       }
     });
     if (changed) saveState();
+    scanBondLink();
     paintProfileStamps();
     tryPost();
   }
-  window.__linkage = { scan: scan, stampsFor: stampsFor };
+  window.__linkage = { scan: scan, stampsFor: stampsFor, bondLinkState: function () { return bondState(); } };
   setTimeout(scan, 1600);
   var lastFocusScan = 0;
   window.addEventListener("focus", function () {
@@ -3685,7 +3830,7 @@ function renderPanel(){
   var rows=[];
   for(var k in B.scores){var s=B.scores[k],t=tierOfScore(s);if(t>=3||t<=1){var p=k.split("|");rows.push({a:p[0],b:p[1],s:s,t:t})}}
   rows.sort(function(x,y){return Math.abs(y.s)-Math.abs(x.s)});rows=rows.slice(0,10);
-  var html="<div class=\"bonds-head\">🕸️ 村民关系网</div><div class=\"bonds-sub\">关系会随日子慢慢变——朋友圈里的互动、散步时的同框、还有你说的话。</div>";
+  var html="<div class=\"bonds-head\">🕸️ 村民关系网</div><div class=\"bonds-sub\">关系会随日子慢慢变——朋友圈里的互动、散步时的同框、还有你说的话。</div>"+(window.__bondLinkRecent?"<div class=\"bonds-sub bonds-recent\">"+window.__bondLinkRecent+"</div>":"");
   if(!rows.length)html+="<div class=\"bonds-calm\">小镇一片祥和，大家处得都还行。</div>";
   rows.forEach(function(r){
     var desc=FLAVOR[pk(r.a,r.b)]||TIERDESC[r.t][hashStr(pk(r.a,r.b))%TIERDESC[r.t].length];
