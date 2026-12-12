@@ -11,7 +11,7 @@
     </style>
     <style>
       :root{
-        --bg:#f6e7cd; --bg2:#efd9b4; --panel:#fffaf0; --panel2:#fdf1da;
+        --bg:#f6e7cd; --panel:#fffaf0; --panel2:#fdf1da;
         --ink:#3a2a1c; --ink-soft:#7a5f45; --line:#d9bd93;
         --wood:#8a5a33; --wood-d:#6b4223; --wood-l:#a9743f;
         --accent:#d9622b; --accent-d:#b34a1e;
@@ -21,7 +21,7 @@
       }
       @media (prefers-color-scheme: dark){
         :root{
-          --bg:#221812; --bg2:#2b1e14; --panel:#33241a; --panel2:#3b2a1e;
+          --bg:#221812; --panel:#33241a; --panel2:#3b2a1e;
           --ink:#f4e6cf; --ink-soft:#c8a87f; --line:#5d4630;
           --wood:#7c4f2a; --wood-d:#5f3b1f; --wood-l:#96683c;
           --accent:#e87f45; --accent-d:#d9622b;
@@ -946,7 +946,6 @@ window.SPRITES["denji"] = (function () {
         { layers: pose({ head: "Grin", armL: "armDownL", armR: "armBellyR", legs: "legsStand" }), dur: 760 }
       ]}
     };
-    var IDLE_LINES = ["今天吃点好的！", "肚子饿了……", "想谈恋爱。", "波奇塔——！", "我要过上又普通又幸福的生活！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -985,9 +984,6 @@ window.SPRITES["power"] = (function () {
     function normRows(rows, w) {
       var pad = ""; while (pad.length < w) pad += ".";
       return rows.map(function (r) { return (r + pad).slice(0, w); });
-    }
-    function mirrorRows(rows) {
-      return rows.map(function (r) { return r.split("").reverse().join(""); });
     }
     function segCanvas(rows, w, pal) {
       var c = document.createElement("canvas");
@@ -1549,7 +1545,6 @@ var ANIMS = {
     { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false, armRDy: 1 }), dur: 620 }
   ]}
 };
-var IDLE_LINES = ["本大爷就是帕瓦！", "哼，凡人，看好了。", "肚子饿了……血，我要喝血！", "本大爷的智商可是很高的！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -2147,7 +2142,6 @@ window.SPRITES["kobeni"] = (function () {
         { layers: pose({ head: "Happy", armL: "armDownL", front: "armIce", legs: "legsStand" }), dur: 380 }
       ]}
     };
-    var IDLE_LINES = ["我、我真的想辞职……", "今天也平安无事……大概。", "工资……工资什么时候发？", "好想吃冰淇淋啊……", "恶魔什么的，最讨厌了！"];
     
 
     
@@ -2649,7 +2643,6 @@ window.SPRITES["aki"] = (function () {
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 380 }
       ]}
     };
-    var IDLE_LINES = ["……安静点。", "别吵。", "还有三分钟。", "电次，别乱来。", "先把任务做完。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -3151,7 +3144,6 @@ window.SPRITES["himeno"] = (function () {
         { layers: pose({ head: "Grin", armR: "armDownR", legs: "legsStand", front: "armPoint", headDx: 1 }), dur: 720 }
       ]}
     };
-    var IDLE_LINES = ["哟。", "今天天气不错。", "……嗯？找我有事？", "想抽烟了。", "新人们都很有精神呢。"];
     
 
     
@@ -3668,7 +3660,6 @@ window.SPRITES["angel"] = (function () {
         { layers: pose({ head: "Ice", front: "armsIce", legs: "legsStand", wing: "wingsFoldS", headDy: 2, haloDy: 0 }), dur: 340 }
       ]}
     };
-    var IDLE_LINES = ["好困……", "想吃冰淇淋。", "好麻烦……", "能不能……就这样站着。", "……再睡五分钟。", "工作，好累。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -4075,7 +4066,6 @@ window.SPRITES["beam"] = (function () {
         { layers: pose({ head: "Big", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 300 }
       ]}
     };
-    var IDLE_LINES = ["电次大人！！", "嘿嘿嘿！", "我超强的！", "电次大人最厉害！", "想吃肉！", "鲨鱼！鲨鱼！", "电次大人，看我看我！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -4496,7 +4486,6 @@ window.SPRITES["violence"] = (function () {
         { layers: pose({ head: "N", front: "armsCross", legs: "legsStand" }), dur: 620 }
       ]}
     };
-    var IDLE_LINES = ["peace……", "爱与和平……", "鸽子……好多鸽子。", "今天也不用暴力。", "和平……真好啊。"];
     
 
     
@@ -4942,7 +4931,6 @@ window.SPRITES["reze"] = (function () {
         { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand" }), dur: 500 }
       ]}
     };
-    var IDLE_LINES = ["要来一杯吗？", "电次君，今天也来啦。", "呵呵，在看什么呢？", "这家店的咖啡很好喝哦。", "放学后……要一起走吗？"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -4997,15 +4985,6 @@ window.SPRITES["kishibe"] = (function () {
     function defSeg(name, dy, rows, w) {
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
-    }
-    function defMirror(name, src) {
-      var s = SEG[src];
-      var c = document.createElement("canvas");
-      c.width = s.img.width; c.height = s.img.height;
-      var g = c.getContext("2d");
-      g.translate(s.img.width, 0); g.scale(-1, 1);
-      g.drawImage(s.img, 0, 0);
-      SEG[name] = { img: c, dy: s.dy };
     }
     /* 把若干行整体横移 dx 列（正数右移），生成侧头版头部 */
     function shiftedRows(rows, dx, upto) {
@@ -5415,7 +5394,6 @@ window.SPRITES["kishibe"] = (function () {
         { layers: pose({ head: "Judge", legs: "legsStand", front: "armsCross", headDy: 0 }), dur: 620 }
       ]}
     };
-    var IDLE_LINES = ["……", "……风不错。", "别靠太近。", "……嗯。", "酒，还剩半壶。"];
     
 
     
@@ -6015,7 +5993,6 @@ window.SPRITES["makima"] = (function () {
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 460 }
       ]}
     };
-    var IDLE_LINES = ["你做得很好。", "……嗯？", "不可以哦。", "过来，到我身边来。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -6073,7 +6050,6 @@ window.SPRITES["pochita"] = (function () {
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
     }
-    function rep(s, n) { var a = []; for (var i = 0; i < n; i++) a.push(s); return a; }
 
     /* ---- 锯片：头顶正中一片银锯片，笔直竖立、完全居中、左右镜像对称（不许倾斜、不许偏移）——
        银灰核心第 14–17 列（约 5 列宽）、12 行高（dy=6，随身体坐低同步下移 1 行；末行正对头顶中心扎进身体顶行），
@@ -6635,7 +6611,6 @@ window.SPRITES["pochita"] = (function () {
         { layers: P({ body: "bodyLie", face: "Sleep", faceDy: 7, headDy: 13, bladeDy: -9, handlesDy: -9, tail: "tailDown", tailDy: 1 }), dur: 650 }
       ]}
     };
-    var IDLE_LINES = ["汪！", "汪汪！", "（尾巴摇得飞快）", "呜汪！"];
     
 
     
@@ -6692,12 +6667,6 @@ var PROPS = {
   bell:   { en: "Bell",   zh: "铃铛" }
 };
 var PROP_ORDER = ["door","chair","window","lamp","book","bookRed","bookBlue","teapot","flower","bell"];
-var ZONES = {
-  on:     { en: "on the table",     zh: "桌子上" },
-  under:  { en: "under the table",  zh: "桌子下面" },
-  behind: { en: "behind the book",  zh: "书后面" },
-  next:   { en: "next to the book", zh: "书旁边" }
-};
 var CHAR_ANIM = {
   denji:    { sig: "cord",   happy: "tie",    sad: "yawn" },
   power:    { sig: "attack", happy: "laugh",  sad: "attack" },
@@ -6744,7 +6713,6 @@ function titleFor(clearedCount) {
    say 实际朗读文本（小红结巴用）；items 托盘答案；q/ans/ansZh/extra 拼句；item/zone 方位；prop 动作道具 */
 var LEVELS = [
 { id: "denji", name: "电次", sub: "教学关 · 慢慢说、最白话", rate: 0.85, pitch: 1.1, gender: "m", rep: "I want bread, please.",
-  hint: "电次说得慢、词最白。他指着想要的东西——点货架放上托盘，再点「递给他」。",
   tasks: [
     { t: "order", en: "I want bread, please.", zh: "请给我面包。", items: { bread: 1 } },
     { t: "order", en: "I want a burger.", zh: "我想要一个汉堡。", items: { burger: 1 } },
@@ -6752,15 +6720,14 @@ var LEVELS = [
     { t: "order", en: "I want two cookies.", zh: "我想要两块饼干。", items: { cookie: 2 } },
     { t: "order", en: "I want a sandwich and a juice.", zh: "我想要一个三明治和一杯果汁。", items: { sandwich: 1, juice: 1 } },
     { t: "order", en: "Tea, please. I like tea.", zh: "请给我茶。我喜欢茶。", items: { tea: 1 } },
-    { t: "build", q: "What do you want?", qzh: "你想要什么？", ans: "I want a cake", ansZh: "我想要一块蛋糕。", extra: ["two", "please"] },
+    { t: "build", q: "What do you want?", ans: "I want a cake", ansZh: "我想要一块蛋糕。", extra: ["two", "please"] },
     { t: "order", en: "I want milk and bread.", zh: "我想要牛奶和面包。", items: { milk: 1, bread: 1 } },
     { t: "order", en: "I want a donut, please.", zh: "请给我一个甜甜圈。", items: { donut: 1 } },
-    { t: "build", q: "Do you like cake?", qzh: "你喜欢蛋糕吗？", ans: "Yes, I like cake", ansZh: "是的，我喜欢蛋糕。", extra: ["want", "no"] },
+    { t: "build", q: "Do you like cake?", ans: "Yes, I like cake", ansZh: "是的，我喜欢蛋糕。", extra: ["want", "no"] },
     { t: "order", en: "I want water, please.", zh: "请给我水。", items: { water: 1 } },
     { t: "order", en: "I want three burgers!", zh: "我想要三个汉堡！", items: { burger: 3 } }
   ] },
 { id: "power", name: "帕瓦", sub: "命令句 · 还会临时加单", rate: 1.15, pitch: 1.4, gender: "f", rep: "Give me three burgers!",
-  hint: "帕瓦全是命令句，张口就是数量。小心——她会在你动手后临时加单，气泡会追加一句，托盘记得补上！",
   tasks: [
     { t: "order", en: "Give me three burgers!", zh: "给我三个汉堡！", items: { burger: 3 } },
     { t: "order", en: "I want a cola!", zh: "我要一杯可乐！", items: { cola: 1 }, addon: { item: "cake", text: "And cake! More cake!", zh: "还有蛋糕！多多的蛋糕！" } },
@@ -6768,15 +6735,14 @@ var LEVELS = [
     { t: "order", en: "I want bread and a burger!", zh: "我要面包和汉堡！", items: { bread: 1, burger: 1 } },
     { t: "order", en: "Give me a donut! Now!", zh: "给我一个甜甜圈！现在就要！", items: { donut: 1 } },
     { t: "order", en: "I want two cakes and a juice!", zh: "我要两个蛋糕和一杯果汁！", items: { cake: 2, juice: 1 } },
-    { t: "build", q: "What do you want, Power?", qzh: "帕瓦，你想要什么？（替她说）", ans: "I want more cake", ansZh: "我想要更多蛋糕。", extra: ["two", "no"] },
+    { t: "build", q: "What do you want, Power?", ans: "I want more cake", ansZh: "我想要更多蛋糕。", extra: ["two", "no"] },
     { t: "order", en: "Give me milk! I am the great Power!", zh: "给我牛奶！我可是伟大的帕瓦！", items: { milk: 1 } },
     { t: "order", en: "I want a cookie and a cola!", zh: "我要一块饼干和一杯可乐！", items: { cookie: 1, cola: 1 } },
-    { t: "build", q: "Are you hungry, Power?", qzh: "帕瓦，你饿了吗？（替她说）", ans: "Yes, I want a burger", ansZh: "饿！我想要一个汉堡。", extra: ["cake", "no"] },
+    { t: "build", q: "Are you hungry, Power?", ans: "Yes, I want a burger", ansZh: "饿！我想要一个汉堡。", extra: ["cake", "no"] },
     { t: "order", en: "Bring me tea! Tea for me!", zh: "给我拿茶！茶是我的！", items: { tea: 1 } },
     { t: "order", en: "I want three donuts!", zh: "我要三个甜甜圈！", items: { donut: 3 } }
   ] },
 { id: "kobeni", name: "小红", sub: "语速飞快 · 结巴碎碎念", rate: 1.3, pitch: 1.3, gender: "f", rep: "I-I want a-a coffee, p-please...",
-  hint: "小红紧张到语速飞快还结巴，同一句话要重复好几遍。在她的碎碎念里抓住真正的点单就行。",
   tasks: [
     { t: "order", en: "I want a coffee, please.", say: "I-I want a-a coffee, p-please...", zh: "我想要一杯咖啡，拜托了……", items: { coffee: 1 } },
     { t: "order", en: "I want a sandwich.", say: "Um... I-I want a s-sandwich...", zh: "那个……我想要一个三明治……", items: { sandwich: 1 } },
@@ -6784,15 +6750,14 @@ var LEVELS = [
     { t: "order", en: "I want tea, please.", say: "T-tea... I want t-tea, please...", zh: "茶……我想要茶，拜托了……", items: { tea: 1 } },
     { t: "order", en: "I want a cake.", say: "A c-cake... I-I want a cake...", zh: "蛋糕……我想要一块蛋糕……", items: { cake: 1 } },
     { t: "order", en: "I want juice, please.", say: "J-juice... I want j-juice, please...", zh: "果汁……我想要果汁，拜托了……", items: { juice: 1 } },
-    { t: "build", q: "What do you want?", qsay: "W-what do you w-want?", qzh: "你、你想要什么？", ans: "I want a donut", ansZh: "我想要一个甜甜圈。", extra: ["two", "no"] },
+    { t: "build", q: "What do you want?", qsay: "W-what do you w-want?", ans: "I want a donut", ansZh: "我想要一个甜甜圈。", extra: ["two", "no"] },
     { t: "order", en: "I want a burger, please.", say: "A b-burger... p-please, a burger...", zh: "汉堡……拜托，一个汉堡……", items: { burger: 1 } },
     { t: "order", en: "I want milk, please.", say: "M-milk... I want m-milk, please...", zh: "牛奶……我想要牛奶，拜托了……", items: { milk: 1 } },
     { t: "order", en: "I want bread and water.", say: "B-bread and... and w-water...", zh: "面包和……和水……", items: { bread: 1, water: 1 } },
-    { t: "build", q: "Are you okay?", qsay: "A-are you o-okay?", qzh: "你、你还好吗？", ans: "I am fine, thank you", ansZh: "我很好，谢谢。", extra: ["want", "hungry"] },
+    { t: "build", q: "Are you okay?", qsay: "A-are you o-okay?", ans: "I am fine, thank you", ansZh: "我很好，谢谢。", extra: ["want", "hungry"] },
     { t: "order", en: "I want two donuts, please.", say: "T-two d-donuts... please...", zh: "两个甜甜圈……拜托了……", items: { donut: 2 } }
   ] },
 { id: "aki", name: "秋", sub: "方位词专场 · 句子最规整", rate: 0.9, pitch: 0.85, gender: "m", rep: "Put the book on the table.",
-  hint: "秋的句子最规整，但这关专考方位：听清物品，再点它该去的位置（桌子上 / 桌子下 / 书后 / 书旁）。",
   tasks: [
     { t: "place", en: "Put the book on the table.", zh: "把书放在桌子上。", item: "book", zone: "on" },
     { t: "place", en: "Put the blue cup under the table.", zh: "把蓝杯子放在桌子下面。", item: "cupBlue", zone: "under" },
@@ -6802,13 +6767,12 @@ var LEVELS = [
     { t: "place", en: "Put the cola under the table.", zh: "把可乐放在桌子下面。", item: "cola", zone: "under" },
     { t: "place", en: "Put the red cup next to the book.", zh: "把红杯子放在书旁边。", item: "cupRed", zone: "next" },
     { t: "place", en: "Put the cookie behind the book.", zh: "把饼干放在书后面。", item: "cookie", zone: "behind" },
-    { t: "build", q: "Where is the book?", qzh: "书在哪儿？", ans: "The book is on the table", ansZh: "书在桌子上。", extra: ["under", "cup"] },
-    { t: "build", q: "Where is the cup?", qzh: "杯子在哪儿？", ans: "The cup is under the table", ansZh: "杯子在桌子下面。", extra: ["on", "book"] },
+    { t: "build", q: "Where is the book?", ans: "The book is on the table", ansZh: "书在桌子上。", extra: ["under", "cup"] },
+    { t: "build", q: "Where is the cup?", ans: "The cup is under the table", ansZh: "杯子在桌子下面。", extra: ["on", "book"] },
     { t: "place", en: "Put the tea on the table.", zh: "把茶放在桌子上。", item: "tea", zone: "on" },
     { t: "place", en: "Put the juice behind the book.", zh: "把果汁放在书后面。", item: "juice", zone: "behind" }
   ] },
 { id: "himeno", name: "姬野", sub: "前半闲聊 · 关键在后半句", rate: 0.9, pitch: 0.9, gender: "f", rep: "The weather is nice today. I want a coffee.",
-  hint: "姬野总先闲聊半天，真正的点单在后半句。前半句听个热闹就行，别急着动手。",
   tasks: [
     { t: "order", en: "The weather is nice today. I want a coffee.", zh: "今天天气不错。我想要一杯咖啡。", items: { coffee: 1 } },
     { t: "order", en: "You look tired. I want a tea, please.", zh: "你看起来很累。我想要一杯茶，拜托。", items: { tea: 1 } },
@@ -6816,79 +6780,74 @@ var LEVELS = [
     { t: "order", en: "This café is my favorite place. I want a cake.", zh: "这家咖啡店是我最喜欢的地方。我想要一块蛋糕。", items: { cake: 1 } },
     { t: "order", en: "I had a long day. I want a sandwich and a coffee.", zh: "我今天忙了一天。我想要一个三明治和一杯咖啡。", items: { sandwich: 1, coffee: 1 } },
     { t: "order", en: "Ghosts are not scary, you know. I want a juice.", zh: "幽灵一点都不可怕哦。我想要一杯果汁。", items: { juice: 1 } },
-    { t: "build", q: "What do you want to drink?", qzh: "你想喝点什么？", ans: "I want a cola", ansZh: "我想要一杯可乐。", extra: ["tea", "two"] },
+    { t: "build", q: "What do you want to drink?", ans: "I want a cola", ansZh: "我想要一杯可乐。", extra: ["tea", "two"] },
     { t: "order", en: "The new cake looks good. I want two cakes.", zh: "新蛋糕看起来不错。我想要两个蛋糕。", items: { cake: 2 } },
     { t: "order", en: "Working with Aki is fun. I want a burger.", zh: "和秋一起工作很有趣。我想要一个汉堡。", items: { burger: 1 } },
     { t: "order", en: "I am a little hungry. I want bread and milk.", zh: "我有点饿了。我想要面包和牛奶。", items: { bread: 1, milk: 1 } },
-    { t: "build", q: "Are you free today?", qzh: "你今天有空吗？", ans: "Yes, I am free today", ansZh: "有空，我今天有空。", extra: ["want", "no"] },
+    { t: "build", q: "Are you free today?", ans: "Yes, I am free today", ansZh: "有空，我今天有空。", extra: ["want", "no"] },
     { t: "order", en: "It is raining outside. I want a hot coffee.", zh: "外面在下雨。我想要一杯热咖啡。", items: { coffee: 1 } }
   ] },
 { id: "angel", name: "天使", sub: "极慢语速 · 每句藏陷阱词", rate: 0.7, pitch: 1.0, gender: "f", rep: "I don't want any cola. I want some water.",
-  hint: "天使困得说话极慢，但每句都藏着陷阱词：some / any、this / that，还有 don't。慢，恰恰是为了让你听清。",
   tasks: [
     { t: "order", en: "I want some cake, please.", zh: "请给我一块蛋糕。（some cake 按一块算）", items: { cake: 1 } },
     { t: "order", en: "I don't want any cola. I want some water.", zh: "我不要可乐。我想要一些水。", items: { water: 1 } },
-    { t: "build", q: "Do you have any cake?", qzh: "你们有蛋糕吗？", ans: "Yes, we have some cake", ansZh: "有，我们有一些蛋糕。（肯定回答用 some）", extra: ["any", "no"] },
+    { t: "build", q: "Do you have any cake?", ans: "Yes, we have some cake", ansZh: "有，我们有一些蛋糕。（肯定回答用 some）", extra: ["any", "no"] },
     { t: "order", en: "I want some cookies.", zh: "我想要一些饼干。（some + 复数 = 两块）", items: { cookie: 2 } },
-    { t: "build", q: "Which cup do you want?", qzh: "你想要哪个杯子？", ans: "I want that blue cup", ansZh: "我想要那个蓝杯子。（远处用 that）", extra: ["this", "red"] },
+    { t: "build", q: "Which cup do you want?", ans: "I want that blue cup", ansZh: "我想要那个蓝杯子。（远处用 that）", extra: ["this", "red"] },
     { t: "order", en: "I don't want any tea. I want some milk.", zh: "我不要茶。我想要一些牛奶。", items: { milk: 1 } },
     { t: "order", en: "I want some bread.", zh: "我想要一些面包。", items: { bread: 1 } },
-    { t: "build", q: "Do you want any juice?", qzh: "你想要果汁吗？", ans: "No, I want some tea", ansZh: "不，我想要一些茶。", extra: ["any", "yes"] },
+    { t: "build", q: "Do you want any juice?", ans: "No, I want some tea", ansZh: "不，我想要一些茶。", extra: ["any", "yes"] },
     { t: "order", en: "I want some sandwiches.", zh: "我想要一些三明治。（= 两个）", items: { sandwich: 2 } },
     { t: "order", en: "I don't want any donuts. I want some cookies.", zh: "我不要甜甜圈。我想要一些饼干。（= 两块）", items: { cookie: 2 } },
-    { t: "build", q: "Is there any milk?", qzh: "有牛奶吗？", ans: "Yes, there is some milk", ansZh: "有，有一些牛奶。", extra: ["any", "no"] },
+    { t: "build", q: "Is there any milk?", ans: "Yes, there is some milk", ansZh: "有，有一些牛奶。", extra: ["any", "no"] },
     { t: "order", en: "I want some juice, please.", zh: "请给我一些果汁。", items: { juice: 1 } }
   ] },
 { id: "beam", name: "比姆", sub: "全短句 · 同一句连说三遍", rate: 1.25, pitch: 1.3, gender: "m", rep: "Bread! I want bread!",
-  hint: "比姆词汇量像小孩，全是短句，而且兴奋起来同一句要连说三遍——听一遍没抓住，还有两遍。",
   tasks: [
     { t: "order", en: "Bread! I want bread!", zh: "面包！我想要面包！", items: { bread: 1 }, repeat: 3 },
     { t: "order", en: "Cake! Cake!", zh: "蛋糕！蛋糕！", items: { cake: 1 }, repeat: 3 },
     { t: "order", en: "I want juice!", zh: "我想要果汁！", items: { juice: 1 }, repeat: 3 },
     { t: "order", en: "Two burgers! Please!", zh: "两个汉堡！拜托了！", items: { burger: 2 }, repeat: 3 },
     { t: "order", en: "I want a sandwich!", zh: "我想要一个三明治！", items: { sandwich: 1 }, repeat: 3 },
-    { t: "build", q: "What do you want?", qzh: "你想要什么？", ans: "I want cake", ansZh: "我想要蛋糕。", extra: ["two", "no"], repeat: 2 },
+    { t: "build", q: "What do you want?", ans: "I want cake", ansZh: "我想要蛋糕。", extra: ["two", "no"], repeat: 2 },
     { t: "order", en: "Milk! I want milk!", zh: "牛奶！我想要牛奶！", items: { milk: 1 }, repeat: 3 },
     { t: "order", en: "I want a cola!", zh: "我想要一杯可乐！", items: { cola: 1 }, repeat: 3 },
     { t: "order", en: "Cookies! Two cookies!", zh: "饼干！两块饼干！", items: { cookie: 2 }, repeat: 3 },
     { t: "order", en: "I want tea!", zh: "我想要茶！", items: { tea: 1 }, repeat: 3 },
-    { t: "build", q: "Are you hungry?", qzh: "你饿了吗？", ans: "I am very hungry", ansZh: "我非常饿。", extra: ["want", "no"], repeat: 2 },
+    { t: "build", q: "Are you hungry?", ans: "I am very hungry", ansZh: "我非常饿。", extra: ["want", "no"], repeat: 2 },
     { t: "order", en: "Donut! I want a donut!", zh: "甜甜圈！我想要一个甜甜圈！", items: { donut: 1 }, repeat: 3 }
   ] },
 { id: "violence", name: "暴力魔人", sub: "面具闷声 · pitch 压到最低", rate: 0.9, pitch: 0.6, gender: "m", rep: "I want a sandwich, please.",
-  hint: "他隔着面具说话，声音闷闷的——句子其实都不难，竖起耳朵听辨就行。气泡旁有提醒。",
   tasks: [
     { t: "order", en: "I want a sandwich, please.", zh: "请给我一个三明治。", items: { sandwich: 1 } },
     { t: "order", en: "Give me a coffee.", zh: "给我一杯咖啡。", items: { coffee: 1 } },
     { t: "order", en: "I want two burgers.", zh: "我想要两个汉堡。", items: { burger: 2 } },
     { t: "order", en: "Peace. And a cake, please.", zh: "和平。还有一块蛋糕，拜托。", items: { cake: 1 } },
-    { t: "build", q: "What do you want?", qzh: "你想要什么？", ans: "I want a sandwich", ansZh: "我想要一个三明治。", extra: ["two", "peace"] },
+    { t: "build", q: "What do you want?", ans: "I want a sandwich", ansZh: "我想要一个三明治。", extra: ["two", "peace"] },
     { t: "order", en: "I want bread and tea.", zh: "我想要面包和茶。", items: { bread: 1, tea: 1 } },
     { t: "order", en: "Give me three cookies.", zh: "给我三块饼干。", items: { cookie: 3 } },
     { t: "order", en: "I want a juice, please.", zh: "请给我一杯果汁。", items: { juice: 1 } },
     { t: "order", en: "I want milk.", zh: "我想要牛奶。", items: { milk: 1 } },
-    { t: "build", q: "Do you like peace?", qzh: "你喜欢和平吗？", ans: "Yes, I love peace", ansZh: "是的，我热爱和平。", extra: ["want", "no"] },
+    { t: "build", q: "Do you like peace?", ans: "Yes, I love peace", ansZh: "是的，我热爱和平。", extra: ["want", "no"] },
     { t: "order", en: "I want a donut and a cola.", zh: "我想要一个甜甜圈和一杯可乐。", items: { donut: 1, cola: 1 } },
     { t: "order", en: "Give me water, please.", zh: "请给我水。", items: { water: 1 } }
   ] },
 { id: "reze", name: "蕾塞", sub: "否定与转折 · 甜美陷阱", rate: 0.95, pitch: 1.1, gender: "f", rep: "I don't want coffee. I want tea.",
-  hint: "蕾塞笑得甜，句子全是套：don't want… I want…、not A but B。听漏一个否定词，整单全错。",
   tasks: [
     { t: "order", en: "I don't want coffee. I want tea.", zh: "我不要咖啡。我要茶。", items: { tea: 1 } },
     { t: "order", en: "Not a burger. I want a sandwich.", zh: "不是汉堡。我要三明治。", items: { sandwich: 1 } },
     { t: "order", en: "I don't want one cake. I want two cakes.", zh: "我不要一块蛋糕。我要两块。", items: { cake: 2 } },
     { t: "order", en: "I want juice, not cola.", zh: "我要果汁，不要可乐。", items: { juice: 1 } },
-    { t: "build", q: "Do you want coffee?", qzh: "你想要咖啡吗？", ans: "No, I want tea", ansZh: "不，我想要茶。", extra: ["Yes", "cola"] },
+    { t: "build", q: "Do you want coffee?", ans: "No, I want tea", ansZh: "不，我想要茶。", extra: ["Yes", "cola"] },
     { t: "order", en: "I don't want the red cup. I want the blue cup.", zh: "我不要红杯子。我要蓝杯子。", items: { cupBlue: 1 } },
     { t: "order", en: "Not milk. I want water, please.", zh: "不是牛奶。我要水，拜托。", items: { water: 1 } },
     { t: "order", en: "I don't want a donut. I want a cookie.", zh: "我不要甜甜圈。我要饼干。", items: { cookie: 1 } },
     { t: "order", en: "I want bread, not cake.", zh: "我要面包，不要蛋糕。", items: { bread: 1 } },
-    { t: "build", q: "Do you want a burger?", qzh: "你想要汉堡吗？", ans: "No, I want a sandwich", ansZh: "不，我想要三明治。", extra: ["Yes", "cake"] },
+    { t: "build", q: "Do you want a burger?", ans: "No, I want a sandwich", ansZh: "不，我想要三明治。", extra: ["Yes", "cake"] },
     { t: "order", en: "I don't want two colas. I want one cola.", zh: "我不要两杯可乐。我要一杯。", items: { cola: 1 } },
     { t: "order", en: "I want tea, not coffee. And a cake.", zh: "我要茶，不要咖啡。还有一块蛋糕。", items: { tea: 1, cake: 1 } }
   ] },
 { id: "kishibe", name: "岸边", sub: "带醉意 · 全是细节考点", rate: 0.85, pitch: 0.7, gender: "m", rep: "A cola. No ice.",
-  hint: "岸边带着醉意点单，句子不长但细节要命：几杯、加不加冰、红杯还是蓝杯——一个都不能听岔。",
   tasks: [
     { t: "order", en: "A cola. No ice.", zh: "一杯可乐。不要冰。", items: { cola: 1 } },
     { t: "order", en: "A cola with ice, please.", zh: "一杯加冰可乐，拜托。", items: { colaIce: 1 } },
@@ -6896,15 +6855,14 @@ var LEVELS = [
     { t: "order", en: "I want the red cup. Not the blue one.", zh: "我要红杯子。不要蓝的那个。", items: { cupRed: 1 } },
     { t: "order", en: "Three cookies and a coffee.", zh: "三块饼干和一杯咖啡。", items: { cookie: 3, coffee: 1 } },
     { t: "order", en: "A cola with ice. And a burger.", zh: "一杯加冰可乐。再来一个汉堡。", items: { colaIce: 1, burger: 1 } },
-    { t: "build", q: "How many colas?", qzh: "要几杯可乐？", ans: "Two colas with ice", ansZh: "两杯加冰可乐。", extra: ["no", "one"] },
+    { t: "build", q: "How many colas?", ans: "Two colas with ice", ansZh: "两杯加冰可乐。", extra: ["no", "one"] },
     { t: "order", en: "Two colas. No ice.", zh: "两杯可乐。不要冰。", items: { cola: 2 } },
     { t: "order", en: "Water. In the blue cup.", zh: "水。用蓝杯子装。（水和蓝杯子都要拿）", items: { water: 1, cupBlue: 1 } },
     { t: "order", en: "One cola with ice, one cola, no ice.", zh: "一杯加冰可乐，一杯不加冰的可乐。", items: { colaIce: 1, cola: 1 } },
-    { t: "build", q: "Ice or no ice?", qzh: "加冰还是不加冰？", ans: "With ice, please", ansZh: "加冰，拜托。", extra: ["no", "two"] },
+    { t: "build", q: "Ice or no ice?", ans: "With ice, please", ansZh: "加冰，拜托。", extra: ["no", "two"] },
     { t: "order", en: "A sandwich. And two cakes.", zh: "一个三明治。再来两个蛋糕。", items: { sandwich: 1, cake: 2 } }
   ] },
 { id: "makima", name: "玛奇玛", sub: "最终关 · 细节命令 + 耐心条", rate: 0.85, pitch: 0.8, gender: "f", rep: "Give me the red book, not the blue one.",
-  hint: "玛奇玛的命令还是平静简短，但每句都带着细节：数量、否定、颜色，还有先后顺序——有先后就按顺序点，要摇两下就点两下。听漏一个词就办错事。她头顶有耐心条——错一次掉一格，掉空这一关重来。",
   tasks: [
     { t: "action", en: "First close the door, then sit down.", zh: "先关上门，然后坐下。（先点门，再点椅子）", props: ["door", "chair"] },
     { t: "action", en: "Ring the bell twice, not three times.", zh: "把铃铛摇两下，不要摇三下。（点铃铛两下）", prop: "bell", count: 2 },
@@ -6920,7 +6878,6 @@ var LEVELS = [
     { t: "action", en: "Sit down first, then read the red book.", zh: "先坐下，然后读那本红色的书。（先点椅子，再点红色的书）", props: ["chair", "bookRed"] }
   ] },
 { id: "pochita", name: "波奇塔", sub: "彩蛋关 · 它只会汪", rate: 1.0, pitch: 1.0, rep: "Woof!",
-  hint: "波奇塔不会说英语，只会汪。它会盯着想要的东西闻啊闻——顺着香味的飘向，在货架那一列里猜它想要什么。",
   tasks: [
     { t: "clue", item: "bread", zh: "波奇塔想要面包。" },
     { t: "clue", item: "cake", zh: "波奇塔想要蛋糕。" },
@@ -6934,9 +6891,8 @@ var LEVELS = [
     { t: "clue", item: "tea", zh: "波奇塔想喝茶。" }
   ] },
 { id: "final", name: "全员营业日", sub: "毕业关 · 12 位客人轮番进店", rate: 1, pitch: 1, gender: "f", rep: "大家一起，把小店挤得满满当当。", cardName: "全员合影", full: true,
-  hint: "毕业营业日：12 位客人轮番进店，每人还是老脾气——否定、方位、细节、闷声、结巴全都在。波奇塔的闻一闻这关能用两次。",
   tasks: [
-    { t: "build", char: "himeno", q: "What do you want to drink?", qzh: "你想喝点什么？", ans: "I want a juice", ansZh: "我想要一杯果汁。", extra: ["coffee", "two"] },
+    { t: "build", char: "himeno", q: "What do you want to drink?", ans: "I want a juice", ansZh: "我想要一杯果汁。", extra: ["coffee", "two"] },
     { t: "order", char: "denji", en: "I want two burgers and a cola, please.", zh: "请给我两个汉堡和一杯可乐。", items: { burger: 2, cola: 1 } },
     { t: "order", char: "power", en: "Give me two donuts!", zh: "给我两个甜甜圈！", items: { donut: 2 }, addon: { item: "cake", text: "And a cake! More cake!", zh: "还有蛋糕！多多的蛋糕！" } },
     { t: "order", char: "kobeni", en: "I want two cakes, please.", say: "T-two c-cakes... p-please...", zh: "我想要两块蛋糕，拜托了……", items: { cake: 2 } },
@@ -7229,11 +7185,6 @@ function playAnim(charId, key, once) {
   if (!frameOf(charId, key)) return;
   animState[charId] = { key: key, t: 0, fi: 0, once: !!once };
 }
-function animDone(charId) {
-  var st = animState[charId]; if (!st) return true;
-  var a = frameOf(charId, st.key); if (!a) return true;
-  return st.once && st.fi >= a.frames.length - 1 && st.t >= a.frames[st.fi].dur;
-}
 function stepAnims(dt) {
   for (var id in animState) {
     var st = animState[id]; var a = frameOf(id, st.key); if (!a) continue;
@@ -7263,17 +7214,6 @@ function drawChar(ctx, charId, cx, groundY, scale, flip) {
   if (flip) { ctx.translate(Math.round(cx * 2), 0); ctx.scale(-1, 1); }
   ctx.drawImage(img, dx, dy, w, h);
   ctx.restore();
-}
-function faceCanvas(charId, size) {
-  var c = document.createElement("canvas"); c.width = size; c.height = size;
-  var g = c.getContext("2d"); g.imageSmoothingEnabled = false;
-  var sp = window.SPRITES && window.SPRITES[charId];
-  if (sp && sp.anims.idle && sp.anims.idle.frames[0]) {
-    var f = sp.anims.idle.frames[0];
-    var scale = size / 19;
-    g.drawImage(f.img, size / 2 - (sp.PW / 2 + (f.ox || 0)) * scale, -1.2 * scale, f.img.width * scale, f.img.height * scale);
-  }
-  return c;
 }
 function spriteCanvas(charId, scale) {
   var sp = window.SPRITES && window.SPRITES[charId];
@@ -7521,10 +7461,6 @@ function showScreen(name) {
   window.scrollTo(0, 0);
 }
 function openPanel(id) { document.getElementById(id).classList.remove("hidden"); }
-function closePanels() {
-  document.getElementById("panelVocab").classList.add("hidden");
-  document.getElementById("panelCards").classList.add("hidden");
-}
 var toastTimer = null;
 function toast(msg, ms) {
   var el = document.getElementById("toast");

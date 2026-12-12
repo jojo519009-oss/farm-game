@@ -27,15 +27,12 @@
         --brass: #a97f1f;
         --gold: #c9a227;
         --good: #3d7a44;
-        --bad: #b3372c;
-        --night-bg: #141021;
         --card-shadow: 0 3px 10px rgba(46, 30, 8, .28);
         --stage-bg: #2b2013;
         --stage-ink: #f3e9d2;
         --chip-bg: #efe3c6;
         --line: rgba(94, 72, 40, .35);
         --log-bg: rgba(247, 239, 219, .82);
-        --glow: rgba(255, 196, 86, .0);
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -284,47 +281,10 @@
       .none-note { color: var(--ink-soft); font-size: .84rem; }
 
       /* evidence board */
-      .board-wrap { position: relative; }
-      .board-hint { font-size: .82rem; color: var(--ink-soft); margin: 0 0 8px; line-height: 1.6; }
-      .board-clues { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-      .bchip {
-        border: 1.5px solid #8a6f3c; background: #fdf6df; color: #43331a; border-radius: 6px;
-        padding: 6px 9px; font-size: .76rem; line-height: 1.45; text-align: left; max-width: 100%;
-      }
-      .bchip.hard { border-color: var(--red); }
-      .bchip.sel { background: var(--red); color: #fff; border-color: var(--red-deep); }
-      .bchip.pinned { opacity: .55; }
-      .board-people { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      @media (min-width: 720px) { .board-people { grid-template-columns: repeat(4, 1fr); } }
-      .bperson {
-        border: 1.5px solid var(--paper-edge); border-radius: 8px; padding: 8px; text-align: left;
-        background: rgba(255,255,255,.4); color: var(--ink); width: 100%;
-      }
-      @media (prefers-color-scheme: dark) { .bperson { background: rgba(0,0,0,.12); } }
-      .bperson.target { border-color: var(--red); box-shadow: 0 0 0 2px rgba(179,55,44,.3); }
-      .bperson .bp-head { display: flex; align-items: center; gap: 8px; }
-      .bperson canvas { width: 34px; height: auto; image-rendering: pixelated; }
-      .bperson .bp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; font-size: .9rem; }
-      .bperson .bp-pins { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
-      .pin-note {
-        font-size: .72rem; line-height: 1.4; background: #fdf3c9; border: 1px solid #d8c26a;
-        border-left: 4px solid var(--string); border-radius: 3px; padding: 3px 6px; color: #43331a;
-        text-align: left; width: 100%;
-      }
-      .pin-note.hard { border-left-color: var(--red); background: #fbe9e2; }
-      .bp-empty { font-size: .72rem; color: var(--ink-soft); }
 
       /* tools / items / action bar */
       .tools { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 0; }
       .tools .mbtn, .items .mbtn { font-size: .84rem; padding: 6px 12px; }
-      .items { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 8px 0 0; }
-      .item-passive {
-        font-size: .82rem; background: var(--chip-bg); border: 1px solid var(--line);
-        border-radius: 999px; padding: 5px 11px; color: var(--desk-ink);
-      }
-      @media (prefers-color-scheme: dark) { .item-passive { color: var(--paper); } }
-      .items-note { font-size: .8rem; color: var(--red); font-weight: 700; }
-      @media (prefers-color-scheme: dark) { .items-note { color: #ffd98a; } }
       .tally { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
       .tally span {
         background: var(--paper); border: 1.5px solid var(--red); color: var(--red-deep);
@@ -362,7 +322,6 @@
         background: rgba(0,0,0,.45); border: 1px solid rgba(255,217,138,.5); color: #ffd98a;
         padding: 3px 10px; border-radius: 999px;
       }
-      .quiz .q-expr.calm { color: #b8e0c8; border-color: rgba(140,220,170,.5); }
       .quiz .q-body { padding: 12px 14px 14px; }
       .quiz .q-who { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-weight: 900; color: #ffd98a; margin: 0 0 6px; }
       .quiz .q-q { margin: 0 0 5px; font-size: .86rem; color: #bdb2d9; }
@@ -370,14 +329,6 @@
       .quiz .q-a.broken { color: #ffb3a3; }
       .quiz .q-btns { display: flex; flex-wrap: wrap; gap: 7px; }
       .quiz .q-btns .mbtn { font-size: .86rem; padding: 7px 13px; }
-      .approach-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
-      .approach {
-        flex: 1 1 96px; border: 1.5px solid #574a75; background: rgba(255,255,255,.06); color: #e8e2f5;
-        border-radius: 10px; padding: 9px 8px; text-align: center;
-      }
-      .approach b { display: block; font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 1rem; margin-bottom: 2px; }
-      .approach span { font-size: .72rem; color: #bdb2d9; line-height: 1.45; display: block; }
-      .approach:active { background: rgba(255,217,138,.16); }
       .quiz.shake { animation: shake .4s ease; }
       @keyframes shake { 0%,100% { transform: translateX(0);} 25% { transform: translateX(-6px);} 75% { transform: translateX(6px);} }
 
@@ -400,19 +351,10 @@
       .cam-fig { position: absolute; bottom: 12px; transform: translateX(-50%); transition: left .6s linear; filter: brightness(0) opacity(.88); }
       .cam-fig canvas { height: 84px; width: auto; image-rendering: pixelated; display: block; }
       .cam-sh { position: absolute; bottom: 7px; width: 46px; height: 9px; border-radius: 50%; background: rgba(0,0,0,.85); transform: translateX(-50%); transition: left .6s linear, opacity .12s linear; }
-      .timerbar { height: 6px; background: rgba(46,36,23,.18); border-radius: 3px; margin: 9px 0; overflow: hidden; }
-      .timerbar i { display: block; height: 100%; background: var(--red); width: 100%; transition: width .2s linear; }
       .cam-picks { display: flex; flex-wrap: wrap; gap: 6px; }
       .cam-pick.now { border-color: var(--gold); background: #fdf3c9; }
       .cam-pick.right { background: var(--good); color: #fff; border-color: var(--good); }
       .cam-pick.wrong { background: #d8d2c4; text-decoration: line-through; }
-      .cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .cell {
-        min-height: 3.4rem; border: 1.5px solid #8a6f3c; border-radius: 9px;
-        background: linear-gradient(180deg, #fdf6df, #efdfba); color: #43331a; font-weight: 700; font-size: .9rem;
-      }
-      .cell.open { background: #e8dfc8; }
-      .cell.hit { background: #fbe9e2; border-color: var(--red); color: var(--red-deep); }
 
       /* end / replay */
       .end-panel {
@@ -1227,7 +1169,6 @@ window.SPRITES["denji"] = (function () {
         { layers: pose({ head: "Grin", armL: "armDownL", armR: "armBellyR", legs: "legsStand" }), dur: 760 }
       ]}
     };
-    var IDLE_LINES = ["今天吃点好的！", "肚子饿了……", "想谈恋爱。", "波奇塔——！", "我要过上又普通又幸福的生活！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -1266,9 +1207,6 @@ window.SPRITES["power"] = (function () {
     function normRows(rows, w) {
       var pad = ""; while (pad.length < w) pad += ".";
       return rows.map(function (r) { return (r + pad).slice(0, w); });
-    }
-    function mirrorRows(rows) {
-      return rows.map(function (r) { return r.split("").reverse().join(""); });
     }
     function segCanvas(rows, w, pal) {
       var c = document.createElement("canvas");
@@ -1708,45 +1646,6 @@ window.SPRITES["power"] = (function () {
       ".....wwwwwwww........wwwwwwww..."
     ]);
 
-    /* ---- 喵子（猫）：14×10 ---- */
-    var CATW = 14;
-    defSeg("catBody", 0, [
-      ".CC........CC.",
-      ".CCC......CCC.",
-      "..CCCCCCCCCC..",
-      "..CCCCCCCCCC..",
-      "..CKCCCCCCKC..",
-      "..CCCRRccCCC..",
-      "...CCCCCCCC...",
-      "..CCCCCCCCCC..",
-      ".CCCCCCCCCCCC.",
-      ".CCCCCCCCCCCC."
-    ], CATW);
-    defSeg("catTailA", 0, [
-      "", "", "",
-      "C.............",
-      "CC............",
-      "C.............",
-      "C.............",
-      "CC............",
-      "", ""
-    ], CATW);
-    defSeg("catTailB", 0, [
-      "", "", "", "", "", "",
-      "C.............",
-      "CC............",
-      "CCC...........",
-      "CCCC.........."
-    ], CATW);
-    defSeg("catLegsA", 0, [
-      "", "", "", "", "", "", "", "", "",
-      ".c..c....c..c."
-    ], CATW);
-    defSeg("catLegsB", 0, [
-      "", "", "", "", "", "", "", "", "",
-      "..c..c..c..c.."
-    ], CATW);
-
 
 "use strict";
 /* ============ 姿势合成：一帧 = 若干部件按层叠放 ============ */
@@ -1777,21 +1676,6 @@ function compose(layers) {
   composeCache[key] = c;
   return c;
 }
-function composeCat(tail, legs, dy) {
-  var c = document.createElement("canvas");
-  c.width = CATW; c.height = 10;
-  var g = c.getContext("2d");
-  g.drawImage(SEG[tail].img, 0, dy || 0);
-  g.drawImage(SEG.catBody.img, 0, dy || 0);
-  if (legs) g.drawImage(SEG[legs].img, 0, dy || 0);
-  return c;
-}
-var CAT_FRAMES = {
-  sitA: composeCat("catTailA", null, 0),
-  sitB: composeCat("catTailB", null, 0),
-  walkA: composeCat("catTailA", "catLegsA", 0),
-  walkB: composeCat("catTailB", "catLegsB", -1)
-};
 
 /* ============ 六组动作（帧表） ============ */
 var ANIMS = {
@@ -1830,7 +1714,6 @@ var ANIMS = {
     { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false, armRDy: 1 }), dur: 620 }
   ]}
 };
-var IDLE_LINES = ["本大爷就是帕瓦！", "哼，凡人，看好了。", "肚子饿了……血，我要喝血！", "本大爷的智商可是很高的！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -2428,7 +2311,6 @@ window.SPRITES["kobeni"] = (function () {
         { layers: pose({ head: "Happy", armL: "armDownL", front: "armIce", legs: "legsStand" }), dur: 380 }
       ]}
     };
-    var IDLE_LINES = ["我、我真的想辞职……", "今天也平安无事……大概。", "工资……工资什么时候发？", "好想吃冰淇淋啊……", "恶魔什么的，最讨厌了！"];
     
 
     
@@ -2930,7 +2812,6 @@ window.SPRITES["aki"] = (function () {
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 380 }
       ]}
     };
-    var IDLE_LINES = ["……安静点。", "别吵。", "还有三分钟。", "电次，别乱来。", "先把任务做完。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -3432,7 +3313,6 @@ window.SPRITES["himeno"] = (function () {
         { layers: pose({ head: "Grin", armR: "armDownR", legs: "legsStand", front: "armPoint", headDx: 1 }), dur: 720 }
       ]}
     };
-    var IDLE_LINES = ["哟。", "今天天气不错。", "……嗯？找我有事？", "想抽烟了。", "新人们都很有精神呢。"];
     
 
     
@@ -3949,7 +3829,6 @@ window.SPRITES["angel"] = (function () {
         { layers: pose({ head: "Ice", front: "armsIce", legs: "legsStand", wing: "wingsFoldS", headDy: 2, haloDy: 0 }), dur: 340 }
       ]}
     };
-    var IDLE_LINES = ["好困……", "想吃冰淇淋。", "好麻烦……", "能不能……就这样站着。", "……再睡五分钟。", "工作，好累。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -4356,7 +4235,6 @@ window.SPRITES["beam"] = (function () {
         { layers: pose({ head: "Big", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 300 }
       ]}
     };
-    var IDLE_LINES = ["电次大人！！", "嘿嘿嘿！", "我超强的！", "电次大人最厉害！", "想吃肉！", "鲨鱼！鲨鱼！", "电次大人，看我看我！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -4777,7 +4655,6 @@ window.SPRITES["violence"] = (function () {
         { layers: pose({ head: "N", front: "armsCross", legs: "legsStand" }), dur: 620 }
       ]}
     };
-    var IDLE_LINES = ["peace……", "爱与和平……", "鸽子……好多鸽子。", "今天也不用暴力。", "和平……真好啊。"];
     
 
     
@@ -5223,7 +5100,6 @@ window.SPRITES["reze"] = (function () {
         { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand" }), dur: 500 }
       ]}
     };
-    var IDLE_LINES = ["要来一杯吗？", "电次君，今天也来啦。", "呵呵，在看什么呢？", "这家店的咖啡很好喝哦。", "放学后……要一起走吗？"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -5278,15 +5154,6 @@ window.SPRITES["kishibe"] = (function () {
     function defSeg(name, dy, rows, w) {
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
-    }
-    function defMirror(name, src) {
-      var s = SEG[src];
-      var c = document.createElement("canvas");
-      c.width = s.img.width; c.height = s.img.height;
-      var g = c.getContext("2d");
-      g.translate(s.img.width, 0); g.scale(-1, 1);
-      g.drawImage(s.img, 0, 0);
-      SEG[name] = { img: c, dy: s.dy };
     }
     /* 把若干行整体横移 dx 列（正数右移），生成侧头版头部 */
     function shiftedRows(rows, dx, upto) {
@@ -5696,7 +5563,6 @@ window.SPRITES["kishibe"] = (function () {
         { layers: pose({ head: "Judge", legs: "legsStand", front: "armsCross", headDy: 0 }), dur: 620 }
       ]}
     };
-    var IDLE_LINES = ["……", "……风不错。", "别靠太近。", "……嗯。", "酒，还剩半壶。"];
     
 
     
@@ -6027,53 +5893,6 @@ window.SPRITES["makima"] = (function () {
       ".........BBBBBb..BBBBBb.........",
       "........bbbbbbbb.bbbbbbb........"
     ]);
-    defSeg("legsWalkA", 25, [
-      "........pppppppppppppppp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPppppPPPPPP........",
-      "........pPPPPppppppPPPPp........",
-      "........pPPPPppppppPPPPp........",
-      "........pPPPPppppppPPPPp........",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......PPPPP........PPPPP.......",
-      ".....BBBBBbb.......BBBBBbb......",
-      ".....bbbbbbbbb.....bbbbbbbb....."
-    ]);
-    defMirror("legsWalkC", "legsWalkA");
-    defSeg("legsWalkB", 25, [
-      "........pppppppppppppppp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........PPPPPPPPPPPP..........",
-      "..........BBBBBbBBBBBb..........",
-      "..........bbbbbbbbbbbb.........."
-    ]);
 
     /* ---- 行走专用腿型（6 帧，只用于行走）：双腿全程收在髋部正下方的窄带里——双脚左右总跨度只有 10–11px（上一版接触帧 18px），任何一帧都没有腿向外张开／外踢的姿势；迈步不靠左右分开、只靠抬起—落下：支撑腿始终竖直落在中线附近，另一条腿在原地正下方轻轻抬起 1–2px（膝盖微屈、下段向中线收 1px、脚几乎贴着地面）再落回，两脚落点始终贴近中线、左右错位不超过 2–3px ----
        N1 接触：左脚全掌落地承重，右脚脚尖在正下方轻点地面——双脚并拢贴着中线，没有跨步大开；
@@ -6296,7 +6115,6 @@ window.SPRITES["makima"] = (function () {
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 460 }
       ]}
     };
-    var IDLE_LINES = ["你做得很好。", "……嗯？", "不可以哦。", "过来，到我身边来。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -6354,7 +6172,6 @@ window.SPRITES["pochita"] = (function () {
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
     }
-    function rep(s, n) { var a = []; for (var i = 0; i < n; i++) a.push(s); return a; }
 
     /* ---- 锯片：头顶正中一片银锯片，笔直竖立、完全居中、左右镜像对称（不许倾斜、不许偏移）——
        银灰核心第 14–17 列（约 5 列宽）、12 行高（dy=6，随身体坐低同步下移 1 行；末行正对头顶中心扎进身体顶行），
@@ -6916,7 +6733,6 @@ window.SPRITES["pochita"] = (function () {
         { layers: P({ body: "bodyLie", face: "Sleep", faceDy: 7, headDy: 13, bladeDy: -9, handlesDy: -9, tail: "tailDown", tailDy: 1 }), dur: 650 }
       ]}
     };
-    var IDLE_LINES = ["汪！", "汪汪！", "（尾巴摇得飞快）", "呜汪！"];
     
 
     
@@ -7409,8 +7225,6 @@ window.SPRITES["pochita"] = (function () {
     /* 自动归档：线索到手即挂到相关嫌疑人名下 */
     function cluesAbout(id) { return S.clues.filter(function (c) { return c.about === id; }); }
     function hardAbout(id) { return cluesAbout(id).filter(function (c) { return c.hard; }).length; }
-    function hasTag(tag) { return S.clues.some(function (c) { return c.tag === tag; }); }
-    function clueByTag(tag) { for (var i = 0; i < S.clues.length; i++) if (S.clues[i].tag === tag) return S.clues[i]; return null; }
     function renderClues() {
       var ul = $("clueList");
       ul.innerHTML = "";

@@ -14,12 +14,12 @@
   :root{
     color-scheme: dark;
     /* 全站统一视觉系统：一套色板 / 圆角 / 间距 / 字号 */
-    --ink:#f5ead9; --bg:#17101d; --panel:#241631; --panel2:#2f1d40; --panelSolid:#20122e;
-    --red:#e5382f; --redDark:#7c130d; --gold:#ffb627; --acid:#c8f04a; --plum:#8d6bb5;
+    --ink:#f5ead9; --bg:#17101d; --panel:#241631; --panel2:#2f1d40;
+    --red:#e5382f; --redDark:#7c130d; --gold:#ffb627; --acid:#c8f04a;
     --line:#4a3560; --txtSub:#d9c9ef; --txtMut:#b7a3d8; --txtDim:#8f83a8; --lbl:#c9a86a;
     --r-lg:14px; --r-md:12px; --r-sm:8px;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px;
-    --fs-title:20px; --fs-body:14px; --fs-small:12px; --fs-micro:10.5px;
+    --fs-body:14px; --fs-small:12px; --fs-micro:10.5px;
     --shadow:0 6px 20px rgba(0,0,0,.38);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -28,7 +28,6 @@
   button{font-family:inherit; min-height:44px; cursor:pointer;}
   #wrap{max-width:560px;margin:0 auto;padding:10px 10px 22px;}
   /* 通用面板：全站同一套圆角/边框/底色/阴影 */
-  .panel{background:var(--panel);border:2px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow);}
   .panelHead{font-size:var(--fs-micro);letter-spacing:.18em;color:var(--lbl);font-weight:900;margin-bottom:8px;}
   /* ---------- HUD：距离最大、时速/高度次之、表情窗同高 ---------- */
   #hud{display:flex;gap:var(--sp-2);align-items:stretch;margin-bottom:var(--sp-2);}
@@ -202,12 +201,6 @@
   .ovl:not(#ovlResult) .ghostBtn{margin-top:var(--sp-2);}
   /* 标题屏内容变高（称号行+图鉴入口）：收紧间距、可滚、图鉴按钮实底不透出列阵 */
   #ovlTitle{overflow-y:auto;}
-  #ovlTitle .sub{margin-top:8px;}
-  #ovlTitle .goalLine{margin-top:6px;}
-  #ovlTitle .steps3{margin-top:6px;}
-  #ovlTitle .recLine{margin-top:4px;}
-  #ovlTitle .bigBtn{margin-top:12px;}
-  #ovlTitle .ghostBtn{margin-top:8px;}
   #btnGallery{background:rgba(20,12,30,.92);}
   /* 首屏压缩（390 图鉴按钮须完整入舞台）：只收标题浮层内间距/字号，不动舞台与玩法 */
   #ovlTitle{padding-top:6px!important;padding-bottom:10px;}
@@ -894,7 +887,6 @@ window.SPRITES["denji"] = (function () {
         { layers: pose({ head: "Grin", armL: "armDownL", armR: "armBellyR", legs: "legsStand" }), dur: 760 }
       ]}
     };
-    var IDLE_LINES = ["今天吃点好的！", "肚子饿了……", "想谈恋爱。", "波奇塔——！", "我要过上又普通又幸福的生活！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -933,9 +925,6 @@ window.SPRITES["power"] = (function () {
     function normRows(rows, w) {
       var pad = ""; while (pad.length < w) pad += ".";
       return rows.map(function (r) { return (r + pad).slice(0, w); });
-    }
-    function mirrorRows(rows) {
-      return rows.map(function (r) { return r.split("").reverse().join(""); });
     }
     function segCanvas(rows, w, pal) {
       var c = document.createElement("canvas");
@@ -1375,44 +1364,6 @@ window.SPRITES["power"] = (function () {
       ".....wwwwwwww........wwwwwwww..."
     ]);
 
-    /* ---- 喵子（猫）：14×10 ---- */
-    var CATW = 14;
-    defSeg("catBody", 0, [
-      ".CC........CC.",
-      ".CCC......CCC.",
-      "..CCCCCCCCCC..",
-      "..CCCCCCCCCC..",
-      "..CKCCCCCCKC..",
-      "..CCCRRccCCC..",
-      "...CCCCCCCC...",
-      "..CCCCCCCCCC..",
-      ".CCCCCCCCCCCC.",
-      ".CCCCCCCCCCCC."
-    ], CATW);
-    defSeg("catTailA", 0, [
-      "", "", "",
-      "C.............",
-      "CC............",
-      "C.............",
-      "C.............",
-      "CC............",
-      "", ""
-    ], CATW);
-    defSeg("catTailB", 0, [
-      "", "", "", "", "", "",
-      "C.............",
-      "CC............",
-      "CCC...........",
-      "CCCC.........."
-    ], CATW);
-    defSeg("catLegsA", 0, [
-      "", "", "", "", "", "", "", "", "",
-      ".c..c....c..c."
-    ], CATW);
-    defSeg("catLegsB", 0, [
-      "", "", "", "", "", "", "", "", "",
-      "..c..c..c..c.."
-    ], CATW);
 
 
 "use strict";
@@ -1444,21 +1395,6 @@ function compose(layers) {
   composeCache[key] = c;
   return c;
 }
-function composeCat(tail, legs, dy) {
-  var c = document.createElement("canvas");
-  c.width = CATW; c.height = 10;
-  var g = c.getContext("2d");
-  g.drawImage(SEG[tail].img, 0, dy || 0);
-  g.drawImage(SEG.catBody.img, 0, dy || 0);
-  if (legs) g.drawImage(SEG[legs].img, 0, dy || 0);
-  return c;
-}
-var CAT_FRAMES = {
-  sitA: composeCat("catTailA", null, 0),
-  sitB: composeCat("catTailB", null, 0),
-  walkA: composeCat("catTailA", "catLegsA", 0),
-  walkB: composeCat("catTailB", "catLegsB", -1)
-};
 
 /* ============ 六组动作（帧表） ============ */
 var ANIMS = {
@@ -1497,7 +1433,6 @@ var ANIMS = {
     { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false, armRDy: 1 }), dur: 620 }
   ]}
 };
-var IDLE_LINES = ["本大爷就是帕瓦！", "哼，凡人，看好了。", "肚子饿了……血，我要喝血！", "本大爷的智商可是很高的！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -2095,7 +2030,6 @@ window.SPRITES["kobeni"] = (function () {
         { layers: pose({ head: "Happy", armL: "armDownL", front: "armIce", legs: "legsStand" }), dur: 380 }
       ]}
     };
-    var IDLE_LINES = ["我、我真的想辞职……", "今天也平安无事……大概。", "工资……工资什么时候发？", "好想吃冰淇淋啊……", "恶魔什么的，最讨厌了！"];
     
 
     
@@ -2597,7 +2531,6 @@ window.SPRITES["aki"] = (function () {
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 380 }
       ]}
     };
-    var IDLE_LINES = ["……安静点。", "别吵。", "还有三分钟。", "电次，别乱来。", "先把任务做完。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -3099,7 +3032,6 @@ window.SPRITES["himeno"] = (function () {
         { layers: pose({ head: "Grin", armR: "armDownR", legs: "legsStand", front: "armPoint", headDx: 1 }), dur: 720 }
       ]}
     };
-    var IDLE_LINES = ["哟。", "今天天气不错。", "……嗯？找我有事？", "想抽烟了。", "新人们都很有精神呢。"];
     
 
     
@@ -3616,7 +3548,6 @@ window.SPRITES["angel"] = (function () {
         { layers: pose({ head: "Ice", front: "armsIce", legs: "legsStand", wing: "wingsFoldS", headDy: 2, haloDy: 0 }), dur: 340 }
       ]}
     };
-    var IDLE_LINES = ["好困……", "想吃冰淇淋。", "好麻烦……", "能不能……就这样站着。", "……再睡五分钟。", "工作，好累。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -4023,7 +3954,6 @@ window.SPRITES["beam"] = (function () {
         { layers: pose({ head: "Big", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 300 }
       ]}
     };
-    var IDLE_LINES = ["电次大人！！", "嘿嘿嘿！", "我超强的！", "电次大人最厉害！", "想吃肉！", "鲨鱼！鲨鱼！", "电次大人，看我看我！"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -4444,7 +4374,6 @@ window.SPRITES["violence"] = (function () {
         { layers: pose({ head: "N", front: "armsCross", legs: "legsStand" }), dur: 620 }
       ]}
     };
-    var IDLE_LINES = ["peace……", "爱与和平……", "鸽子……好多鸽子。", "今天也不用暴力。", "和平……真好啊。"];
     
 
     
@@ -4890,7 +4819,6 @@ window.SPRITES["reze"] = (function () {
         { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand" }), dur: 500 }
       ]}
     };
-    var IDLE_LINES = ["要来一杯吗？", "电次君，今天也来啦。", "呵呵，在看什么呢？", "这家店的咖啡很好喝哦。", "放学后……要一起走吗？"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -4945,15 +4873,6 @@ window.SPRITES["kishibe"] = (function () {
     function defSeg(name, dy, rows, w) {
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
-    }
-    function defMirror(name, src) {
-      var s = SEG[src];
-      var c = document.createElement("canvas");
-      c.width = s.img.width; c.height = s.img.height;
-      var g = c.getContext("2d");
-      g.translate(s.img.width, 0); g.scale(-1, 1);
-      g.drawImage(s.img, 0, 0);
-      SEG[name] = { img: c, dy: s.dy };
     }
     /* 把若干行整体横移 dx 列（正数右移），生成侧头版头部 */
     function shiftedRows(rows, dx, upto) {
@@ -5021,7 +4940,6 @@ window.SPRITES["kishibe"] = (function () {
     defSeg("headN", 0, HEAD_ROWS);
     /* 侧头版：发顶到眼睛一带（第 0–8 行）整体横移 1 列，鼻嘴下巴不动 */
     defSeg("headTiltR", 0, shiftedRows(HEAD_ROWS, 1, 8));
-    defSeg("headTiltL", 0, shiftedRows(HEAD_ROWS, -1, 8));
     /* 审视版：眼睛眯成一线——第 6 行眼睑压满 k、第 7 行眼角收成 k 只剩瞳孔 P 露在中间、
        第 8 行瞳孔下半收掉改回肤色，眼神更沉；其余（满头中分、眼袋、胡茬、疤）照旧 */
     var JUDGE_ROWS = HEAD_ROWS.slice();
@@ -5363,7 +5281,6 @@ window.SPRITES["kishibe"] = (function () {
         { layers: pose({ head: "Judge", legs: "legsStand", front: "armsCross", headDy: 0 }), dur: 620 }
       ]}
     };
-    var IDLE_LINES = ["……", "……风不错。", "别靠太近。", "……嗯。", "酒，还剩半壶。"];
     
 
     
@@ -5694,53 +5611,6 @@ window.SPRITES["makima"] = (function () {
       ".........BBBBBb..BBBBBb.........",
       "........bbbbbbbb.bbbbbbb........"
     ]);
-    defSeg("legsWalkA", 25, [
-      "........pppppppppppppppp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPppppPPPPPP........",
-      "........pPPPPppppppPPPPp........",
-      "........pPPPPppppppPPPPp........",
-      "........pPPPPppppppPPPPp........",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......PPPPP........PPPPP.......",
-      ".....BBBBBbb.......BBBBBbb......",
-      ".....bbbbbbbbb.....bbbbbbbb....."
-    ]);
-    defMirror("legsWalkC", "legsWalkA");
-    defSeg("legsWalkB", 25, [
-      "........pppppppppppppppp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........PPPPPPPPPPPP..........",
-      "..........BBBBBbBBBBBb..........",
-      "..........bbbbbbbbbbbb.........."
-    ]);
 
     /* ---- 行走专用腿型（6 帧，只用于行走）：双腿全程收在髋部正下方的窄带里——双脚左右总跨度只有 10–11px（上一版接触帧 18px），任何一帧都没有腿向外张开／外踢的姿势；迈步不靠左右分开、只靠抬起—落下：支撑腿始终竖直落在中线附近，另一条腿在原地正下方轻轻抬起 1–2px（膝盖微屈、下段向中线收 1px、脚几乎贴着地面）再落回，两脚落点始终贴近中线、左右错位不超过 2–3px ----
        N1 接触：左脚全掌落地承重，右脚脚尖在正下方轻点地面——双脚并拢贴着中线，没有跨步大开；
@@ -5963,7 +5833,6 @@ window.SPRITES["makima"] = (function () {
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 460 }
       ]}
     };
-    var IDLE_LINES = ["你做得很好。", "……嗯？", "不可以哦。", "过来，到我身边来。"];
 
   var OUT = { PW: PW, PH: PH, anims: {} };
   for (var __k in ANIMS) {
@@ -6021,7 +5890,6 @@ window.SPRITES["pochita"] = (function () {
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
     }
-    function rep(s, n) { var a = []; for (var i = 0; i < n; i++) a.push(s); return a; }
 
     /* ---- 锯片：头顶正中一片银锯片，笔直竖立、完全居中、左右镜像对称（不许倾斜、不许偏移）——
        银灰核心第 14–17 列（约 5 列宽）、12 行高（dy=6，随身体坐低同步下移 1 行；末行正对头顶中心扎进身体顶行），
@@ -6583,7 +6451,6 @@ window.SPRITES["pochita"] = (function () {
         { layers: P({ body: "bodyLie", face: "Sleep", faceDy: 7, headDy: 13, bladeDy: -9, handlesDy: -9, tail: "tailDown", tailDy: 1 }), dur: 650 }
       ]}
     };
-    var IDLE_LINES = ["汪！", "汪汪！", "（尾巴摇得飞快）", "呜汪！"];
     
 
     

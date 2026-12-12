@@ -69,7 +69,7 @@
         background:repeating-linear-gradient(0deg, rgba(226,84,62,.10) 0 10px, transparent 10px 20px);
         pointer-events:none;
       }
-      .title-cast{ display:flex; justify-content:center; align-items:flex-end; gap:6px; min-height:150px; }
+      .title-cast{ display:flex; justify-content:center; }
       .title-cast .castslot{ display:flex; flex-direction:column; align-items:center; }
       h1.game-title{ font-size:clamp(38px,9vw,58px); margin:6px 0 2px; line-height:1.05; }
       h1.game-title .hl{ color:var(--accent); }
@@ -107,7 +107,7 @@
         width:20px; height:20px; border-radius:50%; border:2px solid var(--line);
         font-size:13px; font-weight:900; line-height:18px;
       }
-      .roadchip.now{ opacity:1; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent2), 2px 2px 0 var(--shadow); animation:nowpulse 1s infinite alternate; }
+      .roadchip.now{ opacity:1; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent2), 2px 2px 0 var(--shadow); }
       @keyframes nowpulse{ from{ transform:translateY(0);} to{ transform:translateY(-3px);} }
 
       /* ---------- stage ---------- */
@@ -150,16 +150,13 @@
       .actorwrap{ position:absolute; bottom:0; }
       #bubble{
         position:absolute; top:12px; left:12px; right:12px; z-index:6;
-        background:#fffaf0; color:#33241a; border:3px solid #33241a; border-radius:14px;
-        padding:10px 14px; box-shadow:4px 4px 0 rgba(51,36,26,.35); min-height:64px;
+        color:#33241a; border:3px solid #33241a;
+        padding:10px 14px; min-height:64px;
       }
       #bubble::after{ content:""; position:absolute; left:52px; bottom:-13px; width:20px; height:20px;
         background:#fffaf0; border-right:3px solid #33241a; border-bottom:3px solid #33241a; transform:rotate(45deg) skew(8deg,8deg); }
-      #bubbleWho{ font-size:12px; font-weight:900; color:#e2543e; margin-bottom:2px; }
+      #bubbleWho{ font-size:12px; font-weight:900; }
       #bubbleText{ font-size:17px; font-weight:700; line-height:1.5; }
-      #bubbleText .qno{ color:#b07a2a; font-weight:900; margin-right:6px; }
-      #stageStats{ position:absolute; right:10px; bottom:70px; z-index:6; display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
-      #stageStats .chip{ font-size:12px; padding:3px 8px; border-width:2px; box-shadow:2px 2px 0 var(--shadow); }
 
       /* ---------- options ---------- */
       #opts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
@@ -167,7 +164,7 @@
       .optbtn{
         font-family:inherit; text-align:left; font-size:16px; font-weight:700; color:var(--ink);
         background:var(--panel); border:3px solid var(--line); border-radius:12px; padding:12px 14px;
-        cursor:pointer; box-shadow:3px 3px 0 var(--shadow); display:flex; gap:10px; align-items:center;
+        cursor:pointer; display:flex; gap:10px; align-items:center;
         min-height:52px; position:relative;
       }
       .optbtn .letter{
@@ -247,8 +244,7 @@
         background:rgba(255,255,255,.35); margin:8px 0;
       }
       .stamp.gold{ border-color:var(--gold); color:var(--gold); }
-      .resultstats{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
-      .resultstats .chip{ font-size:14px; }
+      .resultstats{ gap:8px; flex-wrap:wrap; margin:12px 0; }
       .freezeframe{ display:flex; gap:14px; align-items:flex-end; justify-content:center; background:linear-gradient(180deg,#f7b267,#a34a5e);
         border:3px solid var(--line); border-radius:12px; padding:14px 8px 6px; margin-top:8px; }
       .freezeframe canvas{ height:110px; width:auto; }
@@ -274,9 +270,7 @@
       #toast.show{ transform:translateX(-50%) translateY(0); }
       .hidden{ display:none !important; }
       @media (max-width:560px){
-        #stage{ height:288px; } #qmActor canvas, #denjiActor canvas{ height:138px; } #pochitaActor canvas{ height:60px; }
-        #bubbleText{ font-size:15.5px; } .roadchip canvas{ height:30px; } .roadchip .rname{ font-size:9px; letter-spacing:-.02em; white-space:normal; word-break:break-all; line-height:1.25; }
-        #stageStats{ display:none; }
+        .roadchip .rname{ font-size:9px; letter-spacing:-.02em; white-space:normal; word-break:break-all; line-height:1.25; }
       }
       @media (prefers-reduced-motion: reduce){
         .bob,.roadchip.now{ animation:none; }
@@ -295,7 +289,6 @@
       #hudStreak{ transition:transform .2s ease; }
       #hudStreak.hot{ color:#d94f1e; transform:scale(1.12); transform-origin:left center; }
       @media (prefers-color-scheme: dark){ #hudStreak.hot{ color:#ffb03d; } }
-      #stageStats{ display:none !important; }
 
       /* ---- per-level stage themes ---- */
       #stage[data-theme="power"]{ background:linear-gradient(180deg,#ffb35c 0%,#f97b4f 38%,#d94f4f 70%,#8a3b4a 100%); }
@@ -489,7 +482,7 @@
       #hudItem{ color:#8a5a1d; }
       @media (prefers-color-scheme: dark){ #hudItem{ color:#ffd34d; } }
       @media (max-width:560px){
-        #hud{ flex-wrap:wrap; overflow:visible; padding:7px 10px; font-size:13px; gap:4px 10px; }
+        #hud{ flex-wrap:wrap; overflow:visible; }
       }
 
       /* ---- title screen: school gate, sunset parallax, two-row cast, title slam ---- */
@@ -1428,9 +1421,6 @@ var PW = 32, PH = 44;
     function normRows(rows, w) {
       var pad = ""; while (pad.length < w) pad += ".";
       return rows.map(function (r) { return (r + pad).slice(0, w); });
-    }
-    function mirrorRows(rows) {
-      return rows.map(function (r) { return r.split("").reverse().join(""); });
     }
     function segCanvas(rows, w, pal) {
       var c = document.createElement("canvas");
@@ -4885,15 +4875,6 @@ var PW = 32, PH = 44;
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
     }
-    function defMirror(name, src) {
-      var s = SEG[src];
-      var c = document.createElement("canvas");
-      c.width = s.img.width; c.height = s.img.height;
-      var g = c.getContext("2d");
-      g.translate(s.img.width, 0); g.scale(-1, 1);
-      g.drawImage(s.img, 0, 0);
-      SEG[name] = { img: c, dy: s.dy };
-    }
     /* 把若干行整体横移 dx 列（正数右移），生成侧头版头部 */
     function shiftedRows(rows, dx, upto) {
       return rows.map(function (r, i) {
@@ -6431,7 +6412,6 @@ var PW = 32, PH = 44;
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
     }
-    function rep(s, n) { var a = []; for (var i = 0; i < n; i++) a.push(s); return a; }
 
     /* ---- 锯片：头顶正中一片银锯片，笔直竖立、完全居中、左右镜像对称（不许倾斜、不许偏移）——
        银灰核心第 14–17 列（约 5 列宽）、12 行高（dy=6，随身体坐低同步下移 1 行；末行正对头顶中心扎进身体顶行），

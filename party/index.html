@@ -224,7 +224,6 @@
       .sRow .mv.dn { color: var(--bad); }
       .sRow .mv.eq { color: var(--ink2); }
       .sRow .pt { font-weight: 900; font-size: 15px; min-width: 52px; text-align: right; }
-      .sRow .pt .plus { color: var(--gold2); font-size: 12px; }
       .loungeBox { margin-top: 4px; }
       .loungeLine { display: flex; gap: 8px; align-items: flex-start; padding: 7px 2px; border-bottom: 1px dashed var(--line); }
       .loungeLine:last-child { border-bottom: none; }
@@ -920,101 +919,7 @@ CHARS.denji = (function () {
         { layers: pose({ head: "Grin", armL: "armDownL", armR: "armBellyR", legs: "legsStand" }), dur: 760 }
       ]}
     };
-    var IDLE_LINES = ["今天吃点好的！", "肚子饿了……", "想谈恋爱。", "波奇塔——！", "我要过上又普通又幸福的生活！"];
 
-    /* ============ 舞台背景：黄昏停车场（预渲染）——对照参考图：红车在左、白车在右、地面白色车位线 ============ */
-    var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
-    var bg = (function () {
-      var c = document.createElement("canvas");
-      c.width = SW; c.height = SH;
-      var g = c.getContext("2d");
-      var seed = 7;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var i;
-      /* 黄昏天空：紫 → 橙 → 金 */
-      var sky = g.createLinearGradient(0, 0, 0, 300);
-      sky.addColorStop(0, "#3d2b4d");
-      sky.addColorStop(0.45, "#8a4460");
-      sky.addColorStop(0.75, "#e2705f");
-      sky.addColorStop(1, "#f7c873");
-      g.fillStyle = sky; g.fillRect(0, 0, SW, 300);
-      /* 落日 */
-      g.fillStyle = "rgba(255,228,160,.95)";
-      g.beginPath(); g.arc(700, 218, 34, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "rgba(255,200,120,.35)";
-      g.beginPath(); g.arc(700, 218, 58, 0, Math.PI * 2); g.fill();
-      /* 远楼剪影 */
-      g.fillStyle = "rgba(46,26,52,.85)";
-      var bx = -10;
-      while (bx < SW) {
-        var bw = 46 + Math.floor(rnd() * 60), bh = 60 + Math.floor(rnd() * 110);
-        g.fillRect(bx, 300 - bh, bw, bh);
-        g.fillStyle = "rgba(255,205,120,.5)";
-        for (i = 0; i < 5; i++) {
-          if (rnd() > 0.45) g.fillRect(bx + 6 + Math.floor(rnd() * (bw - 14)), 300 - bh + 10 + Math.floor(rnd() * (bh - 26)), 5, 7);
-        }
-        g.fillStyle = "rgba(46,26,52,.85)";
-        bx += bw + 6 + Math.floor(rnd() * 22);
-      }
-      g.fillStyle = "rgba(30,18,38,.95)"; g.fillRect(0, 292, SW, 10);
-      /* 沥青地面 */
-      g.fillStyle = "#33303c"; g.fillRect(0, 302, SW, SH - 302);
-      g.fillStyle = "rgba(242,166,90,.10)"; g.fillRect(0, 302, SW, 26);
-      g.fillStyle = "rgba(0,0,0,.18)";
-      for (i = 0; i < 260; i++) g.fillRect(Math.floor(rnd() * SW), 310 + Math.floor(rnd() * 220), 3, 2);
-      /* 停车位白线（透视斜线＋横线） */
-      g.strokeStyle = "rgba(240,238,230,.75)";
-      g.lineWidth = 5;
-      [-120, 130, 380, 630, 880].forEach(function (tx) {
-        g.beginPath(); g.moveTo(tx + 60, 330); g.lineTo(tx, 540); g.stroke();
-      });
-      g.lineWidth = 4;
-      g.beginPath(); g.moveTo(0, 332); g.lineTo(SW, 332); g.stroke();
-      /* 一辆停着的车（侧面剪影）：左红右白，对照参考图 */
-      function car(x, y, w, body, dark) {
-        g.fillStyle = body;
-        g.beginPath();
-        g.moveTo(x, y);
-        g.lineTo(x + w * 0.10, y);
-        g.lineTo(x + w * 0.22, y - 26);
-        g.lineTo(x + w * 0.38, y - 40);
-        g.lineTo(x + w * 0.64, y - 40);
-        g.lineTo(x + w * 0.80, y - 24);
-        g.lineTo(x + w, y - 8);
-        g.lineTo(x + w, y);
-        g.closePath(); g.fill();
-        g.fillStyle = dark;
-        g.fillRect(x + w * 0.26, y - 36, w * 0.16, 15);
-        g.fillRect(x + w * 0.46, y - 36, w * 0.16, 15);
-        g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(x, y - 4, w, 4);
-        g.fillStyle = "#17141c";
-        g.beginPath(); g.arc(x + w * 0.24, y + 1, 13, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(x + w * 0.78, y + 1, 13, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#5a5566";
-        g.beginPath(); g.arc(x + w * 0.24, y + 1, 6, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(x + w * 0.78, y + 1, 6, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "rgba(10,6,12,.35)";
-        g.beginPath(); g.ellipse(x + w / 2, y + 12, w * 0.52, 6, 0, 0, Math.PI * 2); g.fill();
-      }
-      car(36, 348, 250, "#a33327", "#5d1f18");
-      car(676, 348, 250, "#ddd6c8", "#8d8578");
-      /* 路灯：杆＋暖光晕 */
-      [478].forEach(function (lx) {
-        g.fillStyle = "#1c1824"; g.fillRect(lx - 3, 96, 6, 232);
-        g.fillRect(lx - 3, 96, 44, 6);
-        var grd = g.createRadialGradient(lx + 42, 108, 2, lx + 42, 108, 66);
-        grd.addColorStop(0, "rgba(255,214,140,.85)");
-        grd.addColorStop(0.3, "rgba(255,190,100,.22)");
-        grd.addColorStop(1, "rgba(255,190,100,0)");
-        g.fillStyle = grd; g.fillRect(lx - 28, 38, 140, 140);
-        g.fillStyle = "#ffd489"; g.fillRect(lx + 36, 100, 13, 9);
-        var pool = g.createRadialGradient(lx + 42, 452, 8, lx + 42, 452, 170);
-        pool.addColorStop(0, "rgba(242,166,90,.16)");
-        pool.addColorStop(1, "rgba(242,166,90,0)");
-        g.fillStyle = pool; g.fillRect(lx - 130, 330, 344, 210);
-      });
-      return c;
-    })();
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -1041,9 +946,6 @@ CHARS.power = (function () {
     function normRows(rows, w) {
       var pad = ""; while (pad.length < w) pad += ".";
       return rows.map(function (r) { return (r + pad).slice(0, w); });
-    }
-    function mirrorRows(rows) {
-      return rows.map(function (r) { return r.split("").reverse().join(""); });
     }
     function segCanvas(rows, w, pal) {
       var c = document.createElement("canvas");
@@ -1483,45 +1385,6 @@ CHARS.power = (function () {
       ".....wwwwwwww........wwwwwwww..."
     ]);
 
-    /* ---- 喵子（猫）：14×10 ---- */
-    var CATW = 14;
-    defSeg("catBody", 0, [
-      ".CC........CC.",
-      ".CCC......CCC.",
-      "..CCCCCCCCCC..",
-      "..CCCCCCCCCC..",
-      "..CKCCCCCCKC..",
-      "..CCCRRccCCC..",
-      "...CCCCCCCC...",
-      "..CCCCCCCCCC..",
-      ".CCCCCCCCCCCC.",
-      ".CCCCCCCCCCCC."
-    ], CATW);
-    defSeg("catTailA", 0, [
-      "", "", "",
-      "C.............",
-      "CC............",
-      "C.............",
-      "C.............",
-      "CC............",
-      "", ""
-    ], CATW);
-    defSeg("catTailB", 0, [
-      "", "", "", "", "", "",
-      "C.............",
-      "CC............",
-      "CCC...........",
-      "CCCC.........."
-    ], CATW);
-    defSeg("catLegsA", 0, [
-      "", "", "", "", "", "", "", "", "",
-      ".c..c....c..c."
-    ], CATW);
-    defSeg("catLegsB", 0, [
-      "", "", "", "", "", "", "", "", "",
-      "..c..c..c..c.."
-    ], CATW);
-
 
 "use strict";
 /* ============ 姿势合成：一帧 = 若干部件按层叠放 ============ */
@@ -1552,21 +1415,6 @@ function compose(layers) {
   composeCache[key] = c;
   return c;
 }
-function composeCat(tail, legs, dy) {
-  var c = document.createElement("canvas");
-  c.width = CATW; c.height = 10;
-  var g = c.getContext("2d");
-  g.drawImage(SEG[tail].img, 0, dy || 0);
-  g.drawImage(SEG.catBody.img, 0, dy || 0);
-  if (legs) g.drawImage(SEG[legs].img, 0, dy || 0);
-  return c;
-}
-var CAT_FRAMES = {
-  sitA: composeCat("catTailA", null, 0),
-  sitB: composeCat("catTailB", null, 0),
-  walkA: composeCat("catTailA", "catLegsA", 0),
-  walkB: composeCat("catTailB", "catLegsB", -1)
-};
 
 /* ============ 六组动作（帧表） ============ */
 var ANIMS = {
@@ -1605,84 +1453,7 @@ var ANIMS = {
     { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false, armRDy: 1 }), dur: 620 }
   ]}
 };
-var IDLE_LINES = ["本大爷就是帕瓦！", "哼，凡人，看好了。", "肚子饿了……血，我要喝血！", "本大爷的智商可是很高的！"];
 
-/* ============ 舞台背景：黄昏街道（像素风，预渲染） ============ */
-var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
-var bg = (function () {
-  var c = document.createElement("canvas");
-  c.width = SW; c.height = SH;
-  var g = c.getContext("2d");
-  var bands = ["#221c30", "#2d2138", "#3d2739", "#553136", "#74453a", "#96603d"];
-  var bandH = [86, 64, 56, 48, 42, 40];
-  var y = 0, i, j;
-  for (i = 0; i < bands.length; i++) { g.fillStyle = bands[i]; g.fillRect(0, y, SW, bandH[i]); y += bandH[i]; }
-  /* 星星（只在上半空） */
-  var seed = 7;
-  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  g.fillStyle = "rgba(255,240,220,.75)";
-  for (i = 0; i < 46; i++) {
-    var sx = Math.floor(rnd() * SW), sy = Math.floor(rnd() * 130);
-    g.globalAlpha = 0.25 + rnd() * 0.6;
-    g.fillRect(sx, sy, 2, 2);
-  }
-  g.globalAlpha = 1;
-  /* 落日 */
-  g.fillStyle = "#e8914f";
-  g.beginPath(); g.arc(742, 322, 47, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#f2a860";
-  g.beginPath(); g.arc(742, 322, 36, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "rgba(85,49,54,.55)";
-  g.fillRect(688, 306, 108, 4); g.fillRect(688, 322, 108, 5); g.fillRect(688, 340, 108, 6);
-  /* 远景楼群 */
-  g.fillStyle = "#1a1426";
-  var bx = -10;
-  while (bx < SW) {
-    var bw = 52 + Math.floor(rnd() * 60), bh = 90 + Math.floor(rnd() * 110);
-    g.fillRect(bx, 336 - bh, bw, bh);
-    g.fillStyle = "#f7c873";
-    for (j = 0; j < 14; j++) {
-      if (rnd() > 0.45) {
-        g.globalAlpha = 0.35 + rnd() * 0.6;
-        g.fillRect(bx + 6 + Math.floor(rnd() * (bw - 14)), 336 - bh + 8 + Math.floor(rnd() * (bh - 20)), 4, 5);
-      }
-    }
-    g.globalAlpha = 1; g.fillStyle = "#1a1426";
-    bx += bw + 6 + Math.floor(rnd() * 22);
-  }
-  /* 近景楼体（左右压边） */
-  g.fillStyle = "#120e1b";
-  g.fillRect(0, 150, 92, 262); g.fillRect(SW - 108, 120, 108, 292);
-  g.fillStyle = "#ffd489";
-  [[22, 190], [52, 236], [22, 300], [838, 170], [876, 226], [838, 292], [876, 330]].forEach(function (w) {
-    g.globalAlpha = 0.85; g.fillRect(w[0], w[1], 13, 17);
-    g.globalAlpha = 0.25; g.fillRect(w[0] - 3, w[1] - 3, 19, 23);
-  });
-  g.globalAlpha = 1;
-  /* 路灯 */
-  g.fillStyle = "#0f0b16";
-  g.fillRect(150, 268, 6, 150); g.fillRect(150, 268, 30, 6);
-  var grd = g.createRadialGradient(182, 282, 2, 182, 282, 44);
-  grd.addColorStop(0, "rgba(255,205,120,.85)");
-  grd.addColorStop(0.35, "rgba(255,180,90,.28)");
-  grd.addColorStop(1, "rgba(255,180,90,0)");
-  g.fillStyle = grd; g.fillRect(132, 232, 100, 100);
-  g.fillStyle = "#ffd489"; g.fillRect(176, 274, 11, 11);
-  /* 地面 */
-  g.fillStyle = "#38303f"; g.fillRect(0, 412, SW, 42);
-  g.fillStyle = "#4a3e50"; g.fillRect(0, 412, SW, 4);
-  g.fillStyle = "rgba(0,0,0,.18)";
-  for (i = 0; i < SW; i += 64) g.fillRect(i, 416, 2, 38);
-  g.fillStyle = "#282130"; g.fillRect(0, 454, SW, SH - 454);
-  g.fillStyle = "rgba(255,190,120,.16)";
-  for (i = 20; i < SW; i += 92) g.fillRect(i, 492, 40, 5);
-  /* 灯光落在地面的暖色 */
-  var grd2 = g.createRadialGradient(182, 452, 4, 182, 452, 90);
-  grd2.addColorStop(0, "rgba(255,180,90,.20)");
-  grd2.addColorStop(1, "rgba(255,180,90,0)");
-  g.fillStyle = grd2; g.fillRect(82, 400, 200, 110);
-  return c;
-})();
 
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -2166,68 +1937,7 @@ CHARS.aki = (function () {
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 380 }
       ]}
     };
-    var IDLE_LINES = ["……安静点。", "别吵。", "还有三分钟。", "电次，别乱来。", "先把任务做完。"];
 
-    /* ============ 舞台背景：和室木质走廊（预渲染）——暖木板墙＋障子窗透光、木地板，对照特写图的木色调，简洁不抢人 ============ */
-    var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
-    var bg = (function () {
-      var c = document.createElement("canvas");
-      c.width = SW; c.height = SH;
-      var g = c.getContext("2d");
-      var seed = 11;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var i, x, y;
-      /* 木板墙：暖木色竖板＋板缝 */
-      g.fillStyle = "#a97e50"; g.fillRect(0, 0, SW, 378);
-      for (x = 0; x < SW; x += 64) {
-        g.fillStyle = "rgba(70,45,20,.35)"; g.fillRect(x, 0, 3, 378);
-        g.fillStyle = "rgba(255,230,180,.07)"; g.fillRect(x + 3, 0, 5, 378);
-      }
-      for (i = 0; i < 300; i++) {
-        g.fillStyle = "rgba(80,50,22,.10)";
-        g.fillRect(Math.floor(rnd() * SW), Math.floor(rnd() * 360), 14 + Math.floor(rnd() * 30), 2);
-      }
-      /* 顶部横梁与腰线 */
-      g.fillStyle = "#5d4128"; g.fillRect(0, 0, SW, 26);
-      g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, 26, SW, 5);
-      g.fillStyle = "#6e4f30"; g.fillRect(0, 330, SW, 12);
-      /* 左侧襖（糊纸木格门）：米白纸面＋木框 */
-      g.fillStyle = "#6b4c2c"; g.fillRect(36, 52, 264, 278);
-      g.fillStyle = "#e9dec6"; g.fillRect(44, 60, 248, 262);
-      g.fillStyle = "#6b4c2c";
-      g.fillRect(162, 60, 8, 262);
-      g.fillRect(44, 182, 248, 8);
-      g.fillStyle = "rgba(120,90,50,.25)"; g.fillRect(44, 300, 248, 22);
-      g.fillStyle = "#4c341e"; g.fillRect(196, 176, 26, 10);
-      /* 右侧障子窗：透着暖光 */
-      var glow = g.createRadialGradient(778, 190, 30, 778, 190, 300);
-      glow.addColorStop(0, "rgba(255,226,160,.5)");
-      glow.addColorStop(1, "rgba(255,226,160,0)");
-      g.fillStyle = "#5d4128"; g.fillRect(636, 52, 288, 278);
-      g.fillStyle = "#f6ead0"; g.fillRect(644, 60, 272, 262);
-      g.fillStyle = glow; g.fillRect(430, 0, SW - 430, 400);
-      g.strokeStyle = "rgba(93,65,40,.85)"; g.lineWidth = 5;
-      for (x = 690; x < 916; x += 46) { g.beginPath(); g.moveTo(x, 60); g.lineTo(x, 322); g.stroke(); }
-      for (y = 104; y < 322; y += 44) { g.beginPath(); g.moveTo(644, y); g.lineTo(916, y); g.stroke(); }
-      g.fillStyle = "#5d4128"; g.fillRect(636, 52, 288, 10); g.fillRect(636, 320, 288, 10);
-      /* 踢脚线 */
-      g.fillStyle = "#54391f"; g.fillRect(0, 366, SW, 12);
-      /* 木地板：横板＋错缝，暖光落在中间 */
-      g.fillStyle = "#7d5636"; g.fillRect(0, 378, SW, SH - 378);
-      for (y = 404; y < SH; y += 27) {
-        g.fillStyle = "rgba(40,22,8,.4)"; g.fillRect(0, y, SW, 3);
-        g.fillStyle = "rgba(255,220,170,.06)"; g.fillRect(0, y + 3, SW, 4);
-      }
-      for (i = 0; i < 9; i++) {
-        x = Math.floor(rnd() * SW);
-        g.fillStyle = "rgba(40,22,8,.3)"; g.fillRect(x, 380 + (i % 4) * 27 + 2, 3, 24);
-      }
-      var pool = g.createRadialGradient(480, 458, 20, 480, 458, 330);
-      pool.addColorStop(0, "rgba(255,216,150,.17)");
-      pool.addColorStop(1, "rgba(255,216,150,0)");
-      g.fillStyle = pool; g.fillRect(120, 378, 720, 162);
-      return c;
-    })();
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -2542,53 +2252,6 @@ CHARS.makima = (function () {
       ".........BBBBBb..BBBBBb.........",
       "........bbbbbbbb.bbbbbbb........"
     ]);
-    defSeg("legsWalkA", 25, [
-      "........pppppppppppppppp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPppppPPPPPP........",
-      "........pPPPPppppppPPPPp........",
-      "........pPPPPppppppPPPPp........",
-      "........pPPPPppppppPPPPp........",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......PPPPP........PPPPP.......",
-      ".....BBBBBbb.......BBBBBbb......",
-      ".....bbbbbbbbb.....bbbbbbbb....."
-    ]);
-    defMirror("legsWalkC", "legsWalkA");
-    defSeg("legsWalkB", 25, [
-      "........pppppppppppppppp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........PPPPPPPPPPPP..........",
-      "..........BBBBBbBBBBBb..........",
-      "..........bbbbbbbbbbbb.........."
-    ]);
 
     /* ---- 行走专用腿型（6 帧，只用于行走）：双腿全程收在髋部正下方的窄带里——双脚左右总跨度只有 10–11px（上一版接触帧 18px），任何一帧都没有腿向外张开／外踢的姿势；迈步不靠左右分开、只靠抬起—落下：支撑腿始终竖直落在中线附近，另一条腿在原地正下方轻轻抬起 1–2px（膝盖微屈、下段向中线收 1px、脚几乎贴着地面）再落回，两脚落点始终贴近中线、左右错位不超过 2–3px ----
        N1 接触：左脚全掌落地承重，右脚脚尖在正下方轻点地面——双脚并拢贴着中线，没有跨步大开；
@@ -2811,79 +2474,7 @@ CHARS.makima = (function () {
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 460 }
       ]}
     };
-    var IDLE_LINES = ["你做得很好。", "……嗯？", "不可以哦。", "过来，到我身边来。"];
 
-    /* ============ 舞台背景：黄昏的公安大楼走廊（预渲染） ============ */
-    var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
-    var bg = (function () {
-      var c = document.createElement("canvas");
-      c.width = SW; c.height = SH;
-      var g = c.getContext("2d");
-      var seed = 11;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var i, j;
-      /* 天花与墙面 */
-      g.fillStyle = "#241f2a"; g.fillRect(0, 0, SW, 42);
-      g.fillStyle = "#4a3a3c"; g.fillRect(0, 42, SW, 278);
-      g.fillStyle = "rgba(0,0,0,.16)"; g.fillRect(0, 42, SW, 5);
-      /* 三扇高窗：窗外夕阳 + 远楼剪影 */
-      var wins = [128, 405, 682];
-      wins.forEach(function (wx) {
-        var grd = g.createLinearGradient(0, 66, 0, 318);
-        grd.addColorStop(0, "#e2705f");
-        grd.addColorStop(0.55, "#f2a65a");
-        grd.addColorStop(1, "#f7c873");
-        g.fillStyle = grd; g.fillRect(wx, 66, 150, 252);
-        /* 落日 */
-        g.fillStyle = "rgba(255,226,160,.9)";
-        g.beginPath(); g.arc(wx + 96, 236, 25, 0, Math.PI * 2); g.fill();
-        /* 远楼剪影 */
-        g.fillStyle = "rgba(90,48,73,.75)";
-        var bx = wx + 4;
-        while (bx < wx + 138) {
-          var bw = 16 + Math.floor(rnd() * 22), bh = 40 + Math.floor(rnd() * 74);
-          g.fillRect(bx, 318 - bh, bw, bh);
-          bx += bw + 3 + Math.floor(rnd() * 7);
-        }
-        g.fillStyle = "rgba(64,32,54,.9)"; g.fillRect(wx, 292, 150, 26);
-        /* 窗框与棂格 */
-        g.fillStyle = "#1f1a24";
-        g.fillRect(wx - 6, 60, 162, 6); g.fillRect(wx - 6, 318, 162, 7);
-        g.fillRect(wx - 6, 60, 6, 265); g.fillRect(wx + 150, 60, 6, 265);
-        g.fillRect(wx + 72, 66, 5, 252); g.fillRect(wx, 186, 150, 5);
-      });
-      /* 窗间壁灯 */
-      [330, 607].forEach(function (lx) {
-        var grd = g.createRadialGradient(lx, 148, 2, lx, 148, 52);
-        grd.addColorStop(0, "rgba(255,205,120,.8)");
-        grd.addColorStop(0.35, "rgba(255,180,90,.22)");
-        grd.addColorStop(1, "rgba(255,180,90,0)");
-        g.fillStyle = grd; g.fillRect(lx - 54, 94, 108, 108);
-        g.fillStyle = "#ffd489"; g.fillRect(lx - 5, 142, 10, 12);
-        g.fillStyle = "#14101a"; g.fillRect(lx - 7, 154, 14, 4);
-      });
-      /* 墙裙与踢脚线 */
-      g.fillStyle = "#33262b"; g.fillRect(0, 325, SW, 87);
-      g.fillStyle = "rgba(255,190,120,.10)"; g.fillRect(0, 325, SW, 3);
-      g.fillStyle = "rgba(0,0,0,.22)";
-      for (i = 30; i < SW; i += 118) g.fillRect(i, 333, 3, 71);
-      g.fillStyle = "#1e1820"; g.fillRect(0, 412, SW, 8);
-      /* 深色木地板：横向板缝 + 暖色反光 */
-      g.fillStyle = "#4a3220"; g.fillRect(0, 420, SW, SH - 420);
-      for (i = 0, j = 424; j < SH; i++, j += 17 + (i % 3) * 3) {
-        g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, j, SW, 2);
-        g.fillStyle = "rgba(255,190,120,.05)"; g.fillRect(0, j + 2, SW, 3);
-      }
-      g.fillStyle = "rgba(0,0,0,.14)";
-      for (i = 40; i < SW; i += 150) g.fillRect(i, 452, 2, 84);
-      wins.forEach(function (wx) {
-        var grd = g.createRadialGradient(wx + 75, 470, 6, wx + 75, 470, 130);
-        grd.addColorStop(0, "rgba(242,166,90,.20)");
-        grd.addColorStop(1, "rgba(242,166,90,0)");
-        g.fillStyle = grd; g.fillRect(wx - 60, 420, 270, 120);
-      });
-      return c;
-    })();
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -3372,7 +2963,6 @@ CHARS.himeno = (function () {
         { layers: pose({ head: "Grin", armR: "armDownR", legs: "legsStand", front: "armPoint", headDx: 1 }), dur: 720 }
       ]}
     };
-    var IDLE_LINES = ["哟。", "今天天气不错。", "……嗯？找我有事？", "想抽烟了。", "新人们都很有精神呢。"];
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -3956,7 +3546,6 @@ CHARS.kobeni = (function () {
         { layers: pose({ head: "Happy", armL: "armDownL", front: "armIce", legs: "legsStand" }), dur: 380 }
       ]}
     };
-    var IDLE_LINES = ["我、我真的想辞职……", "今天也平安无事……大概。", "工资……工资什么时候发？", "好想吃冰淇淋啊……", "恶魔什么的，最讨厌了！"];
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -4455,94 +4044,7 @@ CHARS.angel = (function () {
         { layers: pose({ head: "Ice", front: "armsIce", legs: "legsStand", wing: "wingsFoldS", headDy: 2, haloDy: 0 }), dur: 340 }
       ]}
     };
-    var IDLE_LINES = ["好困……", "想吃冰淇淋。", "好麻烦……", "能不能……就这样站着。", "……再睡五分钟。", "工作，好累。"];
 
-    /* ============ 舞台背景：夜晚天台（预渲染）——深蓝夜空＋星星＋月亮、远处城市灯火、脚下天台地面；简洁不抢人 ============ */
-    var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
-    var bg = (function () {
-      var c = document.createElement("canvas");
-      c.width = SW; c.height = SH;
-      var g = c.getContext("2d");
-      var seed = 23;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var i, x, y;
-      /* 夜空：深蓝渐变 */
-      var sky = g.createLinearGradient(0, 0, 0, 380);
-      sky.addColorStop(0, "#0a1128");
-      sky.addColorStop(0.6, "#16264a");
-      sky.addColorStop(1, "#24365e");
-      g.fillStyle = sky; g.fillRect(0, 0, SW, 380);
-      /* 星星：大小亮度不一，少数带十字光 */
-      for (i = 0; i < 130; i++) {
-        x = Math.floor(rnd() * SW); y = Math.floor(rnd() * 300);
-        var a = 0.25 + rnd() * 0.75, s = rnd() < 0.85 ? 2 : 3;
-        g.fillStyle = "rgba(235,242,255," + a.toFixed(2) + ")";
-        g.fillRect(x, y, s, s);
-        if (rnd() < 0.08) {
-          g.fillStyle = "rgba(235,242,255,.35)";
-          g.fillRect(x - 3, y + 1, 8, 1); g.fillRect(x + 1, y - 3, 1, 8);
-        }
-      }
-      /* 月亮：右上角一弯新月＋淡淡月晕 */
-      var mg = g.createRadialGradient(842, 82, 8, 842, 82, 90);
-      mg.addColorStop(0, "rgba(240,230,190,.28)");
-      mg.addColorStop(1, "rgba(240,230,190,0)");
-      g.fillStyle = mg; g.fillRect(730, 0, 230, 200);
-      g.fillStyle = "#f2e8c8";
-      g.beginPath(); g.arc(842, 82, 25, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#101c3a";
-      g.beginPath(); g.arc(854, 74, 22, 0, Math.PI * 2); g.fill();
-      /* 两缕薄云 */
-      g.fillStyle = "rgba(120,145,200,.10)";
-      g.beginPath(); g.ellipse(240, 96, 120, 13, 0, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(610, 150, 150, 15, 0, 0, Math.PI * 2); g.fill();
-      /* 远处城市：两层楼影＋零星灯火 */
-      function skyline(base, hMin, hMax, col, litCol, litP) {
-        var bx = -10;
-        while (bx < SW) {
-          var bw = 34 + Math.floor(rnd() * 52);
-          var bh = hMin + Math.floor(rnd() * (hMax - hMin));
-          g.fillStyle = col; g.fillRect(bx, base - bh, bw, bh);
-          if (rnd() < 0.3) g.fillRect(bx + bw * 0.3, base - bh - 8, bw * 0.4, 8);
-          for (var wy = base - bh + 8; wy < base - 10; wy += 11) {
-            for (var wx = bx + 5; wx < bx + bw - 6; wx += 10) {
-              if (rnd() < litP) {
-                g.fillStyle = litCol;
-                g.globalAlpha = 0.35 + rnd() * 0.6;
-                g.fillRect(wx, wy, 4, 5);
-                g.globalAlpha = 1;
-              }
-            }
-          }
-          bx += bw + 4 + Math.floor(rnd() * 14);
-        }
-      }
-      skyline(382, 60, 150, "#131f3a", "#ffca7a", 0.16);
-      skyline(382, 34, 96, "#0b1425", "#ffd98a", 0.13);
-      /* 天台女儿墙：压住地平线，顶沿一道冷光 */
-      g.fillStyle = "#1c2947"; g.fillRect(0, 352, SW, 30);
-      g.fillStyle = "#3d5484"; g.fillRect(0, 352, SW, 4);
-      g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(0, 378, SW, 5);
-      for (x = 60; x < SW; x += 150) { g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(x, 356, 3, 22); }
-      /* 天台地面：深蓝灰混凝土＋分格缝，中间一片淡淡的反光 */
-      g.fillStyle = "#232f4d"; g.fillRect(0, 382, SW, SH - 382);
-      for (y = 412; y < SH; y += 32) {
-        g.fillStyle = "rgba(6,10,22,.45)"; g.fillRect(0, y, SW, 3);
-        g.fillStyle = "rgba(160,185,230,.05)"; g.fillRect(0, y + 3, SW, 3);
-      }
-      for (i = 0; i < 7; i++) {
-        x = Math.floor(rnd() * SW);
-        g.fillStyle = "rgba(6,10,22,.35)"; g.fillRect(x, 384 + (i % 4) * 32 + 2, 3, 28);
-      }
-      /* 左侧水箱、右侧天线：剪影小道具，不抢人 */
-      g.fillStyle = "#141f38";
-      g.fillRect(52, 296, 74, 58); g.fillRect(44, 288, 90, 10);
-      g.fillRect(60, 354, 8, 26); g.fillRect(110, 354, 8, 26);
-      g.fillRect(884, 238, 4, 116);
-      g.fillRect(862, 252, 48, 4); g.fillRect(868, 272, 36, 4); g.fillRect(874, 292, 24, 4);
-      g.fillStyle = "#ff5d4d"; g.fillRect(885, 232, 3, 3);
-      return c;
-    })();
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -4970,112 +4472,7 @@ CHARS.reze = (function () {
         { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand" }), dur: 500 }
       ]}
     };
-    var IDLE_LINES = ["要来一杯吗？", "电次君，今天也来啦。", "呵呵，在看什么呢？", "这家店的咖啡很好喝哦。", "放学后……要一起走吗？"];
 
-    /* ============ 舞台背景：黄昏咖啡馆门口（预渲染）——条纹遮阳棚垂着一排小灯泡、大玻璃窗透出暖光、右侧是店门，门口立着一块小招牌 ============ */
-    var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
-    var bg = (function () {
-      var c = document.createElement("canvas");
-      c.width = SW; c.height = SH;
-      var g = c.getContext("2d");
-      var seed = 7;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var i, x, y;
-      /* 黄昏天色：顶部一带暮紫，往下渐暖 */
-      var sky = g.createLinearGradient(0, 0, 0, 200);
-      sky.addColorStop(0, "#4a3550");
-      sky.addColorStop(0.6, "#7a4a52");
-      sky.addColorStop(1, "#a8664e");
-      g.fillStyle = sky; g.fillRect(0, 0, SW, 200);
-      /* 店面上方招牌带 */
-      g.fillStyle = "#33222e"; g.fillRect(0, 26, SW, 58);
-      g.fillStyle = "rgba(255,214,150,.16)"; g.fillRect(0, 82, SW, 3);
-      g.fillStyle = "#f3d9ae";
-      g.font = "700 30px Georgia, 'Times New Roman', serif";
-      g.textAlign = "center";
-      g.fillText("C A F É", 480, 66);
-      /* 遮阳棚：陶土红与米白条纹，棚沿一排半圆波浪边 */
-      for (x = 0; x < SW; x += 48) {
-        g.fillStyle = (x / 48) % 2 ? "#e8d9bd" : "#b5563c";
-        g.fillRect(x, 92, 48, 52);
-        g.beginPath(); g.arc(x + 24, 144, 24, 0, Math.PI, false); g.fill();
-      }
-      g.fillStyle = "rgba(40,16,10,.35)"; g.fillRect(0, 158, SW, 12);
-      /* 棚下一排小灯泡 */
-      for (x = 36; x < SW; x += 72) {
-        var bulbGlow = g.createRadialGradient(x, 178, 1, x, 178, 16);
-        bulbGlow.addColorStop(0, "rgba(255,224,160,.85)");
-        bulbGlow.addColorStop(1, "rgba(255,224,160,0)");
-        g.fillStyle = bulbGlow; g.fillRect(x - 16, 162, 32, 32);
-        g.fillStyle = "#ffe6ae"; g.beginPath(); g.arc(x, 178, 3.4, 0, Math.PI * 2); g.fill();
-      }
-      /* 店面墙：暖陶土色，带一点砖纹 */
-      g.fillStyle = "#8a5f47"; g.fillRect(0, 170, SW, 282);
-      g.fillStyle = "rgba(60,32,18,.14)";
-      for (y = 196; y < 440; y += 26) g.fillRect(0, y, SW, 2);
-      for (i = 0; i < 130; i++) {
-        g.fillStyle = "rgba(60,32,18,.10)";
-        g.fillRect(Math.floor(rnd() * SW), 176 + Math.floor(rnd() * 260), 16 + Math.floor(rnd() * 22), 2);
-      }
-      /* 左侧大玻璃窗：暖光透出来，窗里吊着三盏灯、吧台一线剪影 */
-      g.fillStyle = "#4c3226"; g.fillRect(52, 196, 400, 216);
-      var winGlow = g.createLinearGradient(0, 204, 0, 404);
-      winGlow.addColorStop(0, "#ffd9a0");
-      winGlow.addColorStop(1, "#eda75e");
-      g.fillStyle = winGlow; g.fillRect(62, 206, 380, 196);
-      g.fillStyle = "rgba(122,66,32,.55)";
-      g.fillRect(62, 356, 380, 46);
-      g.fillStyle = "rgba(90,44,20,.5)"; g.fillRect(62, 348, 380, 6);
-      for (i = 0; i < 3; i++) {
-        var lx = 140 + i * 110;
-        g.strokeStyle = "rgba(90,50,20,.7)"; g.lineWidth = 3;
-        g.beginPath(); g.moveTo(lx, 206); g.lineTo(lx, 238); g.stroke();
-        var lampGlow = g.createRadialGradient(lx, 248, 2, lx, 248, 42);
-        lampGlow.addColorStop(0, "rgba(255,240,200,.95)");
-        lampGlow.addColorStop(1, "rgba(255,240,200,0)");
-        g.fillStyle = lampGlow; g.fillRect(lx - 42, 206, 84, 84);
-        g.fillStyle = "#fff3cf"; g.beginPath(); g.arc(lx, 248, 7, 0, Math.PI * 2); g.fill();
-      }
-      /* 窗框格 */
-      g.fillStyle = "#4c3226";
-      g.fillRect(244, 206, 10, 196);
-      g.fillRect(62, 298, 380, 9);
-      /* 右侧店门：深色门身，上半是透暖光的玻璃，门把手一点亮 */
-      g.fillStyle = "#3d2c2a"; g.fillRect(648, 186, 218, 266);
-      g.fillStyle = "#59352a"; g.fillRect(662, 200, 190, 150);
-      var doorGlow = g.createLinearGradient(0, 208, 0, 342);
-      doorGlow.addColorStop(0, "#ffcf92");
-      doorGlow.addColorStop(1, "#e59a54");
-      g.fillStyle = doorGlow; g.fillRect(672, 210, 170, 130);
-      g.fillStyle = "rgba(90,50,20,.45)"; g.fillRect(672, 268, 170, 6);
-      g.fillStyle = "#2e201e"; g.fillRect(662, 362, 190, 78);
-      g.fillStyle = "#e8c88f"; g.beginPath(); g.arc(682, 402, 5, 0, Math.PI * 2); g.fill();
-      /* 门口小招牌（A 字板）：深色板面＋一杯咖啡的像素小图 */
-      g.fillStyle = "rgba(20,8,4,.3)"; g.fillRect(520, 442, 76, 8);
-      g.fillStyle = "#43302a"; g.fillRect(528, 372, 60, 74);
-      g.fillStyle = "#57403a"; g.fillRect(533, 377, 50, 64);
-      g.fillStyle = "#f3d9ae";
-      g.fillRect(548, 396, 20, 14);
-      g.fillRect(568, 399, 5, 8);
-      g.fillStyle = "#7a4a26"; g.fillRect(550, 398, 16, 4);
-      g.fillStyle = "rgba(243,217,174,.75)";
-      g.fillRect(544, 424, 28, 3);
-      g.fillRect(548, 430, 20, 3);
-      /* 地面：石板路，店门口一汪暖光 */
-      g.fillStyle = "#5d4a44"; g.fillRect(0, GROUND, SW, SH - GROUND);
-      for (x = 0; x < SW; x += 120) {
-        g.fillStyle = "rgba(24,12,10,.4)"; g.fillRect(x, GROUND, 3, SH - GROUND);
-      }
-      for (y = GROUND + 30; y < SH; y += 30) {
-        g.fillStyle = "rgba(24,12,10,.35)"; g.fillRect(0, y, SW, 3);
-        g.fillStyle = "rgba(255,214,170,.05)"; g.fillRect(0, y + 3, SW, 4);
-      }
-      var pool = g.createRadialGradient(480, 462, 20, 480, 462, 340);
-      pool.addColorStop(0, "rgba(255,206,140,.20)");
-      pool.addColorStop(1, "rgba(255,206,140,0)");
-      g.fillStyle = pool; g.fillRect(120, GROUND, 720, SH - GROUND);
-      return c;
-    })();
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -5468,123 +4865,7 @@ CHARS.beam = (function () {
         { layers: pose({ head: "Big", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 300 }
       ]}
     };
-    var IDLE_LINES = ["电次大人！！", "嘿嘿嘿！", "我超强的！", "电次大人最厉害！", "想吃肉！", "鲨鱼！鲨鱼！", "电次大人，看我看我！"];
 
-    /* ============ 舞台背景：夏日泳池边（预渲染）——亮蓝天、池水波光、池边瓷砖地、左上角探进一角遮阳伞 ============ */
-    var SW = 960, SH = 540, GROUND = 452, SCALE = 4;
-    var bg = (function () {
-      var c = document.createElement("canvas");
-      c.width = SW; c.height = SH;
-      var g = c.getContext("2d");
-      var seed = 41;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var i, x, y;
-      /* 天空：夏日亮蓝渐变 */
-      var sky = g.createLinearGradient(0, 0, 0, 330);
-      sky.addColorStop(0, "#8fd4f7");
-      sky.addColorStop(0.7, "#c2ecff");
-      sky.addColorStop(1, "#e3f8ff");
-      g.fillStyle = sky; g.fillRect(0, 0, SW, 330);
-      /* 太阳：右上角＋光晕 */
-      var sg = g.createRadialGradient(852, 66, 6, 852, 66, 120);
-      sg.addColorStop(0, "rgba(255,244,180,.85)");
-      sg.addColorStop(0.25, "rgba(255,240,160,.35)");
-      sg.addColorStop(1, "rgba(255,240,160,0)");
-      g.fillStyle = sg; g.fillRect(720, 0, 240, 200);
-      g.fillStyle = "#fff3a6";
-      g.beginPath(); g.arc(852, 66, 26, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#ffedb0";
-      g.beginPath(); g.arc(852, 66, 20, 0, Math.PI * 2); g.fill();
-      /* 两朵夏云 */
-      g.fillStyle = "rgba(255,255,255,.92)";
-      function cloud(cx, cy, s) {
-        g.beginPath();
-        g.ellipse(cx, cy, 52 * s, 15 * s, 0, 0, Math.PI * 2);
-        g.ellipse(cx - 30 * s, cy + 4 * s, 32 * s, 11 * s, 0, 0, Math.PI * 2);
-        g.ellipse(cx + 32 * s, cy + 3 * s, 36 * s, 12 * s, 0, 0, Math.PI * 2);
-        g.fill();
-      }
-      cloud(238, 74, 1); cloud(588, 128, 0.7);
-      /* 远景：一排绿篱＋两棵棕榈的剪影，压住地平线 */
-      g.fillStyle = "#5da24f"; g.fillRect(0, 300, SW, 34);
-      g.fillStyle = "#4c8a41"; g.fillRect(0, 300, SW, 7);
-      for (i = 0; i < 46; i++) {
-        x = Math.floor(rnd() * SW);
-        g.fillStyle = rnd() < 0.5 ? "#6db35e" : "#4c8a41";
-        g.beginPath(); g.arc(x, 302 + rnd() * 26, 5 + rnd() * 8, 0, Math.PI * 2); g.fill();
-      }
-      function palm(px) {
-        g.strokeStyle = "#7a5a36"; g.lineWidth = 7;
-        g.beginPath(); g.moveTo(px, 306); g.quadraticCurveTo(px + 8, 258, px + 20, 224); g.stroke();
-        g.strokeStyle = "#3f7d33"; g.lineWidth = 6;
-        for (var a = 0; a < 6; a++) {
-          var ang = -0.4 - a * 0.42;
-          g.beginPath(); g.moveTo(px + 20, 224);
-          g.quadraticCurveTo(px + 20 + Math.cos(ang) * 34, 224 + Math.sin(ang) * 26 - 8, px + 20 + Math.cos(ang) * 58, 224 + Math.sin(ang) * 40 + 16);
-          g.stroke();
-        }
-      }
-      palm(96); palm(838);
-      /* 池水：亮蓝带波光——横向波纹亮线＋白色星点 */
-      var wat = g.createLinearGradient(0, 334, 0, 408);
-      wat.addColorStop(0, "#57c4f2");
-      wat.addColorStop(1, "#1f96d8");
-      g.fillStyle = wat; g.fillRect(0, 334, SW, 74);
-      for (i = 0; i < 60; i++) {
-        x = Math.floor(rnd() * (SW - 40)); y = 340 + Math.floor(rnd() * 60);
-        g.fillStyle = "rgba(255,255,255," + (0.25 + rnd() * 0.5).toFixed(2) + ")";
-        g.fillRect(x, y, 8 + Math.floor(rnd() * 22), 2);
-      }
-      for (i = 0; i < 26; i++) {
-        x = Math.floor(rnd() * SW); y = 338 + Math.floor(rnd() * 66);
-        g.fillStyle = "rgba(255,255,255,.85)";
-        g.fillRect(x, y, 3, 3);
-      }
-      g.fillStyle = "rgba(10,80,120,.25)"; g.fillRect(0, 402, SW, 6);
-      /* 池沿：浅色压边石 */
-      g.fillStyle = "#f7ead0"; g.fillRect(0, 408, SW, 12);
-      g.fillStyle = "#e3cfa3"; g.fillRect(0, 417, SW, 3);
-      /* 池边瓷砖地：暖米色大砖＋缝线，越往下砖越大（一点点透视） */
-      g.fillStyle = "#f3e2ba"; g.fillRect(0, 420, SW, SH - 420);
-      var ty = 420, th = 22;
-      while (ty < SH) {
-        g.fillStyle = "rgba(160,128,74,.4)"; g.fillRect(0, ty, SW, 2);
-        g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(0, ty + 2, SW, 2);
-        ty += th; th += 7;
-      }
-      for (i = 0; i < 9; i++) {
-        x = 40 + i * 112 + (i % 2) * 26;
-        g.fillStyle = "rgba(160,128,74,.3)"; g.fillRect(x, 422, 2, SH - 422);
-      }
-      /* 地上两片淡淡的池水渍 */
-      g.fillStyle = "rgba(90,170,220,.20)";
-      g.beginPath(); g.ellipse(690, 492, 74, 9, 0, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(180, 512, 52, 7, 0, 0, Math.PI * 2); g.fill();
-      /* 左上角探进一角的遮阳伞：红白相间的伞面＋伞骨，只露一角 */
-      g.save();
-      g.translate(28, -34);
-      var cols = ["#e5533c", "#fdf6ec", "#e5533c", "#fdf6ec", "#e5533c"];
-      for (i = 0; i < 5; i++) {
-        var a0 = -0.12 + i * 0.34, a1 = a0 + 0.34;
-        g.fillStyle = cols[i];
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.arc(0, 0, 196, a0, a1);
-        g.closePath(); g.fill();
-      }
-      g.strokeStyle = "rgba(120,40,26,.45)"; g.lineWidth = 3;
-      for (i = 0; i <= 5; i++) {
-        var aa = -0.12 + i * 0.34;
-        g.beginPath(); g.moveTo(0, 0);
-        g.lineTo(Math.cos(aa) * 196, Math.sin(aa) * 196); g.stroke();
-      }
-      g.strokeStyle = "rgba(90,30,20,.35)"; g.lineWidth = 4;
-      g.beginPath(); g.arc(0, 0, 196, -0.12, 1.58); g.stroke();
-      g.fillStyle = "#8a5a30";
-      g.fillRect(-3, -6, 6, 16);
-      g.restore();
-      return c;
-    })();
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -5992,7 +5273,6 @@ CHARS.violence = (function () {
         { layers: pose({ head: "N", front: "armsCross", legs: "legsStand" }), dur: 620 }
       ]}
     };
-    var IDLE_LINES = ["peace……", "爱与和平……", "鸽子……好多鸽子。", "今天也不用暴力。", "和平……真好啊。"];
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -6035,15 +5315,6 @@ CHARS.kishibe = (function () {
     function defSeg(name, dy, rows, w) {
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
-    }
-    function defMirror(name, src) {
-      var s = SEG[src];
-      var c = document.createElement("canvas");
-      c.width = s.img.width; c.height = s.img.height;
-      var g = c.getContext("2d");
-      g.translate(s.img.width, 0); g.scale(-1, 1);
-      g.drawImage(s.img, 0, 0);
-      SEG[name] = { img: c, dy: s.dy };
     }
     /* 把若干行整体横移 dx 列（正数右移），生成侧头版头部 */
     function shiftedRows(rows, dx, upto) {
@@ -6452,7 +5723,6 @@ CHARS.kishibe = (function () {
         { layers: pose({ head: "Judge", legs: "legsStand", front: "armsCross", headDy: 0 }), dur: 620 }
       ]}
     };
-    var IDLE_LINES = ["……", "……风不错。", "别靠太近。", "……嗯。", "酒，还剩半壶。"];
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -6498,7 +5768,6 @@ CHARS.pochita = (function () {
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
     }
-    function rep(s, n) { var a = []; for (var i = 0; i < n; i++) a.push(s); return a; }
 
     /* ---- 锯片：头顶正中一片银锯片，笔直竖立、完全居中、左右镜像对称（不许倾斜、不许偏移）——
        银灰核心第 14–17 列（约 5 列宽）、12 行高（dy=6，随身体坐低同步下移 1 行；末行正对头顶中心扎进身体顶行），
@@ -7059,7 +6328,6 @@ CHARS.pochita = (function () {
         { layers: P({ body: "bodyLie", face: "Sleep", faceDy: 7, headDy: 13, bladeDy: -9, handlesDy: -9, tail: "tailDown", tailDy: 1 }), dur: 650 }
       ]}
     };
-    var IDLE_LINES = ["汪！", "汪汪！", "（尾巴摇得飞快）", "呜汪！"];
     
 return { compose: compose, ANIMS: ANIMS, PW: PW, PH: PH, pose: (typeof pose === "function" ? pose : null) };
 })();
@@ -7468,17 +6736,6 @@ btn.addEventListener("click", function () { beep(520,.04, "triangle",.03); b.fn(
 row.appendChild(btn);
 });
 bar.appendChild(row);
-}
-function confettiBurst() {
-if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-var colors = ["#c23b22", "#d99a26", "#2e7d4f", "#e8b34b", "#7a4a21"];
-var parts = [];
-for (var i = 0; i < 42; i++) parts.push({ x: 195 + (Math.random() -.5) * 60, y: 30, vx: (Math.random() -.5) * 5.2, vy: -2 - Math.random() * 3.4, s: 4 + Math.random() * 5, c: pick(colors), r: Math.random() * 3, vr: (Math.random() -.5) *.3, life: 0});
-var prev = SCENE;
-var cf = { update: function (dt) { parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy +=.16; p.r += p.vr; p.life += dt;}); if (prev && prev.update) prev.update(dt);},
-draw: function (g) { if (prev && prev.draw) prev.draw(g); parts.forEach(function (p) { g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 2, p.s, p.s *.62); g.restore();});}};
-SCENE = cf;
-later(function () { if (SCENE === cf) SCENE = prev;}, 1500);
 }
 
 /* ---------------- 联赛状态 ---------------- */
@@ -8118,7 +7375,6 @@ function gameFeed(done) {
     }
   };
 }
-var makeAnimCache = {};
 
 /* ---- 4. 拔河对拉：两队真拉绳 ---- */
 function gameTug(done) {

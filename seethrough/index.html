@@ -106,15 +106,6 @@
         animation:qfl 1.2s ease-in-out infinite;
       }
       @keyframes qfl{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
-      .verdict{
-        position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(.6);
-        font-size:30px; font-weight:900; letter-spacing:2px; padding:8px 20px; border-radius:12px;
-        opacity:0; pointer-events:none; white-space:nowrap; z-index:5;
-      }
-      .verdict.show{animation:vrd .9s ease forwards;}
-      .verdict.good{background:#2e8b57; color:#fff; box-shadow:0 6px 0 #1c5c39;}
-      .verdict.bad{background:#c23b2e; color:#fff; box-shadow:0 6px 0 #7e2318;}
-      @keyframes vrd{0%{opacity:0; transform:translate(-50%,-50%) scale(.6) rotate(-4deg)}25%{opacity:1; transform:translate(-50%,-50%) scale(1.08) rotate(1deg)}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0; transform:translate(-50%,-56%) scale(1)}}
 
       /* ---------- Controls ---------- */
       .ctrl{flex:1; display:flex; flex-direction:column; gap:9px;}
@@ -208,7 +199,6 @@
         <div class="bubble" id="bubble"><div class="nm" id="bubName">帕瓦</div><span id="bubText"></span><span class="ctx" id="bubCtx" style="display:none"></span></div>
         <canvas class="spr" id="sprCv" width="32" height="44"></canvas>
         <div class="fx" id="fxLayer"></div>
-        <div class="verdict" id="verdict"></div>
       </div>
 
       <div class="who-tag" id="whoTag">帕瓦 · 抓谎 — 她开口之前，先看她的破绽</div>
@@ -287,9 +277,6 @@ var PW = 32, PH = 44;
     function normRows(rows, w) {
       var pad = ""; while (pad.length < w) pad += ".";
       return rows.map(function (r) { return (r + pad).slice(0, w); });
-    }
-    function mirrorRows(rows) {
-      return rows.map(function (r) { return r.split("").reverse().join(""); });
     }
     function segCanvas(rows, w, pal) {
       var c = document.createElement("canvas");
@@ -729,44 +716,6 @@ var PW = 32, PH = 44;
       ".....wwwwwwww........wwwwwwww..."
     ]);
 
-    /* ---- 喵子（猫）：14×10 ---- */
-    var CATW = 14;
-    defSeg("catBody", 0, [
-      ".CC........CC.",
-      ".CCC......CCC.",
-      "..CCCCCCCCCC..",
-      "..CCCCCCCCCC..",
-      "..CKCCCCCCKC..",
-      "..CCCRRccCCC..",
-      "...CCCCCCCC...",
-      "..CCCCCCCCCC..",
-      ".CCCCCCCCCCCC.",
-      ".CCCCCCCCCCCC."
-    ], CATW);
-    defSeg("catTailA", 0, [
-      "", "", "",
-      "C.............",
-      "CC............",
-      "C.............",
-      "C.............",
-      "CC............",
-      "", ""
-    ], CATW);
-    defSeg("catTailB", 0, [
-      "", "", "", "", "", "",
-      "C.............",
-      "CC............",
-      "CCC...........",
-      "CCCC.........."
-    ], CATW);
-    defSeg("catLegsA", 0, [
-      "", "", "", "", "", "", "", "", "",
-      ".c..c....c..c."
-    ], CATW);
-    defSeg("catLegsB", 0, [
-      "", "", "", "", "", "", "", "", "",
-      "..c..c..c..c.."
-    ], CATW);
 
 
 
@@ -798,25 +747,10 @@ function compose(layers) {
   composeCache[key] = c;
   return c;
 }
-function composeCat(tail, legs, dy) {
-  var c = document.createElement("canvas");
-  c.width = CATW; c.height = 10;
-  var g = c.getContext("2d");
-  g.drawImage(SEG[tail].img, 0, dy || 0);
-  g.drawImage(SEG.catBody.img, 0, dy || 0);
-  if (legs) g.drawImage(SEG[legs].img, 0, dy || 0);
-  return c;
-}
-var CAT_FRAMES = {
-  sitA: composeCat("catTailA", null, 0),
-  sitB: composeCat("catTailB", null, 0),
-  walkA: composeCat("catTailA", "catLegsA", 0),
-  walkB: composeCat("catTailB", "catLegsB", -1)
-};
 
 /* ============ 六组动作（帧表） ============ */
 var ANIMS = {
-  idle: { label: "待机", loop: true, line: "本大爷就是帕瓦！", frames: [
+  idle: { loop: true, frames: [
     { layers: pose({ head: "N", armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 900 },
     { layers: pose({ head: "N", armL: "armHipsL", armR: "armHipsR", legs: "legsStand", bodyDy: 1 }), dur: 450 },
     { layers: pose({ head: "P", armL: "armHipsL", armR: "armHipsR", legs: "legsTap" }), dur: 550 },
@@ -834,7 +768,7 @@ var ANIMS = {
     { layers: pose({ head: "N", armL: "armBackL", armR: "armFwdR", legs: "legsRunA", hairDx: -2 }), dur: 95 },
     { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsRunB", hairDx: -1, bodyDy: -1 }), dur: 95 }
   ]},
-  laugh: { label: "大笑", loop: true, line: "哇哈哈哈！颤抖吧，凡人！", frames: [
+  laugh: { loop: true, frames: [
     { layers: pose({ head: "L", headDy: -1, armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 150 },
     { layers: pose({ head: "L", headDx: 1, armL: "armHipsL", armR: "armHipsR", legs: "legsTap" }), dur: 150 },
     { layers: pose({ head: "L", headDy: -1, armL: "armHipsL", armR: "armHipsR", legs: "legsStand" }), dur: 150 },
@@ -851,8 +785,7 @@ var ANIMS = {
     { layers: pose({ head: "S", armL: "armDownL", armR: "armReachR", legs: "legsSit", bodyDy: 3, locks: false, armRDy: 1 }), dur: 620 }
   ]}
 };
-var IDLE_LINES = ["本大爷就是帕瓦！", "哼，凡人，看好了。", "肚子饿了……血，我要喝血！", "本大爷的智商可是很高的！"];
-return { compose: compose, ANIMS: ANIMS, pose: pose, L: L, SEG: SEG };
+return { compose: compose, ANIMS: ANIMS, pose: pose };
 })();
 var SPR_REZE = (function () {
 var PW = 32, PH = 44;
@@ -1242,7 +1175,7 @@ var PW = 32, PH = 44;
 
     /* ============ 五组动作（帧表） ============ */
     var ANIMS = {
-      idle: { label: "待机", loop: true, line: "要来一杯吗？", frames: [
+      idle: { loop: true, frames: [
         { layers: pose({ head: "Idle", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 1000 },
         { layers: pose({ head: "Idle", armL: "armDownL", armR: "armDownR", legs: "legsStand", bodyDy: 1 }), dur: 480 },
         { layers: pose({ head: "Blink", armL: "armDownL", armR: "armDownR", legs: "legsStand", bodyDy: 1 }), dur: 200 },
@@ -1257,28 +1190,27 @@ var PW = 32, PH = 44;
         { layers: pose({ head: "N", armL: "armWalkLMF", armR: "armWalkRMB", legs: "legsW5" }), dur: 200 },
         { layers: pose({ head: "N", armL: "armWalkLMB", armR: "armWalkRMF", legs: "legsW6" }), dur: 200 }
       ]},
-      snap: { label: "响指火花", loop: true, line: "砰——骗你的。", frames: [
+      snap: { loop: true, frames: [
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 260 },
         { layers: pose({ head: "N", armL: "armDownL", armR: "armSnapR", legs: "legsStand" }), dur: 240 },
         { layers: pose({ head: "Snap", armL: "armDownL", armR: "armSnapR", legs: "legsStand" }), dur: 200 },
         { layers: pose({ head: "Snap", armL: "armDownL", armR: "armSnapR", legs: "legsStand" }), dur: 520 },
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 340 }
       ]},
-      wink: { label: "眨眼微笑", loop: true, line: "只告诉你一个人哦。", frames: [
+      wink: { loop: true, frames: [
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 300 },
         { layers: pose({ head: "Wink", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 950 },
         { layers: pose({ head: "Wink", armL: "armDownL", armR: "armDownR", legs: "legsStand", bodyDy: 1 }), dur: 320 },
         { layers: pose({ head: "N", armL: "armDownL", armR: "armDownR", legs: "legsStand" }), dur: 380 }
       ]},
-      coffee: { label: "端咖啡", loop: true, line: "你的咖啡，小心烫。", frames: [
+      coffee: { loop: true, frames: [
         { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand" }), dur: 1000 },
         { layers: pose({ head: "Blink", front: "armsCoffee", legs: "legsStand" }), dur: 220 },
         { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand", bodyDy: 1 }), dur: 620 },
         { layers: pose({ head: "N", front: "armsCoffee", legs: "legsStand" }), dur: 500 }
       ]}
     };
-    var IDLE_LINES = ["要来一杯吗？", "电次君，今天也来啦。", "呵呵，在看什么呢？", "这家店的咖啡很好喝哦。", "放学后……要一起走吗？"];
-return { compose: compose, ANIMS: ANIMS, pose: pose, L: L, SEG: SEG };
+return { compose: compose, ANIMS: ANIMS, pose: pose };
 })();
 </script>
 <script>
@@ -1717,7 +1649,7 @@ function pressFx(el){ el.addEventListener("pointerdown", function(){ sClick(); }
 var G = null;
 function newGame(){
   G = { round:0, score:0, streak:0, bestStreak:0, hearts:3, correct:0, judged:0,
-        usedP:[], usedR:[], cur:null, lock:true, ansAt:0, over:false };
+        usedP:[], usedR:[], cur:null, lock:true, ansAt:0 };
 }
 function tierOf(round){ return round <= 4 ? 1 : (round <= 9 ? 2 : 3); }
 function pick(pool, used, tier){
@@ -1758,13 +1690,6 @@ function hud(){
   $("hearts").innerHTML = h;
   $("score").textContent = G.score;
   $("streak").textContent = "连对 ×" + G.streak;
-}
-function verdict(show, good){
-  var v = $("verdict");
-  v.textContent = good ? "看穿了！" : "被她骗了";
-  v.className = "verdict " + (good ? "good" : "bad");
-  void v.offsetWidth;
-  v.classList.add("show");
 }
 function unlockCard(id){
   if(id && SAVE.codex.indexOf(id) < 0){ SAVE.codex.push(id); storeSave(); return true; }
@@ -1955,7 +1880,6 @@ function gradeOf(){
 }
 function gameOver(){
   swallowNextClick();
-  G.over = true;
   if(G.score > SAVE.bestScore) SAVE.bestScore = G.score;
   if(G.bestStreak > SAVE.bestStreak) SAVE.bestStreak = G.bestStreak;
   if(G.round - 1 > SAVE.bestRound) SAVE.bestRound = G.round - 1;

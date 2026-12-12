@@ -19,7 +19,6 @@
         --amber: #f0a832;
         --amber-deep: #c77f1a;
         --red: #e2483a;
-        --green: #7fb069;
         --line: #453723;
         --btn: #3a2c1e;
       }
@@ -868,9 +867,6 @@ var PW = 32, PH = 44;
       var pad = ""; while (pad.length < w) pad += ".";
       return rows.map(function (r) { return (r + pad).slice(0, w); });
     }
-    function mirrorRows(rows) {
-      return rows.map(function (r) { return r.split("").reverse().join(""); });
-    }
     function segCanvas(rows, w, pal) {
       var c = document.createElement("canvas");
       c.width = w; c.height = rows.length;
@@ -1309,44 +1305,6 @@ var PW = 32, PH = 44;
       ".....wwwwwwww........wwwwwwww..."
     ]);
 
-    /* ---- 喵子（猫）：14×10 ---- */
-    var CATW = 14;
-    defSeg("catBody", 0, [
-      ".CC........CC.",
-      ".CCC......CCC.",
-      "..CCCCCCCCCC..",
-      "..CCCCCCCCCC..",
-      "..CKCCCCCCKC..",
-      "..CCCRRccCCC..",
-      "...CCCCCCCC...",
-      "..CCCCCCCCCC..",
-      ".CCCCCCCCCCCC.",
-      ".CCCCCCCCCCCC."
-    ], CATW);
-    defSeg("catTailA", 0, [
-      "", "", "",
-      "C.............",
-      "CC............",
-      "C.............",
-      "C.............",
-      "CC............",
-      "", ""
-    ], CATW);
-    defSeg("catTailB", 0, [
-      "", "", "", "", "", "",
-      "C.............",
-      "CC............",
-      "CCC...........",
-      "CCCC.........."
-    ], CATW);
-    defSeg("catLegsA", 0, [
-      "", "", "", "", "", "", "", "", "",
-      ".c..c....c..c."
-    ], CATW);
-    defSeg("catLegsB", 0, [
-      "", "", "", "", "", "", "", "", "",
-      "..c..c..c..c.."
-    ], CATW);
 
 
 "use strict";
@@ -1378,21 +1336,6 @@ function compose(layers) {
   composeCache[key] = c;
   return c;
 }
-function composeCat(tail, legs, dy) {
-  var c = document.createElement("canvas");
-  c.width = CATW; c.height = 10;
-  var g = c.getContext("2d");
-  g.drawImage(SEG[tail].img, 0, dy || 0);
-  g.drawImage(SEG.catBody.img, 0, dy || 0);
-  if (legs) g.drawImage(SEG[legs].img, 0, dy || 0);
-  return c;
-}
-var CAT_FRAMES = {
-  sitA: composeCat("catTailA", null, 0),
-  sitB: composeCat("catTailB", null, 0),
-  walkA: composeCat("catTailA", "catLegsA", 0),
-  walkB: composeCat("catTailB", "catLegsB", -1)
-};
 
 /* ============ 六组动作（帧表） ============ */
 var ANIMS = {
@@ -1742,53 +1685,6 @@ var PW = 32, PH = 46;
       "..........PPPPp..pPPPP..........",
       ".........BBBBBb..BBBBBb.........",
       "........bbbbbbbb.bbbbbbb........"
-    ]);
-    defSeg("legsWalkA", 25, [
-      "........pppppppppppppppp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPppppPPPPPP........",
-      "........pPPPPppppppPPPPp........",
-      "........pPPPPppppppPPPPp........",
-      "........pPPPPppppppPPPPp........",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......pPPPPp......pPPPPp.......",
-      ".......PPPPP........PPPPP.......",
-      ".....BBBBBbb.......BBBBBbb......",
-      ".....bbbbbbbbb.....bbbbbbbb....."
-    ]);
-    defMirror("legsWalkC", "legsWalkA");
-    defSeg("legsWalkB", 25, [
-      "........pppppppppppppppp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "........pPPPPPPPPPPPPPPp........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........pPPPPppPPPPp..........",
-      "..........PPPPPPPPPPPP..........",
-      "..........BBBBBbBBBBBb..........",
-      "..........bbbbbbbbbbbb.........."
     ]);
 
     /* ---- 行走专用腿型（6 帧，只用于行走）：双腿全程收在髋部正下方的窄带里——双脚左右总跨度只有 10–11px（上一版接触帧 18px），任何一帧都没有腿向外张开／外踢的姿势；迈步不靠左右分开、只靠抬起—落下：支撑腿始终竖直落在中线附近，另一条腿在原地正下方轻轻抬起 1–2px（膝盖微屈、下段向中线收 1px、脚几乎贴着地面）再落回，两脚落点始终贴近中线、左右错位不超过 2–3px ----
@@ -5317,15 +5213,6 @@ var PW = 32, PH = 44;
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
     }
-    function defMirror(name, src) {
-      var s = SEG[src];
-      var c = document.createElement("canvas");
-      c.width = s.img.width; c.height = s.img.height;
-      var g = c.getContext("2d");
-      g.translate(s.img.width, 0); g.scale(-1, 1);
-      g.drawImage(s.img, 0, 0);
-      SEG[name] = { img: c, dy: s.dy };
-    }
     /* 把若干行整体横移 dx 列（正数右移），生成侧头版头部 */
     function shiftedRows(rows, dx, upto) {
       return rows.map(function (r, i) {
@@ -5392,7 +5279,6 @@ var PW = 32, PH = 44;
     defSeg("headN", 0, HEAD_ROWS);
     /* 侧头版：发顶到眼睛一带（第 0–8 行）整体横移 1 列，鼻嘴下巴不动 */
     defSeg("headTiltR", 0, shiftedRows(HEAD_ROWS, 1, 8));
-    defSeg("headTiltL", 0, shiftedRows(HEAD_ROWS, -1, 8));
     /* 审视版：眼睛眯成一线——第 6 行眼睑压满 k、第 7 行眼角收成 k 只剩瞳孔 P 露在中间、
        第 8 行瞳孔下半收掉改回肤色，眼神更沉；其余（满头中分、眼袋、胡茬、疤）照旧 */
     var JUDGE_ROWS = HEAD_ROWS.slice();
@@ -5770,7 +5656,6 @@ var PW = 32, PH = 44;
       w = w || PW;
       SEG[name] = { img: segCanvas(normRows(rows, w), w, PAL), dy: dy };
     }
-    function rep(s, n) { var a = []; for (var i = 0; i < n; i++) a.push(s); return a; }
 
     /* ---- 锯片：头顶正中一片银锯片，笔直竖立、完全居中、左右镜像对称（不许倾斜、不许偏移）——
        银灰核心第 14–17 列（约 5 列宽）、12 行高（dy=6，随身体坐低同步下移 1 行；末行正对头顶中心扎进身体顶行），
