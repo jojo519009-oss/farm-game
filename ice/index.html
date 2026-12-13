@@ -6405,12 +6405,31 @@ var DEX_INFO = {
   kishibe:  { name: "岸边", move: EVENTS.kishibe.move, line: EVENTS.kishibe.line },
   pochita:  { name: "波奇塔", move: EVENTS.pochita.move, line: EVENTS.pochita.line }
 };
-var PRAISE = [
+/* 结算文案按成绩分档：好成绩才夸（且没掉过球才敢说「一球没少」），
+   中等给肯定，差成绩只安慰鼓励，绝不与完好度/掉球/救援数矛盾 */
+var PRAISE_GOOD = [
   "一滴没洒，一球没少——客人竖起大拇指：「下次还点你家！」",
   "客人接过塔，眼睛都直了：「这手稳的，能去拆弹了。」",
   "「完好无损！」客人当场多塞了一把小费。",
   "客人拍照发了朋友圈：本日最佳护送员·小红。"
 ];
+var PRAISE_MID = [
+  "有惊无险，总算送到了——客人笑着接过去：「这趟不容易，辛苦啦。」",
+  "塔身有点狼狈，客人还是点点头：「送到就好，下次慢慢来。」",
+  "小红擦擦汗：虽然不算完美，但稳稳交到客人手里了。",
+  "客人接过冰淇淋，尝了一口：「嗯，还是好吃的。辛苦你啦。」"
+];
+var PRAISE_LOW = [
+  "这一路惊险得够呛，客人拍拍小红的肩膀：「送到就好，下次会更稳的。」",
+  "小红低着头道歉，客人摆摆手：「没事没事，能送到已经很努力啦。」",
+  "冰淇淋已经不太成样了，客人还是接住了：「下次慢慢走，不急。」",
+  "小红擦擦汗，握了握拳：这次不完美，下次一定护得更好！"
+];
+function praiseFor(integrity, lostBalls, perfects) {
+  if (integrity >= 75 && !lostBalls) return pick(PRAISE_GOOD);
+  if (integrity >= 45 || (integrity >= 30 && perfects >= 2)) return pick(PRAISE_MID);
+  return pick(PRAISE_LOW);
+}
 var FAIL_LINES = {
   denji: "冰淇淋塔正中电次的脑门——他愣了一下，居然张嘴接住了剩下的。",
   power: "帕瓦一个飞扑，整座塔被她稳稳接住——然后一口没剩，全吃了。",
@@ -6627,7 +6646,7 @@ function startGame(n) {
   G = {
     lvN: n, lv: lv, t: 0, dist: 0, progress: 0,
     a: (Math.random() < 0.5 ? -2 : 2), v: 0, balls: 3, integrity: 100, score: 0, seed: rand(0, 1000),
-    perfects: 0, combo: 0, maxCombo: 0, blocks: 0, episode: null, tsSm: 1, realDt: 0,
+    perfects: 0, combo: 0, maxCombo: 0, blocks: 0, lostBalls: 0, episode: null, tsSm: 1, realDt: 0,
     inputT: 0, inputSm: 0, lockout: 0, shake: 0,
     forecast: null, active: null, nextEvent: 2.6, orders: [],
     culprit: null, culpritT: -99, over: false, paused: false,
@@ -6849,7 +6868,7 @@ function finishRun() {
   rg.clearRect(0, 0, 128, 176); rg.imageSmoothingEnabled = false;
   var vAnim = makeAnim("violence", "nod", false);
   rg.drawImage(frameCanvas(vAnim.C.compose(vAnim.A.frames[0].layers)), 0, 0, 128, 176);
-  $("resPraise").textContent = pick(PRAISE);
+  $("resPraise").textContent = praiseFor(integrity, G.lostBalls, G.perfects);
   var sh = "";
   for (var s = 0; s < 3; s++) sh += s < stars ? "★" : '<span class="off">★</span>';
   $("resStars").innerHTML = sh;
@@ -7069,7 +7088,7 @@ function updateEvent(ev, gdt) {
         ev.grabReal += G.realDt || gdt;
         if (!ev.hit && ev.grabReal >= POWER_WINDOW) {
           ev.hit = true; ev.stealT = ev.t;
-          if (G.balls > 1) { G.balls -= 1; G.culprit = "power"; G.culpritT = G.t; showBig("", "被帕瓦偷走一个球！", 900); }
+          if (G.balls > 1) { G.balls -= 1; G.lostBalls += 1; G.culprit = "power"; G.culpritT = G.t; showBig("", "被帕瓦偷走一个球！", 900); }
           else { damage(11, "power"); showBig("", "最后一球被抢走了！", 900); }
           impulse(rand(-14, 14)); G.shake = Math.max(G.shake, 0.15);
         }
@@ -7673,7 +7692,7 @@ window.__ice = {
     if (!G) return null;
     return { a: Math.round(G.a * 10) / 10, v: Math.round(G.v), balls: G.balls,
       integrity: Math.round(G.integrity), score: Math.floor(G.score),
-      progress: Math.round(G.progress * 1000) / 1000, perfects: G.perfects, combo: G.combo, blocks: G.blocks,
+      progress: Math.round(G.progress * 1000) / 1000, perfects: G.perfects, combo: G.combo, blocks: G.blocks, lostBalls: G.lostBalls,
       episode: !!G.episode, over: G.over, lvN: G.lvN,
       active: G.active ? G.active.type : null, phase: G.active ? G.active.phase : null,
       evX: G.active ? Math.round(G.active.x) : null,

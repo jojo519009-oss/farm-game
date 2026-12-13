@@ -335,8 +335,11 @@
     .route { margin: 4px 2px 6px; }
     .hudgrid { row-gap: 6px; }
     .controls { flex-wrap: nowrap; gap: 6px; margin-top: 8px; }
-    .controls .btn { min-width: 0; min-height: 46px; padding: 8px 2px; font-size: 13.5px; white-space: nowrap; }
-    .controls #hintBtn { flex: 1.7; }
+    .controls .btn { min-width: 0; min-height: 46px; padding: 8px 2px; font-size: 13.5px; white-space: nowrap; overflow: hidden; }
+    /* hint 文案最长给足宽度、暂停只两字收窄让位；overflow:hidden 兜底，文字永不溢出盖住邻钮 */
+    .controls #hintBtn { flex: 1.9; }
+    .controls #pauseBtn { flex: .72; }
+    .controls #muteBtn, .controls #restartBtn { flex: .98; }
   }
 </style>
 </head>
@@ -8361,7 +8364,7 @@ function updateHintBtn() {
   var level = LEVELS[G.levelIdx];
   var on = !G.paused && G.state === "play" && level.mech === "hint" && G.hintLeft > 0;
   hintBtn.disabled = !on;
-  hintBtn.textContent = level.mech === "hint" ? "响指提示（剩 " + G.hintLeft + " 次）" : "响指提示（蕾塞关 · 每关 1 次）";
+  hintBtn.textContent = level.mech === "hint" ? "响指提示（剩 " + G.hintLeft + " 次）" : "响指提示（蕾塞关）";
 }
 hintBtn.addEventListener("click", function () {
   var level = LEVELS[G.levelIdx];

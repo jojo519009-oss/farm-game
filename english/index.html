@@ -7006,16 +7006,29 @@ function audioFileFor(text, charId) {
 function voiceFor(text, charId) { return !!audioFileFor(text, charId) || ttsAvailable(); }
 function stopAudio() { if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } }
 /* 打包音频与设备 TTS 都发不出声时的最后兜底：把原文亮出来（与无语音设备的既有兜底同款） */
-function revealTextFallback() {
+function markFreeRevealed() {
+  if (G) G.freeRevealed = true;
+  var b = document.getElementById("btnPeek");
+  if (b) { b.disabled = true; b.innerHTML = '👀 原文已显示 <span style="font-size:12px">(免费)</span>'; }
+}
+function revealTextFallback(text) {
   try {
-    if (typeof HL !== "undefined") { HL.gen++; stopHighlight(); }
-    if (!G || !G.cur || G.peeked) return;
+    if (!G || !G.cur) return;
     var task = G.cur.task;
     if (!task || task.t === "clue") return;
+    var isAddon = !!(task.addon && text && audioNormText(text) === audioNormText(task.addon.text));
+    /* 只处理本题主句/加单句的兜底，生词本等场外朗读失败不碰游戏气泡 */
+    if (text && !isAddon && audioNormText(text) !== audioNormText(speakTextOf(task)) &&
+        audioNormText(text) !== audioNormText(displayTextOf(task))) return;
+    if (typeof HL !== "undefined") { HL.gen++; stopHighlight(); }
+    var shown = displayTextOf(task);
+    if (task.addon && (G.addonDone || isAddon)) shown += " " + task.addon.text;
     var txt = document.getElementById("bubbleText");
-    if (txt) { txt.textContent = displayTextOf(task); txt.classList.remove("hidden"); }
+    if (txt) { txt.textContent = shown; txt.classList.remove("hidden"); }
     var note = document.getElementById("bubbleNote");
-    if (note && !/没有英文语音/.test(note.textContent || "")) { note.textContent = "这台设备没有英文语音，已直接显示原文。"; note.classList.remove("hidden"); }
+    if (note && isAddon) { note.textContent = "⚠ 帕瓦临时加单！这台设备没有英文语音，已直接显示加单原文。"; note.classList.remove("hidden"); }
+    else if (note && !/没有英文语音/.test(note.textContent || "")) { note.textContent = "这台设备没有英文语音，已直接显示原文。"; note.classList.remove("hidden"); }
+    if (!G.peeked) markFreeRevealed();
   } catch (e) {}
 }
 /* ================= 语音（speechSynthesis · 按角色人设选声） ================= */
@@ -7092,7 +7105,11 @@ function speak(text, rate, pitch, times, slow, charId, hooks) {
   /* 音色是异步加载的：发声前（首次点击链路内）再取一次，没就绪就现挑现分配 */
   if ("speechSynthesis" in window && (!ttsAvailable() || (charId && !charVoices[charId]))) pickVoice();
   var aFile = audioFileFor(text, charId);
-  if (!aFile && !ttsAvailable()) return Math.min(est, 2600);
+  function silentFallback() {
+    if (hooks && hooks.fallback) { try { hooks.fallback(); } catch (e) {} }
+    else revealTextFallback(text);
+  }
+  if (!aFile && !ttsAvailable()) { silentFallback(); return Math.min(est, 2600); }
   /* 新会话开始前，先把上一个会话的收尾回调结掉（逐词高亮等靠它收尾） */
   if (speakEndHook) { var prevFinish = speakEndHook; speakEndHook = null; try { prevFinish(); } catch (e) {} }
   clearSpeakWatch();
@@ -7125,7 +7142,11 @@ function speak(text, rate, pitch, times, slow, charId, hooks) {
         u.rate = slow ? Math.min(0.75, (rate || 1) * 0.8) : (rate || 1);
         u.pitch = pitch || 1;
         u.onend = function () { doneCount++; if (doneCount >= total) finish(); };
-        u.onerror = finish;
+        u.onerror = function () {
+          if (speakSeq !== mySeq || ended) return;
+          silentFallback(); finish();
+          try { speechSynthesis.cancel(); } catch (e) {}
+        };
         if (hooks && hooks.boundary) {
           u.onboundary = (function (hk, seq) {
             return function (e) { if (speakSeq === seq) { try { hk.boundary(e.charIndex || 0); } catch (err) {} } };
@@ -7156,13 +7177,13 @@ function speak(text, rate, pitch, times, slow, charId, hooks) {
       if (aFailed || speakSeq !== mySeq || ended) return;
       aFailed = true;
       if (curAudio === au) curAudio = null;
-      if (!tryTts()) { revealTextFallback(); finish(); }
+      if (!tryTts()) { silentFallback(); finish(); }
     };
     var pp = null;
     try { pp = au.play(); } catch (e) { au.onerror(); }
     if (pp && pp.catch) pp.catch(function () { if (speakSeq === mySeq && !ended) au.onerror(); });
   } else if (!tryTts()) {
-    finish();
+    silentFallback(); finish();
   }
   return est;
 }
@@ -7615,17 +7636,19 @@ function startSelfTest() {
   ST = { pool: shuffle(pend.length ? pend : keys), i: 0, ok: 0 };
   showSelfTest();
 }
-function selfTestSpeak(v) {
+function selfTestSpeak(v, onSilent) {
   var L = LEVEL_BY_ID[v.char];
-  if (v.char === "pochita") { sfxBark(); speak(v.en, 1, 1, 1, false); return; }
-  speak(v.hear || v.en, L ? L.rate : 1, L ? L.pitch : 1, 1, false, v.char);
+  var hooks = onSilent ? { fallback: onSilent } : null;
+  if (v.char === "pochita") { sfxBark(); speak(v.en, 1, 1, 1, false, null, hooks); return; }
+  speak(v.hear || v.en, L ? L.rate : 1, L ? L.pitch : 1, 1, false, v.char, hooks);
 }
 function showSelfTest() {
   var key = ST.pool[ST.i];
   var v = save.vocab[key];
   showOverlay(
     "<h3>🎧 自测 " + (ST.i + 1) + " / " + ST.pool.length + "</h3>" +
-    '<p class="zh">只听声音、先别看字：这句是什么意思？看完答案再诚实自评——自评「听懂了」会推进这句的掌握进度（和关卡里的复习题算同一套）。</p>' +
+    '<p class="zh" id="stIntro">只听声音、先别看字：这句是什么意思？看完答案再诚实自评——自评「听懂了」会推进这句的掌握进度（和关卡里的复习题算同一套）。</p>' +
+    '<p class="zh hidden" id="stNote"></p>' +
     '<div id="stAnswer" class="hidden"><div class="en">' + escapeHtml(v.en) + '</div><div class="zh">' + escapeHtml(v.zh) + "</div></div>" +
     '<div class="rowbtns" style="margin-top:12px">' +
     '<button class="subbtn" id="stPlay">🔊 再播一遍</button>' +
@@ -7637,7 +7660,17 @@ function showSelfTest() {
     "</div>" +
     '<button class="subbtn" id="stQuit" style="width:100%;margin-top:10px">先不测了</button>'
   );
-  document.getElementById("stPlay").addEventListener("click", function () { selfTestSpeak(v); });
+  function onSilent() {
+    if (!ST || ST.pool[ST.i] !== key) return;
+    var note = document.getElementById("stNote"), intro = document.getElementById("stIntro");
+    if (!note || !intro) return;
+    intro.textContent = "这句暂时放不出声音，不用硬听：想一想它是什么意思，再点「看答案」对照原文诚实自评——自评「听懂了」会推进这句的掌握进度（和关卡里的复习题算同一套）。";
+    note.textContent = "🔇 这台设备没有英文语音，这句没声音——直接看答案对照吧。";
+    note.classList.remove("hidden");
+    var show = document.getElementById("stShow");
+    if (show && !show.disabled) show.textContent = "👀 直接看答案";
+  }
+  document.getElementById("stPlay").addEventListener("click", function () { selfTestSpeak(v, onSilent); });
   document.getElementById("stShow").addEventListener("click", function () {
     document.getElementById("stAnswer").classList.remove("hidden");
     document.getElementById("stGrade").classList.remove("hidden");
@@ -7656,7 +7689,7 @@ function showSelfTest() {
   document.getElementById("stQuit").addEventListener("click", function () {
     stopSpeak(); ST = null; hideOverlay(); renderVocab();
   });
-  selfTestSpeak(v);
+  selfTestSpeak(v, onSilent);
 }
 function finishSelfTest() {
   var total = ST.pool.length, ok = ST.ok;
@@ -7735,7 +7768,7 @@ function startLevel(idx) {
   G = {
     lvl: lvl, idx: idx, queue: buildAttempt(lvl), qi: 0,
     patience: 3, streak: 0, score: 0, correct: 0, total: 0,
-    cur: null, replays: 0, peeked: false, tray: {}, built: [], addonDone: false, busy: false,
+    cur: null, replays: 0, peeked: false, freeRevealed: false, tray: {}, built: [], addonDone: false, busy: false,
     judging: false, firstSpeak: true,
     errors: 0, perfect: 0, tips: 0,
     sniffLeft: lvl.id === "final" ? 2 : 1,
@@ -7804,7 +7837,7 @@ function nextTask() {
     } else { levelComplete(); return; }
   }
   var entry = G.queue[G.qi];
-  G.cur = entry; G.replays = 0; G.peeked = false; G.tray = {}; G.built = []; G.addonDone = false; G.busy = false; G.judging = false;
+  G.cur = entry; G.replays = 0; G.peeked = false; G.freeRevealed = false; G.tray = {}; G.built = []; G.addonDone = false; G.busy = false; G.judging = false;
   G.vipTask = false; G.spillArmed = false;
   /* 停电只持续一题：每题开始先恢复灯光与气泡样式 */
   document.getElementById("stageWrap").classList.remove("blackout");
@@ -7887,11 +7920,15 @@ function setupBubble(speakerLvl, task, entry) {
     txt.textContent = displayTextOf(task); txt.classList.remove("hidden");
     note.textContent = "这台设备没有英文语音，已直接显示原文。"; note.classList.remove("hidden");
   }
-  if (speakerLvl.id === "violence" && task.t !== "clue") {
+  if (speakerLvl.id === "violence" && task.t !== "clue" && voiceFor(speakTextOf(task), speakerLvl.id)) {
     note.textContent = "（声音闷闷的，竖起耳朵）"; note.classList.remove("hidden");
   }
   var peekBtn = document.getElementById("btnPeek");
-  peekBtn.disabled = task.t === "clue" || !voiceFor(speakTextOf(task), speakerLvl.id);
+  var noVoice = task.t !== "clue" && !voiceFor(speakTextOf(task), speakerLvl.id);
+  if (G) G.freeRevealed = noVoice;
+  peekBtn.innerHTML = '👀 看原文 <span style="font-size:12px">(-30分)</span>';
+  peekBtn.disabled = task.t === "clue" || noVoice;
+  if (noVoice) markFreeRevealed();
   document.getElementById("btnReplay").disabled = task.t === "clue";
 }
 function setWave(on, ms) {
@@ -7959,9 +7996,9 @@ function finishHighlight(qi, gen) {
   var spans = HL.spans;
   stopHighlight();
   if (spans) spans.forEach(function (s) { s.classList.remove("on"); s.classList.add("done"); });
-  if (!G || G.qi !== qi || G.peeked) return;
+  if (!G || G.qi !== qi || G.peeked || G.freeRevealed) return;
   setTimeout(function () {
-    if (HL.gen === gen && G && G.qi === qi && !G.peeked) {
+    if (HL.gen === gen && G && G.qi === qi && !G.peeked && !G.freeRevealed) {
       document.getElementById("bubbleText").classList.add("hidden");
     }
   }, 700);
@@ -7993,7 +8030,7 @@ function doSpeak(isReplay) {
   if (voiceFor(text, speakerLvl.id) && !save.mute) {
     /* 判定前严防泄题：听令/方位/动作题只亮无字节奏块；
        带真词的高亮只给拼句题的提问句（不泄答案）和已付费看过原文的本题 */
-    var reveal = task.t === "build" || G.peeked;
+    var reveal = task.t === "build" || G.peeked || G.freeRevealed;
     var hl = startHighlight(text, estSpeakMs(text, speakerLvl.rate, times), times, G.qi, reveal);
     if (hl) hooks = hl;
   }
@@ -8006,6 +8043,7 @@ function doPeek() {
   if (!G || !G.cur || G.peeked || G.busy) return;
   var task = G.cur.task;
   if (task.t === "clue") return;
+  if (G.freeRevealed) { markFreeRevealed(); toast("原文已免费显示，不扣分"); return; }
   G.peeked = true;
   var txt = document.getElementById("bubbleText");
   txt.textContent = displayTextOf(task);
@@ -8186,15 +8224,22 @@ function trayAdd(id) {
       note.textContent = "⚠ 帕瓦临时加单！仔细听！";
       note.classList.remove("hidden");
       /* 加单同样是听力内容：本题判定前气泡只给无字节奏块，不显示原文 */
-      var aHooks = null;
+      var aHooks = null, addonSilent = false;
       if (voiceFor(task.addon.text, G.lvl.id) && !save.mute) {
-        var aHl = startHighlight(task.addon.text, estSpeakMs(task.addon.text, G.lvl.rate, 1), 1, G.qi, !!G.peeked);
+        var aHl = startHighlight(task.addon.text, estSpeakMs(task.addon.text, G.lvl.rate, 1), 1, G.qi, !!G.peeked || !!G.freeRevealed);
         if (aHl) aHooks = aHl;
       }
+      if (!aHooks) aHooks = {};
+      aHooks.fallback = function () {
+        if (!G || G.busy || !G.cur || G.cur.task !== task) return;
+        addonSilent = true;
+        revealTextFallback(task.addon.text);
+        toast("⚠ 帕瓦临时加单！没声音，已显示加单原文", 2600);
+      };
       speak(task.addon.text, G.lvl.rate, G.lvl.pitch, 1, false, G.lvl.id, aHooks);
       setWave(true, 1200);
       playAnim("power", "attack", true);
-      toast("⚠ 帕瓦临时加单！仔细听！");
+      toast(addonSilent ? "⚠ 帕瓦临时加单！没声音，已显示加单原文" : "⚠ 帕瓦临时加单！仔细听！");
     }, 450);
   }
 }
@@ -8561,7 +8606,7 @@ function startRush(idx) {
   G = {
     lvl: lvl, idx: idx, queue: shuffle(lvl.tasks).map(function (t) { return { task: cloneTask(t), review: false }; }), qi: 0,
     patience: 3, streak: 0, score: 0, correct: 0, total: 0,
-    cur: null, replays: 0, peeked: false, tray: {}, built: [], addonDone: false, busy: false,
+    cur: null, replays: 0, peeked: false, freeRevealed: false, tray: {}, built: [], addonDone: false, busy: false,
     judging: false, firstSpeak: true,
     errors: 0, perfect: 0, tips: 0, sniffLeft: 0,
     eventAt: -1, eventDone: true, vipTask: false, spillArmed: false,
